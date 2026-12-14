@@ -9,6 +9,7 @@ import { UploadZone } from '../components/UploadZone';
 import { MessageContextMenu } from '../components/MessageContextMenu';
 import { MessageActionsPanel } from '../components/MessageActionsPanel';
 import { SelectionActionModal } from '../components/SelectionActionModal';
+import { ExportPdfModal } from '../components/export/ExportPdfModal';
 import { AAdsInterstitial } from '../components/AAdsInterstitial';
 import { useMessages, useAllSessions } from '../hooks/useChat';
 import { useSearch } from '../hooks/useSearch';
@@ -82,6 +83,10 @@ export const ChatViewer: React.FC = () => {
   // Group action modal
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [groupModalAction, setGroupModalAction] = useState<'bookmark' | 'note' | 'delete' | undefined>(undefined);
+
+  // PDF Export modal
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportInitialSelected, setExportInitialSelected] = useState<Set<string> | undefined>(undefined);
 
   // Message actions hook
   const msgActions = useMessageActions(sessionId);
@@ -464,6 +469,25 @@ export const ChatViewer: React.FC = () => {
                     <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
                   </svg>
                 </button>
+
+                {/* Export to PDF button */}
+                <button
+                  className="chat-viewer__action-btn"
+                  onClick={() => {
+                    setExportInitialSelected(undefined);
+                    setShowExportModal(true);
+                  }}
+                  aria-label="Export chat as PDF"
+                  title="Export chat as PDF"
+                  id="export-pdf-toggle-btn"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                </button>
+
                 <button
                   className="chat-viewer__action-btn"
                   onClick={() => window.dispatchEvent(new CustomEvent('chatparser:open-feedback'))}
@@ -609,6 +633,24 @@ export const ChatViewer: React.FC = () => {
                     <span className="selection-bar__btn-label">Note</span>
                   </button>
 
+                  {/* Export PDF group action */}
+                  <button
+                    className="selection-bar__btn selection-bar__btn--export"
+                    onClick={() => {
+                      setExportInitialSelected(new Set(msgActions.selected));
+                      setShowExportModal(true);
+                    }}
+                    aria-label="Export selected messages to PDF"
+                    title="Export selected messages as WhatsApp PDF"
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="6 9 6 2 18 2 18 9" />
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                      <rect x="6" y="14" width="12" height="8" />
+                    </svg>
+                    <span className="selection-bar__btn-label">Export PDF</span>
+                  </button>
+
                   {/* Vertical divider */}
                   <div className="selection-bar__divider" aria-hidden="true" />
 
@@ -734,6 +776,20 @@ export const ChatViewer: React.FC = () => {
               msgActions.deleteSelectedFromView();
               showUndoToast(ids, `${ids.length} message${ids.length !== 1 ? 's' : ''} deleted from view`);
             });
+          }}
+        />
+      )}
+
+      {/* PDF Export Modal */}
+      {showExportModal && currentSession && (
+        <ExportPdfModal
+          session={currentSession}
+          allMessages={messages}
+          notes={msgActions.notes}
+          initialSelectedIds={exportInitialSelected}
+          onClose={() => {
+            setShowExportModal(false);
+            setExportInitialSelected(undefined);
           }}
         />
       )}
