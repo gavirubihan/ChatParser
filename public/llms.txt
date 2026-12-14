@@ -1,8 +1,8 @@
 # ChatParser
 
-> A free, 100% private, browser-based viewer for WhatsApp chat exports (.txt or .zip).
+> A free, 100% private, browser-based viewer and PDF exporter for WhatsApp chat exports (.txt or .zip).
 
-ChatParser transforms raw WhatsApp export files into a beautiful, familiar chat interface — entirely inside your browser. No servers. No uploads. No accounts.
+ChatParser transforms raw WhatsApp export files into a beautiful, familiar chat interface — and lets you export entire chats to PDF — entirely inside your browser. No servers. No uploads. No accounts.
 
 ## Core Philosophy
 
@@ -10,6 +10,7 @@ ChatParser uses a Zero-Server Architecture: all parsing, media rendering, and st
 
 ## Features
 
+- Full-Chat PDF Export (Streaming & Low RAM): Convert an entire WhatsApp conversation into a single A4 PDF in one go without splitting into parts. Uses a zero-dependency streaming PDF 1.4 writer and single-page Canvas renderer that releases decoded images per message to keep memory usage flat even on huge chats. Streams directly to disk via the File System Access API on supported desktop browsers (with Blob fallback on mobile/Safari/Firefox). Supports Classic, Dark, and Eco-Print themes; Compact, Standard, and High quality presets; filtering by entire chat, last 7/30 days, custom date range, participant, or multi-selected messages; embedded photos, stickers, personal notes, WhatsApp text formatting, emojis, and RTL/multi-script text (including Sinhala and Arabic); live page-1 preview; live progress with ETA and cancel support; and mobile Wake Lock
 - 100% Private: Local-first architecture ensures complete data privacy
 - High Performance: Handles 500k+ messages with 60FPS virtual scrolling
 - Full Media Support: Native playback for images, videos, audio, and documents
@@ -37,7 +38,7 @@ ChatParser uses a Zero-Server Architecture: all parsing, media rendering, and st
 1. Export: Open any chat in WhatsApp → Menu → More → Export Chat
 2. Include Media: Choose "Include Media" to generate a ZIP file (recommended)
 3. Upload: Drag & drop your `.zip` or `.txt` file into ChatParser
-4. Relive: Browse your memories in a beautiful, high-speed interface
+4. Relive & Export: Browse, search, bookmark, or export your entire chat to a clean A4 PDF locally in your browser
 
 ## Limitations
 
@@ -49,7 +50,7 @@ ChatParser uses a Zero-Server Architecture: all parsing, media rendering, and st
 
 - Frontend: React 19, TypeScript
 - Build Tool: Vite 8
-- Core Libraries: IndexedDB (idb), JSZip, Virtua (virtual list rendering)
+- Core Libraries: IndexedDB (idb), JSZip, Virtua (virtual list rendering), custom zero-dependency streaming PDF 1.4 writer & Canvas page renderer
 - Deployment: Vercel
 
 ## Pages
@@ -69,4 +70,4 @@ ChatParser uses a Zero-Server Architecture: all parsing, media rendering, and st
 
 ## Legal
 
-© 2026 ChatParser. A product by [Neovise](https://neovise.me). Last updated: September 2026.
+© 2026 ChatParser. A product by [Neovise](https://neovise.me). Last updated: December 2026.

@@ -43,6 +43,21 @@ const FEATURES: FeatureItem[] = [
   {
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <path d="M12 18v-6" />
+        <path d="m9 15 3 3 3-3" />
+      </svg>
+    ),
+    badge: 'New',
+    title: 'Export Entire Chat to PDF',
+    desc: 'Convert your complete WhatsApp chat into a single A4 PDF in one go — no splitting into parts. Powered by a streaming, low-RAM engine with Classic, Dark, and Eco-Print themes, custom date/participant filters, media, notes, and live preview.',
+    tags: ['Full Chat PDF', 'Low RAM', 'Themes', 'Filters', '100% Private'],
+    color: '#0ea5e9',
+  },
+  {
+    icon: (
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
         <line x1="2" y1="12" x2="22" y2="12" />
         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
@@ -150,12 +165,20 @@ const HOW_IT_WORKS = [
         <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
       </svg>
     ),
-    title: 'Browse & Search',
-    desc: 'Your chat is instantly rendered with all messages, media, and timestamps. Use search to find any moment.',
+    title: 'Browse, Search & Export PDF',
+    desc: 'Your chat is instantly rendered with all messages, media, and timestamps. Search any moment or export the entire chat to a clean PDF.',
   },
 ];
 
 const FAQS = [
+  {
+    q: "Can I convert or export a WhatsApp chat to PDF?",
+    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
+  },
+  {
+    q: "Can it export very large WhatsApp chats to PDF without crashing?",
+    a: "Yes. ChatParser uses a streaming, page-by-page PDF engine designed for low RAM usage. Instead of loading every message and image into memory at once, it renders one page at a time, releases decoded images immediately, and streams pages directly to disk on supported desktop browsers (or via memory-efficient Blob storage on mobile) with live progress and cancel support."
+  },
   {
     q: "Is my WhatsApp chat data safe?",
     a: "Yes, your data is 100% private and secure. All parsing and viewing happens locally inside your browser. Absolutely zero data is uploaded to any cloud or external servers."
@@ -206,8 +229,8 @@ export const Landing: React.FC = () => {
   const [isGeneratingDemo, setIsGeneratingDemo] = React.useState(false);
 
   useSEO({
-    title: 'WhatsApp Chat Viewer Online (Free & Private) | ChatParser',
-    description: 'Free WhatsApp chat viewer to open exported chats instantly. Upload .txt or .zip files and explore your chat history privately in your browser.',
+    title: 'WhatsApp Chat Viewer & PDF Export (Free & Private) | ChatParser',
+    description: 'Free, private WhatsApp chat viewer & PDF exporter. Open .txt or .zip backups, search history, and export entire chats to PDF locally in your browser.',
     canonical: '/',
     schema: {
       "@context": "https://schema.org",
@@ -277,7 +300,7 @@ export const Landing: React.FC = () => {
             </h1>
 
             <p className="landing__hero-subtitle animate-fade-in-up delay-200">
-              Wondering <strong>how to read WhatsApp exported chat</strong> files? ChatParser is a <strong>private WhatsApp chat viewer online</strong> that turns messy `.txt` and `.zip` backups into a beautiful, familiar interface. Securely <strong>open WhatsApp exported chat files</strong> directly in your local browser—with full media support and absolutely zero cloud uploads.
+              Wondering <strong>how to read WhatsApp exported chat</strong> files or <strong>export WhatsApp chat to PDF</strong>? ChatParser is a <strong>private WhatsApp chat viewer online</strong> that turns messy `.txt` and `.zip` backups into a beautiful, familiar interface. Securely <strong>open WhatsApp exported chat files</strong> and convert entire conversations into clean PDFs directly in your local browser—with full media support and zero cloud uploads.
             </p>
 
             <div className="landing__hero-actions animate-fade-in-up delay-300">
