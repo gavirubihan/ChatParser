@@ -85,13 +85,13 @@ Want to run ChatParser on your own hardware?
 git clone https://github.com/gavirubihan/ChatParser.git
 
 # Install dependencies
-npm install
+pnpm install
 
 # Start development server
-npm run dev
+pnpm dev
 
 # Build for production
-npm run build
+pnpm build
 ```
 
 ---

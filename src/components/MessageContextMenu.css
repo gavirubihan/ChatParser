@@ -1,6 +1,5 @@
 /* =============================================
-   Message Context Menu
-   Uses only design-system CSS custom properties
+   Message Context Menu — Flat Green SaaS
    ============================================= */
 
 .context-menu-backdrop {
@@ -14,16 +13,16 @@
   z-index: 801;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  border-radius: 18px;
+  box-shadow: var(--shadow-float);
   overflow: hidden;
-  min-width: 220px;
-  max-width: 260px;
-  animation: ctxMenuIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  min-width: 224px;
+  max-width: 264px;
+  animation: ctxMenuIn 0.16s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes ctxMenuIn {
-  from { opacity: 0; transform: scale(0.92); }
+  from { opacity: 0; transform: scale(0.95); }
   to   { opacity: 1; transform: scale(1); }
 }
 
@@ -31,10 +30,11 @@
 .context-menu__header {
   padding: 9px 14px 7px;
   border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono, monospace);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-tertiary);
-  letter-spacing: 0.8px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -56,7 +56,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background-color var(--transition-fast);
   text-align: left;
 }
 
@@ -68,6 +68,11 @@
   background: var(--bg-surface-3);
 }
 
+.context-menu__item:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: -2px;
+}
+
 /* Icon circle */
 .context-menu__item-icon {
   display: flex;
@@ -75,11 +80,11 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
+  border-radius: 11px;
   background: var(--bg-surface-2);
   color: var(--text-secondary);
   flex-shrink: 0;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .context-menu__item:hover .context-menu__item-icon {
@@ -126,12 +131,12 @@
 
 /* ── Note ── */
 .context-menu__item--note .context-menu__item-icon {
-  background: rgba(0, 168, 132, 0.1);
-  color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary-text);
 }
 .context-menu__item--note:hover .context-menu__item-icon {
-  background: rgba(0, 168, 132, 0.18) !important;
-  color: var(--brand-primary-dark) !important;
+  background: rgba(0, 168, 132, 0.2) !important;
+  color: var(--brand-primary-deep) !important;
 }
 .context-menu__item--note .context-menu__item-dot {
   background: var(--brand-primary);
@@ -140,24 +145,20 @@
 /* ── Danger ── */
 .context-menu__item--danger {
   color: var(--status-error);
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 4px;
+  padding-top: 12px;
 }
 .context-menu__item--danger .context-menu__item-icon {
   background: rgba(239, 68, 68, 0.08);
   color: var(--status-error);
 }
 .context-menu__item--danger:hover {
-  background: rgba(239, 68, 68, 0.05) !important;
+  background: rgba(239, 68, 68, 0.06) !important;
 }
 .context-menu__item--danger:hover .context-menu__item-icon {
   background: rgba(239, 68, 68, 0.14) !important;
   color: var(--status-error) !important;
-}
-
-/* ── Divider before danger ── */
-.context-menu__item--danger {
-  border-top: 1px solid var(--border-subtle);
-  margin-top: 4px;
-  padding-top: 12px;
 }
 
 /* =============================================
@@ -185,9 +186,9 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   color: var(--text-secondary);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -200,8 +201,8 @@
 .context-menu__note-textarea {
   width: 100%;
   padding: 9px 11px;
-  border: 1.5px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
   background: var(--bg-surface-2);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
@@ -209,13 +210,14 @@
   line-height: 1.55;
   resize: none;
   min-height: 76px;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
   outline: none;
 }
 
 .context-menu__note-textarea:focus {
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.1);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft);
 }
 
 .context-menu__note-textarea::placeholder {
@@ -229,12 +231,12 @@
 }
 
 .context-menu__note-btn {
-  padding: 6px 13px;
-  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  border-radius: 999px;
   font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   border: none;
   line-height: 1.5;
 }
@@ -245,7 +247,7 @@
   margin-right: auto;
 }
 .context-menu__note-btn--remove:hover {
-  background: rgba(239, 68, 68, 0.15);
+  background: rgba(239, 68, 68, 0.16);
 }
 
 .context-menu__note-btn--cancel {
@@ -258,65 +260,13 @@
 }
 
 .context-menu__note-btn--save {
-  background: var(--brand-primary);
-  color: var(--text-on-brand);
+  background: var(--btn-primary-bg, #0f2a22);
+  color: var(--btn-primary-ink, #ffffff);
 }
 .context-menu__note-btn--save:hover:not(:disabled) {
-  background: var(--brand-primary-dark);
+  background: var(--btn-primary-hover, #163a2f);
 }
 .context-menu__note-btn--save:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* =============================================
-   Dark Mode Overrides
-   ============================================= */
-[data-theme="dark"] .context-menu {
-  background: #233138;
-  border-color: #2a3942;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
-}
-
-[data-theme="dark"] .context-menu__header {
-  border-bottom-color: #222d34;
-  color: #8696a0;
-}
-
-[data-theme="dark"] .context-menu__item:hover {
-  background: #182229;
-}
-
-[data-theme="dark"] .context-menu__item-icon {
-  background: #182229;
-  color: #8696a0;
-}
-
-[data-theme="dark"] .context-menu__item:hover .context-menu__item-icon {
-  background: #2a3942;
-  color: #e9edef;
-}
-
-[data-theme="dark"] .context-menu__item--danger {
-  border-top-color: #222d34;
-}
-
-[data-theme="dark"] .context-menu__note-back:hover {
-  background: #182229;
-}
-
-[data-theme="dark"] .context-menu__note-textarea {
-  background: #182229;
-  border-color: #2a3942;
-  color: #e9edef;
-}
-
-[data-theme="dark"] .context-menu__note-btn--cancel {
-  background: #182229;
-  color: #8696a0;
-}
-
-[data-theme="dark"] .context-menu__note-btn--cancel:hover {
-  background: #2a3942;
-  color: #e9edef;
 }

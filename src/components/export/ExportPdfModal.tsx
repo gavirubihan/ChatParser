@@ -34,8 +34,8 @@ interface ExportPdfModalProps {
 type Stage = 'configure' | 'exporting' | 'done' | 'error';
 
 const THEMES: { id: PdfTheme; name: string; desc: string; swatch: [string, string, string] }[] = [
-  { id: 'light', name: 'Classic', desc: 'WhatsApp light', swatch: ['#efeae2', '#ffffff', '#d9fdd3'] },
-  { id: 'dark', name: 'Dark', desc: 'Night mode', swatch: ['#0b141a', '#202c33', '#005c4b'] },
+  { id: 'light', name: 'Classic', desc: 'WhatsApp light', swatch: ['#f7f8f7', '#ffffff', '#d9fdd3'] },
+  { id: 'dark', name: 'Dark', desc: 'Night mode', swatch: ['#0b141a', '#182329', '#005c4b'] },
   { id: 'eco', name: 'Eco print', desc: 'Saves ink', swatch: ['#ffffff', '#ffffff', '#f1f5f9'] },
 ];
 
@@ -272,7 +272,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
         {/* Header */}
         <header className="xp-header">
           <div className="xp-header__icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
               <path d="M12 18v-6" />
@@ -284,7 +284,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
             <p>{session.name}</p>
           </div>
           <button className="xp-iconbtn" onClick={onClose} disabled={busy} aria-label="Close">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
@@ -393,11 +393,16 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                 <section className="xp-section">
                   <h3>Include</h3>
                   <div className="xp-switches">
-                    <Switch checked={includeMedia} onChange={setIncludeMedia} label="Photos & stickers" hint={`${stats.media.toLocaleString()} images in this export`} />
-                    <Switch checked={includeHeader} onChange={setIncludeHeader} label="Chat header" hint="Name, date range and counts on page 1" />
-                    <Switch checked={includeSystem} onChange={setIncludeSystem} label="System notices" hint="Joins, encryption notice, etc." />
-                    <Switch checked={includeNotes} onChange={setIncludeNotes} label="My notes" hint="Notes you added to messages" />
-                    <Switch checked={includeWallpaper} onChange={setIncludeWallpaper} label="Chat wallpaper" hint="Subtle pattern behind the messages" />
+                    <Switch
+                      checked={includeMedia}
+                      onChange={setIncludeMedia}
+                      label="Photos & stickers"
+                      hint={`${stats.media.toLocaleString()} ${stats.media === 1 ? 'image' : 'images'} included`}
+                    />
+                    <Switch checked={includeHeader} onChange={setIncludeHeader} label="Chat header" hint="Chat name, dates, and summary on page 1" />
+                    <Switch checked={includeSystem} onChange={setIncludeSystem} label="System messages" hint="Group updates and join alerts" />
+                    <Switch checked={includeNotes} onChange={setIncludeNotes} label="Personal notes" hint="Notes you added to messages" />
+                    <Switch checked={includeWallpaper} onChange={setIncludeWallpaper} label="Chat wallpaper" hint="WhatsApp-style background pattern" />
                   </div>
                 </section>
               </div>
@@ -437,16 +442,16 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
               <div className="xp-footer__actions">
                 <p className="xp-note">
                   {directSave
-                    ? 'Streams straight to your disk — memory stays low for any chat size.'
-                    : 'Built page by page and downloaded when ready.'}
+                    ? 'Saves directly to your device · 100% private'
+                    : 'Created locally on your device · 100% private'}
                 </p>
                 <button className="xp-btn xp-btn--primary" onClick={startExport} disabled={filtered.length === 0}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  Export entire chat
+                  {range === 'selected' ? 'Export selected' : 'Export PDF'}
                 </button>
               </div>
             </footer>
@@ -478,7 +483,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                 <dd>{progress.pages.toLocaleString()}</dd>
               </div>
               <div>
-                <dt>Written</dt>
+                <dt>File size</dt>
                 <dd>{formatBytes(progress.bytes)}</dd>
               </div>
             </dl>
@@ -492,14 +497,14 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
         {stage === 'done' && result && (
           <div className="xp-status">
             <div className="xp-badge xp-badge--ok" aria-hidden="true">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
             <h3>Your PDF is ready</h3>
             <p className="xp-note">
-              {result.pages.toLocaleString()} pages · {formatBytes(result.bytes)} ·{' '}
-              {result.savedToDisk ? 'saved to the location you chose' : 'check your downloads'}
+              {result.pages.toLocaleString()} {result.pages === 1 ? 'page' : 'pages'} · {formatBytes(result.bytes)} ·{' '}
+              {result.savedToDisk ? 'Saved to your device' : 'Saved to your downloads'}
             </p>
             <div className="xp-row">
               {fallbackBlob && (
@@ -517,12 +522,12 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
         {stage === 'error' && (
           <div className="xp-status">
             <div className="xp-badge xp-badge--err" aria-hidden="true">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
                 <line x1="12" y1="6" x2="12" y2="14" />
                 <line x1="12" y1="18" x2="12.01" y2="18" />
               </svg>
             </div>
-            <h3>Export failed</h3>
+            <h3>Couldn’t create PDF</h3>
             <p className="xp-note">{errorMsg}</p>
             <div className="xp-row">
               <button className="xp-btn xp-btn--ghost" onClick={onClose}>

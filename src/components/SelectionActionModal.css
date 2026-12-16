@@ -1,15 +1,16 @@
 /* =============================================
-   Selection Action Modal
+   Selection Action Modal — Flat Green SaaS
    ============================================= */
 
-/* Full-screen backdrop */
 .sam-backdrop {
   position: fixed;
   inset: 0;
   background: var(--bg-overlay);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   z-index: 900;
   display: flex;
-  align-items: flex-end;        /* mobile: sheet from bottom */
+  align-items: flex-end;
   justify-content: center;
   animation: samFadeIn 0.18s ease both;
 }
@@ -21,37 +22,38 @@
 
 @media (min-width: 520px) {
   .sam-backdrop {
-    align-items: center;        /* desktop: centered */
+    align-items: center;
   }
 }
 
-/* Modal card */
 .sam-modal {
   width: 100%;
   max-width: 440px;
   background: var(--bg-surface);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border: 1px solid var(--border-default);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--shadow-xl);
   overflow: hidden;
-  animation: samSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: samSlideUp 0.2s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) both;
   max-height: 90dvh;
   display: flex;
   flex-direction: column;
 }
 
 @keyframes samSlideUp {
-  from { opacity: 0; transform: translateY(40px); }
+  from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @media (min-width: 520px) {
   .sam-modal {
-    border-radius: var(--radius-xl);
-    animation: samScaleIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-radius: 24px;
+    animation: samScaleIn 0.18s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) both;
     max-height: 80dvh;
   }
 
   @keyframes samScaleIn {
-    from { opacity: 0; transform: scale(0.94) translateY(10px); }
+    from { opacity: 0; transform: scale(0.98) translateY(4px); }
     to   { opacity: 1; transform: scale(1) translateY(0); }
   }
 }
@@ -62,7 +64,7 @@
   align-items: center;
   gap: 12px;
   padding: 16px 16px 14px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-default);
   flex-shrink: 0;
 }
 
@@ -72,9 +74,9 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-2);
-  color: var(--brand-primary);
+  border-radius: 12px;
+  background: var(--tint-0, var(--brand-primary-soft));
+  color: var(--tint-0-ink, var(--brand-primary-text));
   flex-shrink: 0;
 }
 
@@ -87,8 +89,10 @@
 }
 
 .sam-header__count {
-  font-size: var(--font-size-sm);
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
+  font-size: 0.95rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -107,9 +111,10 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-full);
+  border-radius: 999px;
+  border: 1px solid transparent;
   color: var(--text-tertiary);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
   flex-shrink: 0;
   cursor: pointer;
 }
@@ -117,15 +122,16 @@
 .sam-close:hover,
 .sam-back:hover {
   background: var(--bg-surface-2);
+  border-color: var(--border-default);
   color: var(--text-primary);
 }
 
 /* ── Action button list ── */
 .sam-actions {
-  padding: 8px 12px 16px;
+  padding: 10px 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   overflow-y: auto;
 }
 
@@ -133,18 +139,18 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 13px 14px;
-  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border-radius: 16px;
   background: var(--bg-surface-2);
-  border: 1px solid transparent;
+  border: 1px solid var(--border-default);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
   text-align: left;
   width: 100%;
 }
 
 .sam-action-btn:hover {
-  border-color: var(--border-default);
+  border-color: var(--border-strong);
   background: var(--bg-surface-3);
 }
 
@@ -154,17 +160,17 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: var(--radius-sm);
+  border-radius: 9px;
   flex-shrink: 0;
 }
 
-.sam-action-btn--bookmark .sam-action-btn__icon { background: rgba(129,140,248,0.1); color: #818cf8; }
-.sam-action-btn--note .sam-action-btn__icon  { background: rgba(0,168,132,0.1);  color: var(--brand-primary); }
-.sam-action-btn--delete .sam-action-btn__icon { background: rgba(239,68,68,0.08); color: var(--status-error); }
+.sam-action-btn--bookmark .sam-action-btn__icon { background: rgba(129, 140, 248, 0.12); color: #818cf8; }
+.sam-action-btn--note .sam-action-btn__icon { background: var(--brand-primary-soft); color: var(--brand-primary-text); }
+.sam-action-btn--delete .sam-action-btn__icon { background: rgba(239, 68, 68, 0.1); color: var(--status-error); }
 
-.sam-action-btn--bookmark:hover { border-color: rgba(129,140,248,0.3); }
-.sam-action-btn--note:hover  { border-color: rgba(0,168,132,0.3); }
-.sam-action-btn--delete:hover { border-color: rgba(239,68,68,0.25); background: rgba(239,68,68,0.04); }
+.sam-action-btn--bookmark:hover { border-color: rgba(129, 140, 248, 0.35); }
+.sam-action-btn--note:hover { border-color: var(--brand-primary-line); }
+.sam-action-btn--delete:hover { border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.05); }
 
 .sam-action-btn__label {
   flex: 1;
@@ -195,9 +201,9 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: rgba(239, 68, 68, 0.05);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.22);
 }
 
 .sam-confirm-delete span {
@@ -214,12 +220,12 @@
 .sam-confirm-delete__cancel,
 .sam-confirm-delete__confirm {
   flex: 1;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  border-radius: 10px;
   font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
   border: none;
 }
 
@@ -234,7 +240,7 @@
 
 .sam-confirm-delete__confirm {
   background: var(--status-error);
-  color: white;
+  color: #ffffff;
 }
 .sam-confirm-delete__confirm:hover {
   opacity: 0.9;
@@ -248,6 +254,7 @@
 
 .sam-header__icon--delete {
   background: rgba(239, 68, 68, 0.1) !important;
+  border-color: rgba(239, 68, 68, 0.24) !important;
   color: #ef4444 !important;
 }
 
@@ -271,11 +278,11 @@
   gap: 8px;
   padding: 10px 12px;
   background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: var(--radius-md);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  border-radius: 10px;
   font-size: 12px;
   color: #ef4444;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 .sam-delete-warning svg {
   flex-shrink: 0;
@@ -290,7 +297,7 @@
 
 .sam-btn--delete-confirm {
   background: #ef4444;
-  color: white;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -298,7 +305,6 @@
 }
 .sam-btn--delete-confirm:hover {
   background: #dc2626;
-  opacity: 1;
 }
 
 /* ── Configure step ── */
@@ -306,15 +312,16 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   overflow-y: auto;
 }
 
 .sam-label {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
   color: var(--text-secondary);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   display: flex;
   align-items: center;
@@ -322,6 +329,7 @@
 }
 
 .sam-label__optional {
+  font-family: var(--font-family);
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
@@ -336,25 +344,34 @@
   line-height: 1;
 }
 
-.sam-input {
+.sam-input,
+.sam-textarea {
   width: 100%;
   padding: 10px 13px;
-  border: 1.5px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
   background: var(--bg-surface-2);
   color: var(--text-primary);
   font-size: var(--font-size-sm);
   font-family: var(--font-family);
   outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
-.sam-input:focus {
+.sam-textarea {
+  line-height: 1.55;
+  resize: none;
+}
+
+.sam-input:focus,
+.sam-textarea:focus {
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.1);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft);
 }
 
-.sam-input::placeholder {
+.sam-input::placeholder,
+.sam-textarea::placeholder {
   color: var(--text-tertiary);
   font-size: var(--font-size-xs);
 }
@@ -366,32 +383,9 @@
   font-weight: 500;
 }
 
-.sam-textarea {
-  width: 100%;
-  padding: 10px 13px;
-  border: 1.5px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-2);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-family: var(--font-family);
-  line-height: 1.55;
-  resize: none;
-  outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.sam-textarea:focus {
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.1);
-}
-
-.sam-textarea::placeholder {
-  color: var(--text-tertiary);
-}
-
 .sam-char-count {
-  font-size: 11px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
   color: var(--text-tertiary);
   text-align: right;
 }
@@ -404,20 +398,22 @@
 
 .sam-btn {
   flex: 1;
-  padding: 11px 16px;
-  border-radius: var(--radius-md);
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
   font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
-  border: none;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+  border: 1px solid transparent;
   text-align: center;
 }
 
 .sam-btn--cancel {
   background: var(--bg-surface-2);
+  border-color: var(--border-default);
   color: var(--text-secondary);
-  flex: 0 0 80px;
+  flex: 0 0 92px;
 }
 .sam-btn--cancel:hover {
   background: var(--bg-surface-3);
@@ -425,12 +421,12 @@
 }
 
 .sam-btn--confirm {
-  color: white;
+  background: var(--btn-primary-bg, #0f2a22);
+  color: var(--btn-primary-ink, #ffffff);
   flex: 1;
 }
 .sam-btn--confirm:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
+  background: var(--btn-primary-hover, #163a2f);
 }
 .sam-btn--confirm:disabled {
   opacity: 0.4;
@@ -438,45 +434,7 @@
   transform: none;
 }
 
-/* =============================================
-   Dark Mode Overrides
-   ============================================= */
-[data-theme="dark"] .sam-modal {
-  background: #111b21;
-  border: 1px solid #222d34;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
-}
-
-[data-theme="dark"] .sam-header {
-  border-bottom-color: #222d34;
-}
-
-[data-theme="dark"] .sam-action-btn {
-  background: #202c33;
-}
-
-[data-theme="dark"] .sam-action-btn:hover {
-  background: #2a3942;
-  border-color: #374248;
-}
-
-[data-theme="dark"] .sam-divider {
-  background: #222d34;
-}
-
-[data-theme="dark"] .sam-input,
-[data-theme="dark"] .sam-textarea {
-  background: #202c33;
-  border-color: #2a3942;
-  color: #e9edef;
-}
-
-[data-theme="dark"] .sam-btn--cancel {
-  background: #202c33;
-  color: #8696a0;
-}
-
-[data-theme="dark"] .sam-btn--cancel:hover {
-  background: #2a3942;
-  color: #e9edef;
+.sam-modal button:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }

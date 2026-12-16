@@ -8,11 +8,42 @@
    CSS Custom Properties (Design Tokens)
    ============================================= */
 :root {
-  /* Brand Colors */
+  /* Brand Colors (Soft Green Pastel SaaS) */
   --brand-primary: #00a884;
   --brand-primary-dark: #008069;
+  --brand-primary-deep: #075e54;
   --brand-primary-light: #25d366;
-  --brand-accent: #34b7f1;
+  --brand-primary-text: #00755d;
+  --brand-primary-soft: #e1f5ec;
+  --brand-primary-line: #b3e2cf;
+  --brand-primary-rgb: 0, 168, 132;
+  --brand-accent: #53bdeb;
+  --brand-grad-text: linear-gradient(100deg, #007a62 0%, #00a884 38%, #3dbb6b 72%, #8fd14a 100%);
+
+  /* Primary Action Buttons */
+  --btn-primary-bg: #0f2a22;
+  --btn-primary-hover: #163a2f;
+  --btn-primary-ink: #ffffff;
+  --btn-primary-shadow: 0 14px 26px -16px rgba(15, 42, 34, 0.65);
+
+  /* Pastel Tints & Washes */
+  --tint-0: #dcf4e8;
+  --tint-0-ink: #00805f;
+  --tint-1: #d9eff3;
+  --tint-1-ink: #0a7a8c;
+  --tint-2: #eaf5d3;
+  --tint-2-ink: #527f0c;
+  --wash-1: #cdeedc;
+  --wash-2: #e6f4cd;
+  --disc-1: #e0f5ea;
+  --disc-2: #f3faee;
+
+  /* Deep Forest Panels */
+  --deep: #0a231b;
+  --deep-2: #10332a;
+  --deep-ink: #e8f1ed;
+  --deep-muted: #93aba1;
+  --deep-line: rgba(232, 241, 237, 0.12);
 
   /* Status Colors */
   --status-error: #ef4444;
@@ -21,52 +52,54 @@
   --status-info: #3b82f6;
 
   /* Backgrounds */
-  --bg-base: #f0f2f5;
+  --bg-base: #f4faf6;
   --bg-surface: #ffffff;
-  --bg-surface-2: #f8f9fa;
-  --bg-surface-3: #edf2f7;
-  --bg-glass: rgba(255, 255, 255, 0.75);
-  --bg-glass-strong: rgba(255, 255, 255, 0.92);
-  --bg-overlay: rgba(0, 0, 0, 0.4);
+  --bg-surface-2: #e9f5ee;
+  --bg-surface-3: #dcf0e5;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-glass-strong: rgba(255, 255, 255, 0.96);
+  --bg-overlay: rgba(10, 35, 27, 0.5);
 
   /* Chat Backgrounds */
-  --bg-chat: #e5ddd5;
-  --bg-chat-pattern: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c5c0b8' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  --bg-bubble-out: linear-gradient(135deg, #dcf8c6 0%, #c8f0a6 100%);
+  --bg-chat: #f7f8f7;
+  --bg-chat-pattern: url("./assets/chat-doodle-light.svg");
+  --bg-bubble-out: #d9fdd3;
   --bg-bubble-in: #ffffff;
 
   /* Text Colors */
-  --text-primary: #1a1a2e;
-  --text-secondary: #667085;
-  --text-tertiary: #9ba3b0;
+  --text-primary: #0e2219;
+  --text-secondary: #4b6157;
+  --text-tertiary: #66796f;
   --text-on-brand: #ffffff;
-  --text-bubble-out: #1a1a2e;
-  --text-bubble-in: #1a1a2e;
-  --text-timestamp: #8a9bb0;
-  --text-system: #667085;
+  --text-bubble-out: #0e2219;
+  --text-bubble-in: #0e2219;
+  --text-timestamp: #66796f;
+  --text-system: #4b6157;
 
   /* Borders */
-  --border-default: #e2e8f0;
-  --border-subtle: #f1f5f9;
-  --border-strong: #cbd5e1;
+  --border-default: #dbe9e0;
+  --border-subtle: #e7f3ec;
+  --border-strong: #c4d8cc;
 
   /* Sidebar */
   --sidebar-bg: #ffffff;
-  --sidebar-hover: #f5f6f6;
-  --sidebar-active: #e7f8f4;
+  --sidebar-hover: #f4faf6;
+  --sidebar-active: #e1f5ec;
   --sidebar-width: 360px;
 
   /* Header */
   --header-bg: #ffffff;
-  --header-border: #e2e8f0;
+  --header-border: #dbe9e0;
 
   /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.14);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.18);
-  --shadow-bubble: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-xs: 0 1px 2px rgba(14, 34, 25, 0.05);
+  --shadow-sm: 0 1px 2px rgba(14, 34, 25, 0.05), 0 8px 20px -12px rgba(7, 94, 84, 0.18);
+  --shadow-md: 0 1px 2px rgba(14, 34, 25, 0.05), 0 14px 28px -16px rgba(7, 94, 84, 0.24);
+  --shadow-lg: 0 1px 2px rgba(14, 34, 25, 0.06), 0 18px 36px -16px rgba(7, 94, 84, 0.32);
+  --shadow-xl: 0 2px 6px rgba(14, 34, 25, 0.06), 0 28px 60px -24px rgba(7, 94, 84, 0.4);
+  --shadow-card: 0 1px 2px rgba(14, 34, 25, 0.05), 0 20px 44px -24px rgba(7, 94, 84, 0.3);
+  --shadow-float: 0 1px 2px rgba(14, 34, 25, 0.06), 0 18px 36px -16px rgba(7, 94, 84, 0.38);
+  --shadow-bubble: 0 1px 2px rgba(14, 34, 25, 0.08);
 
   /* Radii */
   --radius-xs: 4px;
@@ -90,7 +123,9 @@
   --space-16: 64px;
 
   /* Typography */
+  --font-display: 'Schibsted Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-size-xs: 0.6875rem;
   /* 11px */
   --font-size-sm: 0.8125rem;
@@ -106,9 +141,10 @@
   --font-size-5xl: 3rem;
 
   /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-saas: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 380ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Z-Index */
   --z-sidebar: 350;
@@ -122,50 +158,80 @@
    Dark Mode
    ============================================= */
 [data-theme="dark"] {
+  /* Brand Text & Soft Tints */
+  --brand-primary-text: #3ddba8;
+  --brand-primary-soft: rgba(0, 168, 132, 0.14);
+  --brand-primary-line: rgba(0, 168, 132, 0.32);
+  --brand-grad-text: linear-gradient(100deg, #1fc9a0 0%, #3ddba8 45%, #8fe06a 100%);
+
+  /* Primary Action Buttons (Dark) */
+  --btn-primary-bg: #00a884;
+  --btn-primary-hover: #14bc96;
+  --btn-primary-ink: #04130e;
+  --btn-primary-shadow: 0 14px 26px -16px rgba(0, 168, 132, 0.55);
+
+  /* Pastel Tints & Washes (Dark) */
+  --tint-0: rgba(0, 168, 132, 0.18);
+  --tint-0-ink: #3ddba8;
+  --tint-1: rgba(34, 176, 200, 0.16);
+  --tint-1-ink: #5cd3e6;
+  --tint-2: rgba(143, 209, 74, 0.16);
+  --tint-2-ink: #a6e06a;
+  --wash-1: rgba(0, 168, 132, 0.16);
+  --wash-2: rgba(143, 209, 74, 0.08);
+  --disc-1: rgba(0, 168, 132, 0.1);
+  --disc-2: rgba(0, 168, 132, 0.03);
+
+  /* Deep Forest Panels (Dark) */
+  --deep: #050e0b;
+  --deep-2: #0b1a15;
+
   /* Backgrounds */
-  --bg-base: #0b141a;
-  --bg-surface: #111b21;
-  --bg-surface-2: #202c33;
-  --bg-surface-3: #2a3942;
-  --bg-glass: rgba(17, 27, 33, 0.85);
-  --bg-glass-strong: rgba(17, 27, 33, 0.96);
+  --bg-base: #07130f;
+  --bg-surface: #0f1f19;
+  --bg-surface-2: #0b1a15;
+  --bg-surface-3: #142820;
+  --bg-glass: rgba(11, 26, 21, 0.86);
+  --bg-glass-strong: rgba(11, 26, 21, 0.96);
 
   /* Chat */
   --bg-chat: #0b141a;
-  --bg-chat-pattern: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-  --bg-bubble-out: linear-gradient(135deg, #005c4b 0%, #004d3f 100%);
-  --bg-bubble-in: #202c33;
-  --bg-overlay: rgba(11, 20, 26, 0.7);
+  --bg-chat-pattern: url("./assets/chat-doodle-dark.svg");
+  --bg-bubble-out: #005c4b;
+  --bg-bubble-in: #182329;
+  --bg-overlay: rgba(4, 11, 8, 0.72);
 
   /* Text */
-  --text-primary: #e9edef;
-  --text-secondary: #8696a0;
-  --text-tertiary: #667781;
-  --text-bubble-out: #e9edef;
-  --text-bubble-in: #e9edef;
-  --text-timestamp: #8696a0;
-  --text-system: #8696a0;
+  --text-primary: #e8f1ed;
+  --text-secondary: #9bb2a8;
+  --text-tertiary: #7b9288;
+  --text-bubble-out: #e8f1ed;
+  --text-bubble-in: #e8f1ed;
+  --text-timestamp: #9bb2a8;
+  --text-system: #9bb2a8;
 
   /* Borders */
-  --border-default: #222d34;
-  --border-subtle: #182229;
-  --border-strong: #2a3942;
+  --border-default: rgba(232, 241, 237, 0.09);
+  --border-subtle: rgba(232, 241, 237, 0.06);
+  --border-strong: rgba(232, 241, 237, 0.18);
 
   /* Sidebar */
-  --sidebar-bg: #111b21;
-  --sidebar-hover: #202c33;
-  --sidebar-active: #0d2c25;
+  --sidebar-bg: #0b1a15;
+  --sidebar-hover: #0f1f19;
+  --sidebar-active: rgba(0, 168, 132, 0.14);
 
   /* Header */
-  --header-bg: #202c33;
-  --header-border: #222d34;
+  --header-bg: #0b1a15;
+  --header-border: rgba(232, 241, 237, 0.09);
 
   /* Shadows */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.7);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.56);
+  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 36px -16px rgba(0, 0, 0, 0.7);
 
   /* Status Colors (Dark) */
   --status-error: #ef4444;
@@ -501,15 +567,15 @@ ol {
    ============================================= */
 .glass {
   background: var(--bg-glass);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .glass-strong {
   background: var(--bg-glass-strong);
-  backdrop-filter: blur(32px);
   -webkit-backdrop-filter: blur(32px);
+  backdrop-filter: blur(32px);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
@@ -522,12 +588,10 @@ ol {
 }
 
 /* =============================================
-   Logo Gradient
+   Logo Accent (Solid Brand Green)
    ============================================= */
 .logo-gradient {
-  background: linear-gradient(135deg, var(--brand-primary), var(--brand-primary-light));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  color: transparent;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--brand-primary-text);
 }

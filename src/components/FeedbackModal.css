@@ -1,23 +1,23 @@
+/* =============================================
+   Feedback Modal — Flat Green SaaS
+   ============================================= */
 .feedback-modal__overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: var(--bg-overlay);
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal, 1001);
   padding: var(--space-4);
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.18s ease-out;
 }
 
 .feedback-modal {
   background: var(--bg-surface);
-  border-radius: var(--radius-xl);
+  border-radius: 26px;
   width: 100%;
   max-width: 480px;
   max-height: 90vh;
@@ -26,11 +26,11 @@
   box-shadow: var(--shadow-xl);
   border: 1px solid var(--border-default);
   overflow: hidden;
-  animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: scaleUp 0.18s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .feedback-modal__header {
-  padding: var(--space-5) var(--space-6);
+  padding: 18px 22px;
   border-bottom: 1px solid var(--border-default);
   display: flex;
   align-items: center;
@@ -38,34 +38,57 @@
 }
 
 .feedback-modal__header h2 {
-  font-size: var(--font-size-xl);
-  font-weight: 800;
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   margin: 0;
 }
 
 .feedback-modal__close {
   background: none;
-  border: none;
+  border: 1px solid transparent;
   color: var(--text-tertiary);
   cursor: pointer;
-  padding: var(--space-2);
-  border-radius: var(--radius-full);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .feedback-modal__close:hover {
   background: var(--bg-surface-2);
+  border-color: var(--border-default);
   color: var(--text-primary);
 }
 
+.feedback-modal__close:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
 .feedback-modal__body {
-  padding: var(--space-6);
+  padding: 22px;
   overflow-y: auto;
   flex: 1;
+}
+
+@media (max-width: 480px) {
+  .feedback-modal__overlay {
+    padding: 12px;
+  }
+
+  .feedback-modal__header {
+    padding: 14px 18px;
+  }
+
+  .feedback-modal__body {
+    padding: 18px;
+  }
 }
 
 @keyframes fadeIn {
@@ -81,7 +104,7 @@
 @keyframes scaleUp {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(10px);
+    transform: scale(0.98) translateY(4px);
   }
 
   to {

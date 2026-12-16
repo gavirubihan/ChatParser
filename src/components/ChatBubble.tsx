@@ -283,6 +283,7 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
   const isDeleted = message.type === 'deleted';
   const isOmitted = message.type === 'omitted';
   const isMedia = ['image', 'video', 'sticker', 'gif', 'document', 'contact', 'location'].includes(message.type);
+  const isVisualMedia = ['image', 'video', 'sticker', 'gif'].includes(message.type);
   const isAudio = message.type === 'audio';
   const hasText = message.type === 'text' || isDeleted || isOmitted;
 
@@ -401,7 +402,7 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
           'chat-bubble',
           isOwn ? 'chat-bubble--own' : 'chat-bubble--other',
           isDeleted ? 'chat-bubble--deleted' : '',
-          isMedia && !hasText && !caption ? 'chat-bubble--media-only' : '',
+          isVisualMedia && !hasText && !caption ? 'chat-bubble--media-only' : '',
         ].filter(Boolean).join(' ')}
         data-clarity-mask="True"
       >

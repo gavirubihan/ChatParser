@@ -8,19 +8,20 @@
 
 .date-separator__label {
   background: var(--bg-glass-strong);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--text-secondary);
-  font-size: var(--font-size-xs);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
   font-weight: 500;
   padding: 5px 12px;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-xs);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   white-space: nowrap;
 }
 
 [data-theme="dark"] .date-separator__label {
-  background: rgba(32, 44, 51, 0.95);
+  background: rgba(15, 31, 25, 0.94);
   border-color: var(--border-default);
 }

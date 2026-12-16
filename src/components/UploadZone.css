@@ -3,45 +3,38 @@
 }
 
 /* =============================================
-   Drop Area
+   Drop Area — Soft Green Pastel SaaS
    ============================================= */
 .upload-zone__drop-area {
   position: relative;
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--radius-xl);
-  padding: var(--space-10) var(--space-8);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 22px;
+  padding: 40px 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
   background: var(--bg-surface);
   text-align: center;
   min-height: 220px;
   overflow: hidden;
 }
 
-.upload-zone__drop-area::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--brand-primary), var(--brand-accent));
-  opacity: 0;
-  transition: opacity var(--transition-base);
-  z-index: 0;
-}
-
 .upload-zone__drop-area:hover {
   border-color: var(--brand-primary);
-  background: rgba(0, 168, 132, 0.04);
+  background: var(--bg-surface-2);
+}
+
+.upload-zone__drop-area:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 
 .upload-zone__drop-area--dragging {
   border-color: var(--brand-primary);
-  background: rgba(0, 168, 132, 0.06);
-  transform: scale(1.01);
-  box-shadow: 0 0 0 4px rgba(0, 168, 132, 0.15);
+  background: var(--brand-primary-soft);
+  box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.14);
 }
 
 .upload-zone__drop-area--processing {
@@ -57,7 +50,7 @@
 .upload-zone--compact .upload-zone__drop-area {
   min-height: 100px;
   padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
 }
 
 /* =============================================
@@ -67,31 +60,32 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: 12px;
   position: relative;
   z-index: 1;
 }
 
 .upload-zone__icon {
-  color: var(--text-tertiary);
-  transition: all var(--transition-base);
-  padding: var(--space-4);
-  background: var(--bg-surface-2);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-default);
+  color: var(--tint-0-ink, var(--brand-primary-text));
+  transition: background-color var(--transition-fast);
+  padding: 14px;
+  background: var(--tint-0, var(--brand-primary-soft));
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .upload-zone__drop-area:hover .upload-zone__icon,
 .upload-zone__icon--active {
-  color: var(--brand-primary);
-  background: rgba(0, 168, 132, 0.1);
-  border-color: rgba(0, 168, 132, 0.3);
-  transform: translateY(-4px);
+  color: var(--tint-0-ink, var(--brand-primary-text));
 }
 
 .upload-zone__title {
-  font-size: var(--font-size-xl);
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
+  font-size: 1.25rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   margin: 0;
 }
@@ -116,38 +110,39 @@
 .upload-zone__badges {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: center;
 }
 
 .upload-zone__badge {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-default);
   color: var(--text-secondary);
-  font-size: var(--font-size-xs);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
   font-weight: 600;
-  padding: 5px 10px;
+  padding: 4px 10px;
   border-radius: var(--radius-full);
 }
 
 .upload-zone__badge--secure {
-  background: rgba(0, 168, 132, 0.08);
-  border-color: rgba(0, 168, 132, 0.3);
-  color: var(--brand-primary);
+  background: var(--tint-0, var(--brand-primary-soft));
+  border-color: var(--brand-primary-line);
+  color: var(--tint-0-ink, var(--brand-primary-text));
 }
 
 .upload-zone__notice {
-  margin-top: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  margin-top: 10px;
+  padding: 13px 15px;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   display: flex;
-  gap: var(--space-3);
+  gap: 10px;
   align-items: flex-start;
   max-width: 480px;
   text-align: left;
@@ -157,11 +152,11 @@
 .upload-zone__notice svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--brand-primary);
+  color: var(--brand-primary-text);
 }
 
 .upload-zone__notice span {
-  font-size: var(--font-size-xs);
+  font-size: 0.74rem;
   color: var(--text-secondary);
 }
 
@@ -171,8 +166,9 @@
 }
 
 .upload-zone__feedback-link {
-  color: var(--brand-primary);
+  color: var(--brand-primary-text);
   text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 600;
   background: none;
   border: none;
@@ -215,6 +211,7 @@
 
 .upload-zone__progress-pct {
   position: absolute;
+  font-family: var(--font-mono, monospace);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--brand-primary);
@@ -227,6 +224,7 @@
 }
 
 .upload-zone__file-name {
+  font-family: var(--font-mono, monospace);
   font-size: var(--font-size-xs);
   color: var(--text-tertiary);
   max-width: 280px;
@@ -246,7 +244,7 @@
   padding: var(--space-3) var(--space-4);
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.25);
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   color: #ef4444;
   font-size: var(--font-size-sm);
   font-weight: 500;

@@ -21,6 +21,8 @@ import {
   type RenderedPage,
 } from './types';
 import { isRtlText, parseWhatsAppText, wrapRuns, type TextRun, type WrappedLine } from './richText';
+import chatDoodleLightUrl from '../../assets/chat-doodle-light.svg';
+import chatDoodleDarkUrl from '../../assets/chat-doodle-dark.svg';
 
 // ---------- Page geometry (PDF points, A4) ----------
 export const PAGE_W = 595.28;
@@ -44,15 +46,40 @@ const STICKER_SIZE = 96;
 const FONT_STACK =
   '"Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Sinhala", "Noto Sans Arabic", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
 const MONO_STACK = 'ui-monospace, "SF Mono", Consolas, "Courier New", monospace';
+const WALLPAPER_TILE_PT = 280;
+
+const wallpaperImageCache = new Map<string, Promise<HTMLImageElement | null>>();
+
+function loadWallpaperImage(url: string): Promise<HTMLImageElement | null> {
+  const cached = wallpaperImageCache.get(url);
+  if (cached) return cached;
+  const promise = new Promise<HTMLImageElement | null>((resolve) => {
+    if (typeof Image === 'undefined') {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => {
+      wallpaperImageCache.delete(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+  wallpaperImageCache.set(url, promise);
+  return promise;
+}
 
 interface Palette {
   pageBg: string;
-  dot: string;
+  wallpaperUrl: string | null;
   headerBg: string;
   headerText: string;
   bubbleIn: string;
   bubbleOut: string;
   bubbleBorder: string | null;
+  bubbleOutBorder: string | null;
   text: string;
   muted: string;
   pillBg: string;
@@ -69,20 +96,23 @@ interface Palette {
 
 const PALETTES: Record<PdfTheme, Palette> = {
   light: {
-    pageBg: '#efeae2', dot: 'rgba(120,105,80,0.10)', headerBg: '#008069', headerText: '#ffffff',
-    bubbleIn: '#ffffff', bubbleOut: '#d9fdd3', bubbleBorder: null, text: '#111b21', muted: '#667781',
-    pillBg: '#ffffff', pillText: '#54656f', sysBg: '#fff3c4', sysText: '#54656f', link: '#027eb5',
+    pageBg: '#f7f8f7', wallpaperUrl: chatDoodleLightUrl, headerBg: '#008069', headerText: '#ffffff',
+    bubbleIn: '#ffffff', bubbleOut: '#d9fdd3', bubbleBorder: 'rgba(14, 34, 25, 0.08)',
+    bubbleOutBorder: 'rgba(0, 128, 105, 0.14)', text: '#0e2219', muted: '#66796f',
+    pillBg: '#ffffff', pillText: '#4b6157', sysBg: '#fff3c4', sysText: '#54656f', link: '#027eb5',
     ticks: '#53bdeb', chip: 'rgba(0,0,0,0.05)', noteBg: '#fef3c7', noteText: '#92400e', noteBar: '#f59e0b',
   },
   dark: {
-    pageBg: '#0b141a', dot: 'rgba(255,255,255,0.035)', headerBg: '#1f2c34', headerText: '#e9edef',
-    bubbleIn: '#202c33', bubbleOut: '#005c4b', bubbleBorder: null, text: '#e9edef', muted: '#8696a0',
-    pillBg: '#182229', pillText: '#8696a0', sysBg: '#182229', sysText: '#ffd279', link: '#53bdeb',
+    pageBg: '#0b141a', wallpaperUrl: chatDoodleDarkUrl, headerBg: '#1f2c34', headerText: '#e9edef',
+    bubbleIn: '#182329', bubbleOut: '#005c4b', bubbleBorder: 'rgba(233, 237, 239, 0.08)',
+    bubbleOutBorder: 'rgba(61, 219, 168, 0.16)', text: '#e8f1ed', muted: '#9bb2a8',
+    pillBg: '#182329', pillText: '#9bb2a8', sysBg: '#182229', sysText: '#ffd279', link: '#53bdeb',
     ticks: '#53bdeb', chip: 'rgba(255,255,255,0.07)', noteBg: '#3c2415', noteText: '#fde68a', noteBar: '#f59e0b',
   },
   eco: {
-    pageBg: '#ffffff', dot: 'rgba(0,0,0,0)', headerBg: '#f1f5f9', headerText: '#0f172a',
-    bubbleIn: '#ffffff', bubbleOut: '#f1f5f9', bubbleBorder: '#cbd5e1', text: '#0f172a', muted: '#64748b',
+    pageBg: '#ffffff', wallpaperUrl: null, headerBg: '#f1f5f9', headerText: '#0f172a',
+    bubbleIn: '#ffffff', bubbleOut: '#f1f5f9', bubbleBorder: '#cbd5e1',
+    bubbleOutBorder: '#cbd5e1', text: '#0f172a', muted: '#64748b',
     pillBg: '#f1f5f9', pillText: '#475569', sysBg: '#f1f5f9', sysText: '#475569', link: '#0369a1',
     ticks: '#0284c7', chip: '#f1f5f9', noteBg: '#f8fafc', noteText: '#334155', noteBar: '#94a3b8',
   },
@@ -215,6 +245,10 @@ export async function* renderChatPages(params: RenderParams): AsyncGenerator<Pag
   const S = preset.scale;
   const pal = PALETTES[options.theme];
 
+  const wallpaperImg =
+    options.includeWallpaper && pal.wallpaperUrl ? await loadWallpaperImage(pal.wallpaperUrl) : null;
+  if (signal?.aborted) throw new ExportAbortError();
+
   const page = createPageCanvas(Math.round(PAGE_W * S), Math.round(PAGE_H * S));
   const ctx = page.ctx;
 
@@ -224,17 +258,12 @@ export async function* renderChatPages(params: RenderParams): AsyncGenerator<Pag
     '';
 
   // Pre-paint wallpaper pattern once.
-  const pattern =
-    options.includeWallpaper && options.theme !== 'eco'
-      ? page.makePattern(Math.round(36 * S), (c) => {
-          c.scale(S, S);
-          c.fillStyle = pal.dot;
-          c.beginPath();
-          c.arc(9, 9, 1.4, 0, Math.PI * 2);
-          c.arc(27, 27, 1.4, 0, Math.PI * 2);
-          c.fill();
-        })
-      : null;
+  const tilePx = Math.round(WALLPAPER_TILE_PT * S);
+  const pattern = wallpaperImg
+    ? page.makePattern(tilePx, (c) => {
+        c.drawImage(wallpaperImg, 0, 0, tilePx, tilePx);
+      })
+    : null;
 
   // ----- text measuring with cache -----
   const fontOf = (r: TextRun, size = FONT_SIZE) =>
@@ -611,8 +640,9 @@ export async function* renderChatPages(params: RenderParams): AsyncGenerator<Pag
     roundRectPath(ctx, x, y, width, h, RADIUS);
     ctx.fillStyle = isOwn ? pal.bubbleOut : pal.bubbleIn;
     ctx.fill();
-    if (pal.bubbleBorder) {
-      ctx.strokeStyle = pal.bubbleBorder;
+    const border = isOwn ? pal.bubbleOutBorder : pal.bubbleBorder;
+    if (border) {
+      ctx.strokeStyle = border;
       ctx.lineWidth = 0.6;
       ctx.stroke();
     }

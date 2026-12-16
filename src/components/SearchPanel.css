@@ -1,26 +1,23 @@
 .search-panel {
   position: absolute;
   top: 70px;
-  /* just below header */
   left: 10px;
   right: 10px;
   max-width: 800px;
   margin: 0 auto;
-  background: color-mix(in srgb, var(--header-bg) 95%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--header-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-float);
   z-index: 20;
-  animation: search-slide-down 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: search-slide-down 0.24s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
 }
 
 @keyframes search-slide-down {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
 
   to {
@@ -32,13 +29,13 @@
 .search-panel__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 12px;
 }
 
 /* Filter Chips */
 .search-panel__filters {
   display: flex;
-  gap: var(--space-2);
+  gap: 6px;
   overflow-x: auto;
   padding-bottom: 2px;
   -ms-overflow-style: none;
@@ -50,40 +47,41 @@
 }
 
 .search-panel__filter-chip {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-full);
+  padding: 6px 13px;
+  border-radius: 999px;
   background: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .search-panel__filter-chip:hover {
   background: var(--bg-surface-3);
-  border-color: var(--border-default);
+  border-color: var(--border-strong);
   color: var(--text-primary);
 }
 
 .search-panel__filter-chip--active {
-  background: color-mix(in srgb, var(--brand-primary) 15%, transparent);
+  background: var(--tint-0, var(--brand-primary-soft));
   border-color: var(--brand-primary);
-  color: var(--brand-primary);
+  color: var(--tint-0-ink, var(--brand-primary-text));
+  font-weight: 600;
 }
 
 .search-panel__filter-chip--active:hover {
-  background: color-mix(in srgb, var(--brand-primary) 20%, transparent);
+  background: var(--brand-primary-soft);
 }
 
 .search-panel__filter-chip svg {
   flex-shrink: 0;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .search-panel__filter-chip--active svg {
@@ -99,14 +97,15 @@
   gap: var(--space-2);
   background: var(--bg-surface-2);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  padding: 8px 14px;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  border-radius: 14px;
+  padding: 9px 14px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .search-panel__input-group:focus-within {
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.15);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft);
 }
 
 .search-panel__search-icon {
@@ -130,9 +129,9 @@
 
 .search-panel__clear-btn {
   color: var(--text-tertiary);
-  padding: 2px;
-  border-radius: var(--radius-full);
-  transition: color var(--transition-fast), background var(--transition-fast);
+  padding: 3px;
+  border-radius: 6px;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
   line-height: 0;
 }
 
@@ -146,7 +145,7 @@
    ============================================= */
 .search-panel__date-row {
   display: flex;
-  gap: var(--space-3);
+  gap: 10px;
 }
 
 .search-panel__date-field {
@@ -156,17 +155,18 @@
   gap: var(--space-2);
   background: var(--bg-surface-2);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: 6px 12px;
+  border-radius: 14px;
+  padding: 6px 14px;
 }
 
 .search-panel__date-label {
-  font-size: var(--font-size-xs);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
   font-weight: 600;
   color: var(--text-tertiary);
   white-space: nowrap;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.06em;
 }
 
 .search-panel__date-input {
@@ -211,9 +211,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
   color: var(--text-secondary);
   background: var(--bg-surface-2);
   border: 1px solid var(--border-default);
@@ -221,9 +221,9 @@
 }
 
 .search-panel__nav-btn:hover:not(:disabled) {
-  color: var(--brand-primary);
+  color: var(--brand-primary-text);
   border-color: var(--brand-primary);
-  background: rgba(0, 168, 132, 0.08);
+  background: var(--brand-primary-soft);
 }
 
 .search-panel__nav-btn:disabled {
@@ -234,14 +234,14 @@
 .search-panel__reset-btn {
   font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--brand-primary);
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  transition: background var(--transition-fast);
+  color: var(--brand-primary-text);
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: background-color var(--transition-fast);
 }
 
 .search-panel__reset-btn:hover {
-  background: rgba(0, 168, 132, 0.1);
+  background: var(--brand-primary-soft);
 }
 
 .search-panel__close-btn {
@@ -250,7 +250,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-full);
+  border-radius: 999px;
   color: var(--text-secondary);
   transition: all var(--transition-fast);
   margin-left: auto;
@@ -259,6 +259,11 @@
 .search-panel__close-btn:hover {
   background: var(--bg-surface-2);
   color: var(--text-primary);
+}
+
+.search-panel button:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 
 /* Responsive */

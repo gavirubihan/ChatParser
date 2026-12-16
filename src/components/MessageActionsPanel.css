@@ -15,8 +15,8 @@
   display: flex;
   flex-direction: column;
   z-index: 450;
-  box-shadow: -8px 0 40px rgba(0, 0, 0, 0.18);
-  animation: mapPanelSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow: var(--shadow-xl);
+  animation: mapPanelSlideIn 0.26s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 @keyframes mapPanelSlideIn {
@@ -46,14 +46,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--text-primary);
-  letter-spacing: -0.2px;
+  letter-spacing: -0.02em;
 }
 
 .map-panel__title svg {
-  color: var(--brand-primary);
+  color: var(--brand-primary-text);
   flex-shrink: 0;
 }
 
@@ -63,16 +64,17 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-full);
+  border-radius: 999px;
+  border: 1px solid transparent;
   color: var(--text-tertiary);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
   cursor: pointer;
 }
 
 .map-panel__close:hover {
   background: var(--bg-surface-2);
+  border-color: var(--border-default);
   color: var(--text-primary);
-  transform: rotate(90deg);
 }
 
 /* Tabs */
@@ -108,7 +110,7 @@
 }
 
 .map-tab--active {
-  color: var(--brand-primary);
+  color: var(--brand-primary-text);
   border-bottom-color: var(--brand-primary);
 }
 
@@ -198,11 +200,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 2px 4px;
+  font-family: var(--font-mono, monospace);
   font-size: 10.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.07em;
 }
 
 .map-section__badge {
@@ -218,15 +221,15 @@
    STANDALONE MESSAGE CARD
    ============================================= */
 .map-card {
-  background: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 18px;
   overflow: hidden;
   transition: border-color 0.15s ease, opacity 0.22s ease;
 }
 
 .map-card:hover {
-  border-color: var(--border-default);
+  border-color: var(--brand-primary-line);
 }
 
 .map-card--removing {
@@ -428,15 +431,15 @@
    GROUP CARD
    ============================================= */
 .map-group-card {
-  border-radius: 14px;
+  border-radius: 18px;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
   transition: border-color 0.15s ease;
 }
 
 .map-group-card:hover {
-  border-color: var(--border-default);
+  border-color: var(--brand-primary-line);
 }
 
 .map-group-card--bookmarked {
@@ -465,6 +468,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  -webkit-user-select: none;
   user-select: none;
   transition: background 0.15s ease;
 }
@@ -485,7 +489,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 12px;
   flex-shrink: 0;
   background: rgba(var(--card-accent-rgb, 0, 168, 132), 0.13);
   color: var(--card-accent, var(--brand-primary));
@@ -684,7 +688,7 @@
   flex-shrink: 0;
 }
 
-.map-group-card__note-banner > svg {
+.map-group-card__note-banner>svg {
   flex-shrink: 0;
   margin-top: 2px;
   color: #14b8a6;
