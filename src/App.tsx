@@ -5,6 +5,7 @@ import { ChatViewer } from './pages/ChatViewer';
 import { Privacy } from './pages/Privacy';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
+import { Thanks } from './pages/Thanks';
 import { NotFound } from './pages/NotFound';
 import { CookieConsent } from './components/CookieConsent';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -69,6 +70,7 @@ const App: React.FC = () => {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/thanks" element={<Thanks />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <CookieConsent />

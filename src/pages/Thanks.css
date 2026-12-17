@@ -1,0 +1,266 @@
+/* =============================================
+   Thanks Page — Soft Green Pastel Studio
+   ============================================= */
+.thanks-page {
+  --paper: #f4faf6;
+  --paper-2: #e9f5ee;
+  --card: #ffffff;
+  --ink: #0e2219;
+  --ink-2: #4b6157;
+  --ink-3: #66796f;
+  --line: #dbe9e0;
+  --line-2: #c4d8cc;
+
+  --accent: #00a884;
+  --accent-text: #00755d;
+  --accent-soft: #e1f5ec;
+  --accent-line: #b3e2cf;
+
+  --btn-bg: #0f2a22;
+  --btn-ink: #ffffff;
+  --wash-1: #cdeedc;
+  --wash-2: #e6f4cd;
+  --sh-card: 0 1px 2px rgba(14, 34, 25, 0.05), 0 20px 44px -24px rgba(7, 94, 84, 0.3);
+
+  --f-display: 'Schibsted Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  overflow-x: clip;
+}
+
+[data-theme="dark"] .thanks-page {
+  --paper: #07130f;
+  --paper-2: #0b1a15;
+  --card: #0f1f19;
+  --ink: #e8f1ed;
+  --ink-2: #9bb2a8;
+  --ink-3: #7b9288;
+  --line: rgba(232, 241, 237, 0.09);
+  --line-2: rgba(232, 241, 237, 0.18);
+  --accent-text: #3ddba8;
+  --accent-soft: rgba(0, 168, 132, 0.14);
+  --accent-line: rgba(0, 168, 132, 0.32);
+  --btn-bg: #00a884;
+  --btn-ink: #04130e;
+  --wash-1: rgba(0, 168, 132, 0.16);
+  --wash-2: rgba(143, 209, 74, 0.08);
+  --sh-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+}
+
+.thanks-page *,
+.thanks-page *::before,
+.thanks-page *::after {
+  box-sizing: border-box;
+}
+
+.thanks-page a:focus-visible,
+.thanks-page button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.thanks-page__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 112px 24px 68px;
+  background:
+    radial-gradient(55% 50% at 15% 10%, var(--wash-1), transparent 70%),
+    radial-gradient(45% 45% at 88% 22%, var(--wash-2), transparent 72%),
+    var(--paper);
+}
+
+.thanks-page__card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 36px 32px 30px;
+  text-align: center;
+  box-shadow: var(--sh-card);
+  animation: thanksCard 500ms var(--ease) both;
+}
+
+@keyframes thanksCard {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.thanks-page__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 18px;
+}
+
+.thanks-page__eyebrow::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.thanks-page__check {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thanks-page__title {
+  margin: 0 0 10px;
+  font-family: var(--f-display);
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.thanks-page__description {
+  margin: 0 auto 24px;
+  max-width: 42ch;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.thanks-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.thanks-page__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), opacity 180ms var(--ease);
+}
+
+.thanks-page__btn--primary {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  box-shadow: 0 14px 26px -16px rgba(15, 42, 34, 0.65);
+}
+
+.thanks-page__btn--primary:hover {
+  opacity: 0.92;
+}
+
+.thanks-page__btn--ghost {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--line-2);
+}
+
+.thanks-page__btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.thanks-page__help {
+  text-align: left;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.thanks-page__help-title {
+  margin: 0 0 10px;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+}
+
+.thanks-page__help-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.thanks-page__help-list code {
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+@media (max-width: 768px) {
+  .thanks-page__main {
+    padding: 96px 18px 52px;
+  }
+}
+
+@media (max-width: 480px) {
+  .thanks-page__card {
+    padding: 28px 20px 24px;
+    border-radius: 20px;
+  }
+
+  .thanks-page__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .thanks-page__btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thanks-page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
