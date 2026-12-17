@@ -10,6 +10,7 @@ import { MessageContextMenu } from '../components/MessageContextMenu';
 import { MessageActionsPanel } from '../components/MessageActionsPanel';
 import { SelectionActionModal } from '../components/SelectionActionModal';
 import { ExportPdfModal } from '../components/export/ExportPdfModal';
+import { ChatInfoModal } from '../components/ChatInfoModal';
 import { AAdsInterstitial } from '../components/AAdsInterstitial';
 import { useMessages, useAllSessions } from '../hooks/useChat';
 import { useSearch } from '../hooks/useSearch';
@@ -87,6 +88,9 @@ export const ChatViewer: React.FC = () => {
   // PDF Export modal
   const [showExportModal, setShowExportModal] = useState(false);
   const [exportInitialSelected, setExportInitialSelected] = useState<Set<string> | undefined>(undefined);
+
+  // Chat Info modal
+  const [showChatInfo, setShowChatInfo] = useState(false);
 
   // Message actions hook
   const msgActions = useMessageActions(sessionId);
@@ -248,7 +252,7 @@ export const ChatViewer: React.FC = () => {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       // Modal owns the keyboard while open: suppress background search and actions
-      if (document.querySelector('.aads-interstitial__overlay')) return;
+      if (document.querySelector('.aads-interstitial__overlay, .chat-info__overlay')) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
         e.preventDefault();
@@ -412,8 +416,15 @@ export const ChatViewer: React.FC = () => {
                 </svg>
               </button>
 
-              {/* Chat info */}
-              <div className="chat-viewer__header-info" data-clarity-mask="true">
+              {/* Chat info (clickable header) */}
+              <button
+                type="button"
+                className="chat-viewer__header-info"
+                onClick={() => setShowChatInfo(true)}
+                aria-label={`View info for ${currentSession.name}`}
+                title="View chat info"
+                data-clarity-mask="true"
+              >
                 <div
                   className="chat-viewer__header-avatar"
                   style={{
@@ -431,14 +442,14 @@ export const ChatViewer: React.FC = () => {
                   )}
                 </div>
                 <div className="chat-viewer__header-text">
-                  <h1 className="chat-viewer__header-name">{currentSession.name}</h1>
-                  <p className="chat-viewer__header-meta">
+                  <span className="chat-viewer__header-name">{currentSession.name}</span>
+                  <span className="chat-viewer__header-meta">
                     {currentSession.messageCount.toLocaleString()} messages
                     {currentSession.isGroup && ` · ${currentSession.participants.length} members`}
                     {isFiltered && ` · ${results.length} results`}
-                  </p>
+                  </span>
                 </div>
-              </div>
+              </button>
 
               {/* Header actions */}
               <div className="chat-viewer__header-actions">
@@ -677,6 +688,18 @@ export const ChatViewer: React.FC = () => {
         )}
 
       </main>
+
+      {/* Chat Info Modal */}
+      {showChatInfo && currentSession && (
+        <ChatInfoModal
+          key={currentSession.id}
+          session={currentSession}
+          messages={messages}
+          onClose={() => setShowChatInfo(false)}
+          onMediaClick={handleMediaClick}
+          onScrollToMessage={scrollToMessage}
+        />
+      )}
 
       {/* Media Viewer Modal */}
       {mediaViewer && (

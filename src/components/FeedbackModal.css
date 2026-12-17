@@ -1,5 +1,5 @@
 /* =============================================
-   Feedback Modal — Flat Green SaaS
+   Feedback Modal — Clean Studio Composer
    ============================================= */
 .feedback-modal__overlay {
   position: fixed;
@@ -11,58 +11,77 @@
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal, 1001);
-  padding: var(--space-4);
-  animation: fadeIn 0.18s ease-out;
+  padding: 16px;
+  animation: fmFadeIn 0.18s ease-out;
 }
 
 .feedback-modal {
   background: var(--bg-surface);
-  border-radius: 26px;
+  border-radius: 20px;
   width: 100%;
-  max-width: 480px;
-  max-height: 90vh;
+  max-width: 460px;
+  max-height: 90dvh;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-xl);
+  box-shadow: 0 24px 60px -24px rgba(10, 35, 27, 0.34), 0 1px 2px rgba(14, 34, 25, 0.06);
   border: 1px solid var(--border-default);
   overflow: hidden;
-  animation: scaleUp 0.18s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1));
+  outline: none;
+  animation: fmScaleUp 0.2s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+[data-theme="dark"] .feedback-modal {
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.72);
 }
 
 .feedback-modal__header {
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--border-default);
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border-subtle);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.feedback-modal__heading {
+  min-width: 0;
 }
 
 .feedback-modal__header h2 {
   font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
-  font-size: 1.2rem;
+  font-size: 1.04rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--text-primary);
   margin: 0;
 }
 
+.feedback-modal__subtitle {
+  margin: 3px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
 .feedback-modal__close {
-  background: none;
+  background: transparent;
   border: 1px solid transparent;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   cursor: pointer;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
   border-radius: 999px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .feedback-modal__close:hover {
   background: var(--bg-surface-2);
-  border-color: var(--border-default);
   color: var(--text-primary);
 }
 
@@ -72,7 +91,7 @@
 }
 
 .feedback-modal__body {
-  padding: 22px;
+  padding: 18px 20px 20px;
   overflow-y: auto;
   flex: 1;
 }
@@ -82,33 +101,42 @@
     padding: 12px;
   }
 
+  .feedback-modal {
+    border-radius: 18px;
+  }
+
   .feedback-modal__header {
-    padding: 14px 18px;
+    padding: 14px 16px 12px;
   }
 
   .feedback-modal__body {
-    padding: 18px;
+    padding: 16px;
   }
 }
 
-@keyframes fadeIn {
+@keyframes fmFadeIn {
   from {
     opacity: 0;
   }
-
   to {
     opacity: 1;
   }
 }
 
-@keyframes scaleUp {
+@keyframes fmScaleUp {
   from {
     opacity: 0;
-    transform: scale(0.98) translateY(4px);
+    transform: scale(0.985) translateY(6px);
   }
-
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-modal__overlay,
+  .feedback-modal {
+    animation: none;
   }
 }

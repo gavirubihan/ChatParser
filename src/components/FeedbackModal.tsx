@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import './FeedbackModal.css';
 import { FeedbackForm } from './FeedbackForm';
 
@@ -7,14 +7,54 @@ interface FeedbackModalProps {
 }
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    modalRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
   return (
-    <div className="feedback-modal__overlay" onClick={onClose}>
-      <div className="feedback-modal" onClick={e => e.stopPropagation()}>
+    <div
+      className="feedback-modal__overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="feedback-modal-title"
+    >
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="feedback-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="feedback-modal__header">
-          <h2>Give Feedback</h2>
-          <button className="feedback-modal__close" onClick={onClose} aria-label="Close">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+          <div className="feedback-modal__heading">
+            <h2 id="feedback-modal-title">Share feedback</h2>
+            <p className="feedback-modal__subtitle">
+              Report a bug, request a language, or suggest an improvement.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="feedback-modal__close"
+            onClick={onClose}
+            aria-label="Close feedback modal"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         </div>
