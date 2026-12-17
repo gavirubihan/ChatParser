@@ -11,6 +11,8 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { useTheme } from './hooks/useTheme';
 import { enforcePrivacyModeOnStartup } from './lib/privacyMode';
 import { FeedbackModal } from './components/FeedbackModal';
+import { LicenseProvider } from './context/LicenseContext';
+import { PaywallModal } from './components/PaywallModal';
 
 const ThemeInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useTheme();
@@ -59,20 +61,23 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
       <ThemeInitializer>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/chat" element={<ChatViewer />} />
-          <Route path="/chat/:sessionId" element={<ChatViewer />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <CookieConsent />
-        <ScrollToTop />
-        {showFeedbackModal && (
-          <FeedbackModal onClose={() => setShowFeedbackModal(false)} />
-        )}
+        <LicenseProvider>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/chat" element={<ChatViewer />} />
+            <Route path="/chat/:sessionId" element={<ChatViewer />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <CookieConsent />
+          <ScrollToTop />
+          <PaywallModal />
+          {showFeedbackModal && (
+            <FeedbackModal onClose={() => setShowFeedbackModal(false)} />
+          )}
+        </LicenseProvider>
       </ThemeInitializer>
     </BrowserRouter>
   );

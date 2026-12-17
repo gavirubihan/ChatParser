@@ -261,7 +261,7 @@ export const ChatViewer: React.FC = () => {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       // Modal owns the keyboard while open: suppress background search and actions
-      if (document.querySelector('.aads-interstitial__overlay, .chat-info__overlay')) return;
+      if (document.querySelector('.aads-interstitial__overlay, .chat-info__overlay, .paywall')) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
         e.preventDefault();
