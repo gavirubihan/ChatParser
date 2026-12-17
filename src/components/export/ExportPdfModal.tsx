@@ -77,8 +77,11 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   initialSelectedIds,
   onClose,
 }) => {
-  const { guardExport, openPaywall, paywallOpen } = useLicense();
+  const { isPro, expires, freeLimit, guardExport, openPaywall, paywallOpen } = useLicense();
   const hasSelection = !!initialSelectedIds && initialSelectedIds.size > 0;
+  const proExpiryLabel = expires
+    ? expires.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : null;
 
   const [theme, setTheme] = useState<PdfTheme>('light');
   const [quality, setQuality] = useState<PdfQuality>('standard');
@@ -127,6 +130,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   const filtered = useMemo(() => filterMessages(allMessages, options), [allMessages, options]);
   const stats = useMemo(() => estimateExport(filtered, options), [filtered, options]);
   const directSave = supportsDirectSave();
+  const needsPro = !isPro && filtered.length > freeLimit;
 
   // ----- modal plumbing: scroll lock, focus, Esc -----
   useEffect(() => {
@@ -307,6 +311,11 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
             <h2 id="xp-title">Export as PDF</h2>
             <p>{session.name}</p>
           </div>
+          {isPro && (
+            <span className="xp-pro-badge">
+              {proExpiryLabel ? `Pro active until ${proExpiryLabel}` : 'Pro active'}
+            </span>
+          )}
           <button className="xp-iconbtn" onClick={onClose} disabled={busy} aria-label="Close">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -464,11 +473,35 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                 </div>
               </dl>
               <div className="xp-footer__actions">
-                <p className="xp-note">
-                  {directSave
-                    ? 'Saves directly to your device · 100% private'
-                    : 'Created locally on your device · 100% private'}
-                </p>
+                {needsPro ? (
+                  <p className="xp-note xp-note--pro">
+                    Over {freeLimit.toLocaleString()} messages: Pro required ·{' '}
+                    <button
+                      type="button"
+                      className="xp-linkbtn"
+                      onClick={() => openPaywall(filtered.length)}
+                    >
+                      Redeem key
+                    </button>
+                  </p>
+                ) : !isPro ? (
+                  <p className="xp-note">
+                    {directSave ? 'Saves directly to your device' : 'Created locally on your device'} ·{' '}
+                    <button
+                      type="button"
+                      className="xp-linkbtn"
+                      onClick={() => openPaywall(filtered.length)}
+                    >
+                      Redeem key
+                    </button>
+                  </p>
+                ) : (
+                  <p className="xp-note">
+                    {directSave
+                      ? 'Saves directly to your device · 100% private'
+                      : 'Created locally on your device · 100% private'}
+                  </p>
+                )}
                 <button type="button" className="xp-btn xp-btn--primary" onClick={handleExportClick} disabled={filtered.length === 0}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
