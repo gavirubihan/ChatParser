@@ -27,7 +27,7 @@ const PREVIEW_PORT = 4173;
 const MIN_ROOT_LENGTH = 2000; // characters; anything shorter means a failed render
 
 /** Routes to prerender. /chat is intentionally excluded (served by app-shell.html). */
-const ROUTES = ['/', '/about', '/privacy', '/contact'];
+const ROUTES = ['/', '/pricing', '/about', '/privacy', '/contact', '/terms', '/refunds'];
 
 /** Blocked during the scrape so deploys don't create fake analytics/ad events. */
 const BLOCKED_DOMAINS = [
@@ -38,6 +38,7 @@ const BLOCKED_DOMAINS = [
   'doubleclick.net',
   'a-ads.com',
   'adservice.google.com',
+  'polar.sh',
 ];
 
 const EMPTY_ROOT_RE = /<div id="root">\s*<\/div>/;

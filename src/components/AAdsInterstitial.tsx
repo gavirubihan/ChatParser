@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useLicense } from '../context/licenseContextValue';
 import './AAdsInterstitial.css';
 
 interface AAdsInterstitialProps {
@@ -57,6 +58,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
   autoClose = false,
   initialCountdown = 5,
 }) => {
+  const { isPro } = useLicense();
   const [isVisible, setIsVisible] = useState(false);
   const [isAdLoaded, setIsAdLoaded] = useState(false);
   const [countdown, setCountdown] = useState(initialCountdown);
@@ -73,7 +75,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
 
   const showAd = useCallback(
     (userInitiated = false): boolean => {
-      if (!canShow({ userInitiated })) return false;
+      if (isPro || !canShow({ userInitiated })) return false;
       try {
         sessionStorage.setItem(CAP_KEY, String(Date.now()));
       } catch {
@@ -85,7 +87,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
       setIsVisible(true);
       return true;
     },
-    [initialCountdown]
+    [initialCountdown, isPro]
   );
 
   const handleClose = useCallback(() => {
@@ -93,9 +95,11 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
     onCloseRef.current?.();
   }, []); // empty deps → stable → effects don't re-run on every parent render
 
+  const visible = !isPro && isVisible;
+
   // Scroll lock + focus: runs ONLY when the modal opens or closes
   useEffect(() => {
-    if (!isVisible) return;
+    if (!visible) return;
     const prevFocus = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -104,11 +108,11 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
       document.body.style.overflow = prevOverflow;
       prevFocus?.focus(); // only restore focus on real close, not every countdown tick
     };
-  }, [isVisible]);
+  }, [visible]);
 
   // Esc + Tab trap: rebinding on countdown change is harmless (no focus side effects)
   useEffect(() => {
-    if (!isVisible) return;
+    if (!visible) return;
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -143,22 +147,28 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isVisible, countdown, handleClose]);
+  }, [visible, countdown, handleClose]);
 
   // Value-driven trigger: fires showAd(true) when trigger flips to true
   useEffect(() => {
     if (!unitId || trigger === undefined) return;
+
+    if (isPro) {
+      if (trigger) onCloseRef.current?.();
+      prevTriggerRef.current = trigger;
+      return;
+    }
 
     if (trigger && !prevTriggerRef.current) {
       // if blocked (cooldown/bot), tell the parent we're done so trigger resets to false
       if (!showAd(true)) onCloseRef.current?.();
     }
     prevTriggerRef.current = trigger;
-  }, [unitId, trigger, showAd]);
+  }, [unitId, trigger, showAd, isPro]);
 
   // Tab switch listener (opt-in via enableTabSwitchAd with 30s threshold)
   useEffect(() => {
-    if (!unitId || !enableTabSwitchAd) return;
+    if (isPro || !unitId || !enableTabSwitchAd) return;
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -167,7 +177,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
         const timeAway = hiddenAtRef.current ? Date.now() - hiddenAtRef.current : 0;
         hiddenAtRef.current = null;
 
-        if (timeAway >= tabSwitchDelayMs && !isVisible) {
+        if (timeAway >= tabSwitchDelayMs && !visible) {
           showAd(false);
         }
       }
@@ -175,22 +185,22 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [unitId, enableTabSwitchAd, tabSwitchDelayMs, isVisible, showAd]);
+  }, [isPro, unitId, enableTabSwitchAd, tabSwitchDelayMs, visible, showAd]);
 
   // Fallback: If ad network hangs or is blocked, start countdown after 7s so user isn't stuck
   useEffect(() => {
-    if (!isVisible || isAdLoaded) return;
+    if (!visible || isAdLoaded) return;
 
     const fallbackTimer = setTimeout(() => {
       setIsAdLoaded(true);
     }, 7000);
 
     return () => clearTimeout(fallbackTimer);
-  }, [isVisible, isAdLoaded]);
+  }, [visible, isAdLoaded]);
 
   // Countdown timer using setTimeout chain instead of setInterval
   useEffect(() => {
-    if (!isVisible || !isAdLoaded) return;
+    if (!visible || !isAdLoaded) return;
 
     if (countdown <= 0) {
       if (autoClose) {
@@ -207,9 +217,9 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [isVisible, isAdLoaded, countdown, autoClose, handleClose]);
+  }, [visible, isAdLoaded, countdown, autoClose, handleClose]);
 
-  if (!isVisible || !unitId) {
+  if (!visible || !unitId) {
     return null;
   }
 

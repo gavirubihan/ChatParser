@@ -81,15 +81,15 @@ const HOW_IT_WORKS = [
 const FAQS = [
   {
     q: "Can I convert or export a WhatsApp chat to PDF?",
-    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
+    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. Chats up to 1,000 messages export free. Larger chats need a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year). You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
   },
   {
     q: "Can it export very large WhatsApp chats to PDF without crashing?",
-    a: "Yes. ChatParser uses a streaming, page-by-page PDF engine designed for low RAM usage. Instead of loading every message and image into memory at once, it renders one page at a time, releases decoded images immediately, and streams pages directly to disk on supported desktop browsers (or via memory-efficient Blob storage on mobile) with live progress and cancel support."
+    a: "Yes. ChatParser uses a streaming, page-by-page PDF engine designed for low RAM usage. Instead of loading every message and image into memory at once, it renders one page at a time, releases decoded images immediately, and streams pages directly to disk on supported desktop browsers (or via memory-efficient Blob storage on mobile) with live progress and cancel support. Exports above 1,000 messages require a ChatParser Pro pass."
   },
   {
     q: "Is my WhatsApp chat data safe?",
-    a: "Yes, your data is 100% private and secure. All parsing and viewing happens locally inside your browser. Absolutely zero data is uploaded to any cloud or external servers."
+    a: "Yes, your data is 100% private and secure. All parsing and viewing happens locally inside your browser. Absolutely zero data is uploaded to any cloud or external servers. Unlocking Pro only sends your license key to the payment provider for validation; your chat content is never sent anywhere."
   },
   {
     q: "Can I view both Android and iOS exports?",
@@ -105,7 +105,7 @@ const FAQS = [
   },
   {
     q: "Is this tool free and open source?",
-    a: "Yes, ChatParser is completely free and 100% open source. You can inspect the codebase for complete peace of mind, or run it on your own hardware."
+    a: "Viewing, searching, and PDF export of chats up to 1,000 messages are free. Exporting larger chats to PDF requires a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year, processed by Polar with no auto-renewal). The source code is on GitHub under its repository license."
   },
   {
     q: "Can I bookmark messages or add notes?",
@@ -117,7 +117,7 @@ const FAQS = [
   },
   {
     q: "Does ChatParser work offline?",
-    a: "Yes! Once the app is loaded, you can disconnect from the internet. All chat parsing and media rendering happen locally on your computer. Your privacy is guaranteed."
+    a: "Yes! Once the app is loaded, you can disconnect from the internet. All chat parsing and media rendering happen locally on your computer. Your privacy is guaranteed. Unlocking Pro needs one online check; after that it keeps working offline, and re-checks about once a week when you're online."
   },
   {
     q: "Is there a limit on the message count?",
@@ -177,7 +177,7 @@ export const Landing: React.FC = () => {
 
   useSEO({
     title: 'WhatsApp Chat Viewer & PDF Export (Free & Private) | ChatParser',
-    description: 'Free, private WhatsApp chat viewer & PDF exporter. Open .txt or .zip backups, search history, and export entire chats to PDF locally in your browser.',
+    description: 'Free, private WhatsApp chat viewer. Open .txt/.zip backups, search history, export chats up to 1,000 messages to PDF free. Larger chats: Pro. 100% in-browser.',
     canonical: '/',
     schema: {
       "@context": "https://schema.org",
@@ -676,6 +676,9 @@ export const Landing: React.FC = () => {
                 <h2 id="upload-title" className="landing__title">Upload Your Chat Export</h2>
                 <p className="landing__lede">
                   Drag &amp; drop or click to browse. Supports <strong>.txt</strong> and <strong>.zip</strong> exports from Android and iOS.
+                </p>
+                <p className="landing__pricing-note">
+                  Free up to 1,000 messages · Pro pass from $1.49 (1-month or 1-year one-time)
                 </p>
                 <ul className="landing__guarantees">
                   <li>

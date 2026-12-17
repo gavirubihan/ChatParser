@@ -8,6 +8,14 @@
     <priority>1.0</priority>
   </url>
 
+  <!-- Pricing Page -->
+  <url>
+    <loc>https://chatparser.online/pricing</loc>
+    <lastmod>2026-10-23T13:02:58Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- About Page -->
   <url>
     <loc>https://chatparser.online/about</loc>
@@ -30,5 +38,21 @@
     <lastmod>2026-10-23T13:02:58Z</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
+  </url>
+
+  <!-- Terms of Service -->
+  <url>
+    <loc>https://chatparser.online/terms</loc>
+    <lastmod>2026-10-23T13:02:58Z</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- Refund Policy -->
+  <url>
+    <loc>https://chatparser.online/refunds</loc>
+    <lastmod>2026-10-23T13:02:58Z</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

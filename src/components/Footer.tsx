@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useLicense } from '../context/licenseContextValue';
 import './Footer.css';
 
 export const Footer: React.FC = () => {
+  const { openPaywall, isPro } = useLicense();
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
@@ -22,10 +24,11 @@ export const Footer: React.FC = () => {
           <p className="site-footer__tagline">
             A private and seamless way to view WhatsApp chat exports.
           </p>
-          <div className="site-footer__pill">
-            <span className="site-footer__pill-dot" aria-hidden="true" />
-            <span>100% client-side · Zero uploads</span>
-          </div>
+          <p className="site-footer__pill">
+            <span>100% client-side</span>
+            <span className="site-footer__pill-sep" aria-hidden="true">/</span>
+            <span>Zero uploads</span>
+          </p>
         </div>
 
         <div className="site-footer__col">
@@ -33,8 +36,11 @@ export const Footer: React.FC = () => {
           <div className="site-footer__links">
             <Link to="/" className="site-footer__link">Home</Link>
             <Link to="/chat" className="site-footer__link">Chats</Link>
+            <Link to="/pricing" className="site-footer__link">Pricing</Link>
             <Link to="/about" className="site-footer__link">About</Link>
             <Link to="/privacy" className="site-footer__link">Privacy Policy</Link>
+            <Link to="/terms" className="site-footer__link">Terms</Link>
+            <Link to="/refunds" className="site-footer__link">Refunds</Link>
             <Link to="/contact" className="site-footer__link">Contact Us</Link>
           </div>
         </div>
@@ -85,6 +91,16 @@ export const Footer: React.FC = () => {
                 <circle cx="12" cy="12" r="1" />
               </svg>
               Cookie Settings
+            </button>
+            <button
+              type="button"
+              className="site-footer__action-btn"
+              onClick={() => openPaywall()}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+              {isPro ? 'Pro Key Active' : 'Redeem Key'}
             </button>
             <button
               type="button"
