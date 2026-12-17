@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Landing } from './pages/Landing';
 import { ChatViewer } from './pages/ChatViewer';
 import { Privacy } from './pages/Privacy';
+import { Terms } from './pages/Terms';
+import { Refunds } from './pages/Refunds';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
 import { Thanks } from './pages/Thanks';
@@ -68,6 +70,8 @@ const App: React.FC = () => {
             <Route path="/chat" element={<ChatViewer />} />
             <Route path="/chat/:sessionId" element={<ChatViewer />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/refunds" element={<Refunds />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/thanks" element={<Thanks />} />

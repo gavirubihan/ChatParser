@@ -37,6 +37,8 @@ export const Footer: React.FC = () => {
             <Link to="/chat" className="site-footer__link">Chats</Link>
             <Link to="/about" className="site-footer__link">About</Link>
             <Link to="/privacy" className="site-footer__link">Privacy Policy</Link>
+            <Link to="/terms" className="site-footer__link">Terms</Link>
+            <Link to="/refunds" className="site-footer__link">Refunds</Link>
             <Link to="/contact" className="site-footer__link">Contact Us</Link>
           </div>
         </div>

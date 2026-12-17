@@ -11,11 +11,12 @@ const TOC_ITEMS = [
   { id: 'chat-data', label: '1. Local Chat Data' },
   { id: 'analytics', label: '2. Analytics & Usage' },
   { id: 'advertising', label: '3. Advertising' },
-  { id: 'cookies', label: '4. Cookies & Consent' },
-  { id: 'rights', label: '5. Your Rights' },
-  { id: 'children', label: "6. Children's Privacy" },
-  { id: 'changes', label: '7. Policy Changes' },
-  { id: 'contact', label: '8. Contact Us' },
+  { id: 'pro-licensing', label: '4. Pro & License Keys' },
+  { id: 'cookies', label: '5. Cookies & Consent' },
+  { id: 'rights', label: '6. Your Rights' },
+  { id: 'children', label: "7. Children's Privacy" },
+  { id: 'changes', label: '8. Policy Changes' },
+  { id: 'contact', label: '9. Contact Us' },
 ];
 
 export const Privacy: React.FC = () => {
@@ -155,8 +156,23 @@ export const Privacy: React.FC = () => {
                 </div>
               </section>
 
+              <section id="pro-licensing" className="privacy-page__section" data-reveal>
+                <h2 className="privacy-page__section-title">4. ChatParser Pro &amp; License Validation</h2>
+                <div className="privacy-page__card">
+                  <p className="privacy-page__text">
+                    If you choose to upgrade to <strong>ChatParser Pro</strong> to export chats with more than 1,000 messages:
+                  </p>
+                  <ul className="privacy-page__list">
+                    <li className="privacy-page__list-item">Your license key is stored locally in your browser&apos;s <code>localStorage</code> so Pro remains available offline.</li>
+                    <li className="privacy-page__list-item">To verify or refresh your pass, ChatParser sends <strong>only</strong> your license key along with the public organization ID and benefit ID to <strong>Polar</strong> (Merchant of Record).</li>
+                    <li className="privacy-page__list-item">Your email address and payment details are collected directly by Polar during checkout, not by ChatParser.</li>
+                    <li className="privacy-page__list-item">Your chat messages, media, and exported PDFs are never transmitted during license checks.</li>
+                  </ul>
+                </div>
+              </section>
+
               <section id="cookies" className="privacy-page__section" data-reveal>
-                <h2 className="privacy-page__section-title">4. Cookies &amp; Consent</h2>
+                <h2 className="privacy-page__section-title">5. Cookies &amp; Consent</h2>
                 <p className="privacy-page__text">We and our partners use cookies and similar technologies to:</p>
                 <ul className="privacy-page__list">
                   <li className="privacy-page__list-item">Remember your theme preference (dark or light mode).</li>
@@ -171,7 +187,7 @@ export const Privacy: React.FC = () => {
               </section>
 
               <section id="rights" className="privacy-page__section" data-reveal>
-                <h2 className="privacy-page__section-title">5. Your Rights</h2>
+                <h2 className="privacy-page__section-title">6. Your Rights</h2>
                 <p className="privacy-page__text">
                   Depending on where you live (for example under the GDPR or the CCPA/CPRA), you may have the
                   right to access, correct, delete, or restrict the use of your personal data, and to opt out of
@@ -183,7 +199,7 @@ export const Privacy: React.FC = () => {
               </section>
 
               <section id="children" className="privacy-page__section" data-reveal>
-                <h2 className="privacy-page__section-title">6. Children's Privacy</h2>
+                <h2 className="privacy-page__section-title">7. Children's Privacy</h2>
                 <p className="privacy-page__text">
                   ChatParser is not directed at children under 13, and we do not knowingly collect personal
                   information from them.
@@ -191,14 +207,14 @@ export const Privacy: React.FC = () => {
               </section>
 
               <section id="changes" className="privacy-page__section" data-reveal>
-                <h2 className="privacy-page__section-title">7. Changes to This Policy</h2>
+                <h2 className="privacy-page__section-title">8. Changes to This Policy</h2>
                 <p className="privacy-page__text">
                   We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the &quot;Last Updated&quot; date at the top.
                 </p>
               </section>
 
               <section id="contact" className="privacy-page__section" data-reveal>
-                <h2 className="privacy-page__section-title">8. Contact Us</h2>
+                <h2 className="privacy-page__section-title">9. Contact Us</h2>
                 <p className="privacy-page__text">
                   Questions about this policy? You can reach us directly via email:
                 </p>
