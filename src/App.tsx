@@ -11,6 +11,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { useTheme } from './hooks/useTheme';
 import { enforcePrivacyModeOnStartup } from './lib/privacyMode';
 import { FeedbackModal } from './components/FeedbackModal';
+import { V2Announcement } from './components/V2Announcement';
 
 const ThemeInitializer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useTheme();
@@ -69,6 +70,7 @@ const App: React.FC = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
         <CookieConsent />
+        <V2Announcement />
         <ScrollToTop />
         {showFeedbackModal && (
           <FeedbackModal onClose={() => setShowFeedbackModal(false)} />
