@@ -1799,15 +1799,6 @@
   align-items: center;
 }
 
-.landing__pricing-note {
-  margin: 10px 0 0;
-  font-family: var(--f-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--accent-bright);
-  letter-spacing: -0.01em;
-}
-
 .landing__guarantees {
   margin: 20px 0 0;
   padding: 0;

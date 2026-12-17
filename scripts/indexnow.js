@@ -17,7 +17,11 @@ const data = JSON.stringify({
     `${BASE_URL}/`,
     `${BASE_URL}/about`,
     `${BASE_URL}/privacy`,
-    `${BASE_URL}/chat`
+    `${BASE_URL}/chat`,
+    `${BASE_URL}/terms`,
+    `${BASE_URL}/contact`,
+    `${BASE_URL}/refunds`,
+    `${BASE_URL}/pricing`
   ]
 });
 
@@ -33,12 +37,12 @@ const options = {
 
 function submitIndexNow() {
   console.log(`\x1b[36mℹ\x1b[0m Notifying search engines via IndexNow (Batch POST)...`);
-  
+
   return new Promise((resolve, reject) => {
     const req = https.request(options, (res) => {
       let responseBody = '';
       res.on('data', (chunk) => responseBody += chunk);
-      
+
       res.on('end', () => {
         if (res.statusCode === 200 || res.statusCode === 202) {
           console.log(`\x1b[32m✓\x1b[0m Successfully notified ${ENDPOINT} (Status: ${res.statusCode})`);

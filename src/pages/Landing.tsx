@@ -677,9 +677,6 @@ export const Landing: React.FC = () => {
                 <p className="landing__lede">
                   Drag &amp; drop or click to browse. Supports <strong>.txt</strong> and <strong>.zip</strong> exports from Android and iOS.
                 </p>
-                <p className="landing__pricing-note">
-                  Free up to 1,000 messages · Pro pass from $1.49 (1-month or 1-year one-time)
-                </p>
                 <ul className="landing__guarantees">
                   <li>
                     <strong>Zero server uploads</strong>
