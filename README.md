@@ -94,6 +94,32 @@ pnpm dev
 pnpm build
 ```
 
+## Pro / Payments
+
+ChatParser Pro unlocks PDF exports above 1,000 messages via a one-time license key pass managed by [Polar](https://polar.sh). Validation runs strictly client-side against Polar's public Customer Portal license validation endpoint — no backend server is used and no chat content ever leaves the user's device.
+
+### Environment Variables
+
+Set these public variables in `.env.local` (see `.env.example`):
+
+- `VITE_POLAR_API_BASE` — Polar API base URL (`https://sandbox-api.polar.sh/v1` for development/preview, `https://api.polar.sh/v1` for production)
+- `VITE_POLAR_ORG_ID` — Public Polar organization UUID
+- `VITE_POLAR_BENEFIT_ID` — Public Polar License Keys benefit UUID
+- `VITE_POLAR_CHECKOUT_URL` — Public Polar hosted checkout link URL
+
+> **Security note:** Never put a Polar access token (`polar_oat_...`) in `VITE_*` variables or commit it anywhere in the repository.
+
+### Sandbox to Live Swap
+
+1. Preview / Development environments use `https://sandbox-api.polar.sh/v1` with IDs and checkout link from `https://sandbox.polar.sh`.
+2. Production uses `https://api.polar.sh/v1` with the recreated live organization ID, benefit ID, and checkout link from `https://polar.sh` (set the checkout success URL to `https://chatparser.online/thanks`).
+
+### Known Limitations
+
+- **Client-side paywall:** Because ChatParser runs 100% in the browser, anyone can inspect or modify the client JavaScript or fork the repository to bypass the check. If bypassing becomes a concern, move PDF gating behind a serverless function that validates the key first.
+- **Revocation / refund delay:** Validated keys re-check Polar roughly every 7 days (with up to 30 days offline grace unless `expires_at` is reached), so revoked or refunded keys lock at the next re-check rather than instantaneously.
+- **Payment methods:** Polar checkout supports cards, Apple Pay, Google Pay, and Stripe-supported local methods, and does not currently support PayPal.
+
 ---
 
 <p align="center">
