@@ -176,8 +176,8 @@ export const Landing: React.FC = () => {
   };
 
   useSEO({
-    title: 'WhatsApp Chat Viewer & PDF Export (Free & Private) | ChatParser',
-    description: 'Free, private WhatsApp chat viewer. Open .txt/.zip backups, search history, export chats up to 1,000 messages to PDF free. Larger chats: Pro. 100% in-browser.',
+    title: 'WhatsApp Chat Viewer & PDF Export – Free | ChatParser',
+    description: 'Free, private WhatsApp chat viewer. Open .txt or .zip exports, search messages, and export chats to PDF in your browser. Nothing uploaded.',
     canonical: '/',
     schema: {
       "@context": "https://schema.org",
@@ -282,7 +282,8 @@ export const Landing: React.FC = () => {
               </h1>
 
               <p className="landing__hero-subtitle landing__rise" style={rise(140)}>
-                Wondering <strong>how to read WhatsApp exported chat</strong> files or <strong>export WhatsApp chat to PDF</strong>? ChatParser is a <strong>private WhatsApp chat viewer online</strong> that turns messy <code>.txt</code> and <code>.zip</code> backups into a clean, searchable interface. Securely <strong>open WhatsApp exported chat files</strong> and convert entire conversations into print-ready PDFs directly in your browser — with full media support and zero cloud uploads.
+                A <strong>private WhatsApp chat viewer online</strong>. Open your exported <code>.txt</code> or <code>.zip</code> chats,
+                search every message, and <strong>export them to PDF</strong> — all in your browser, with nothing uploaded.
               </p>
 
               <div className="landing__hero-actions landing__rise" style={rise(210)}>
@@ -651,7 +652,7 @@ export const Landing: React.FC = () => {
           <div className="landing__wrap">
             <div className="landing__head" data-reveal>
               <span className="landing__pill">Simple by design</span>
-              <h2 id="how-title" className="landing__title">Three Simple Steps</h2>
+              <h2 id="how-title" className="landing__title">How to Read a WhatsApp Exported Chat in 3 Steps</h2>
               <p className="landing__lede">
                 From raw WhatsApp backup to a searchable timeline or A4 PDF in under a minute.
               </p>
