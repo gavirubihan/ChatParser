@@ -809,7 +809,7 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
                   </div>
                   <h3 className="chat-info__pro-gate-title">Browse all chat media with Pro</h3>
                   <p className="chat-info__pro-gate-desc">
-                    Filter every photo, video, link, sticker, document, and voice note in one organized gallery — included with a 1-month one-time Pro pass ($1.49).
+                    Filter every photo, video, link, sticker, document, and voice note in one organized gallery — included with a 1-month ($1.49) or 1-year ($14.99) one-time Pro pass.
                   </p>
                   <div className="chat-info__pro-stats" aria-label="Media summary in this chat">
                     {filterChips.map((chip) => (
@@ -825,7 +825,7 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
                     className="chat-info__pro-cta"
                     onClick={() => openPaywall()}
                   >
-                    Unlock with Pro — $1.49
+                    Unlock with Pro — from $1.49
                   </button>
                   <button
                     type="button"

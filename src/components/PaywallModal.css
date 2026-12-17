@@ -138,10 +138,84 @@
 }
 
 .paywall__lead {
-  margin: 0 0 20px;
+  margin: 0 0 16px;
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--pw-ink-2);
+}
+
+.paywall__plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.paywall__plan {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--pw-line);
+  background: var(--pw-bg-2);
+  color: var(--pw-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms var(--pw-ease), background-color 160ms var(--pw-ease), box-shadow 160ms var(--pw-ease);
+}
+
+.paywall__plan:hover {
+  border-color: var(--pw-line-strong);
+}
+
+.paywall__plan.is-active {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+  box-shadow: 0 0 0 1px var(--pw-accent);
+}
+
+.paywall__plan-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.paywall__plan-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pw-ink);
+}
+
+.paywall__plan-save {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pw-bg);
+  border: 1px solid var(--pw-accent);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--pw-accent-text);
+  white-space: nowrap;
+}
+
+.paywall__plan-price {
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--pw-ink);
+}
+
+.paywall__plan-sub {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.66rem;
+  color: var(--pw-ink-3);
 }
 
 .paywall__buy {
@@ -303,6 +377,10 @@
 
   .paywall__row input {
     font-size: 1rem;
+  }
+
+  .paywall__plan {
+    padding: 10px;
   }
 }
 

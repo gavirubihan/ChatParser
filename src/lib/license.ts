@@ -1,7 +1,12 @@
 // src/lib/license.ts
 const API_BASE = import.meta.env.VITE_POLAR_API_BASE || 'https://api.polar.sh/v1';
 const ORG_ID = import.meta.env.VITE_POLAR_ORG_ID;
-const BENEFIT_ID = import.meta.env.VITE_POLAR_BENEFIT_ID;
+const BENEFIT_ID_MONTH = import.meta.env.VITE_POLAR_BENEFIT_ID_MONTH?.trim() || '';
+const BENEFIT_ID_YEARLY = import.meta.env.VITE_POLAR_BENEFIT_ID_YEARLY?.trim() || '';
+const ALLOWED_BENEFIT_IDS = [BENEFIT_ID_MONTH, BENEFIT_ID_YEARLY]
+  .flatMap((v) => v.split(','))
+  .map((v) => v.trim())
+  .filter(Boolean);
 const VALIDATE_URL = `${API_BASE}/customer-portal/license-keys/validate`;
 
 // Storage key includes the org id so sandbox and live keys can never be mixed up.
@@ -26,11 +31,22 @@ async function check(key: string): Promise<CheckResult> {
     const res = await fetch(VALIDATE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: key.trim(), organization_id: ORG_ID, benefit_id: BENEFIT_ID }),
+      body: JSON.stringify({ key: key.trim(), organization_id: ORG_ID }),
     });
     if (res.status === 404) return { state: 'invalid' };
     if (!res.ok) return { state: 'unknown' }; // 429, 5xx: do not punish a paying user
-    const d = (await res.json()) as { status?: string; expires_at?: string | null };
+    const d = (await res.json()) as {
+      status?: string;
+      expires_at?: string | null;
+      benefit_id?: string;
+    };
+    if (
+      ALLOWED_BENEFIT_IDS.length > 0 &&
+      d.benefit_id &&
+      !ALLOWED_BENEFIT_IDS.includes(d.benefit_id)
+    ) {
+      return { state: 'invalid' };
+    }
     const expiresAt = d.expires_at ? Date.parse(d.expires_at) : undefined;
     // Do not trust `status` alone: an expired pass must fail even if status says "granted".
     if (d.status !== 'granted' || (expiresAt && expiresAt < Date.now())) {

@@ -57,7 +57,7 @@ describe('license module', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.stubEnv('VITE_POLAR_API_BASE', API_BASE);
     vi.stubEnv('VITE_POLAR_ORG_ID', ORG_ID);
-    vi.stubEnv('VITE_POLAR_BENEFIT_ID', BENEFIT_ID);
+    vi.stubEnv('VITE_POLAR_BENEFIT_ID_MONTH', BENEFIT_ID);
   });
 
   afterEach(() => {
@@ -95,7 +95,6 @@ describe('license module', () => {
       body: JSON.stringify({
         key: 'CHATPARSER-ABC-123',
         organization_id: ORG_ID,
-        benefit_id: BENEFIT_ID,
       }),
     });
 
@@ -306,5 +305,29 @@ describe('license module', () => {
     );
     expect(hasActiveCachedLicense()).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('accepts keys from either monthly or yearly benefit IDs and rejects other benefits', async () => {
+    const yearlyBenefitId = 'ben_yearly_12345';
+    vi.stubEnv('VITE_POLAR_BENEFIT_ID_YEARLY', yearlyBenefitId);
+
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: 'granted', benefit_id: yearlyBenefitId }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: 'granted', benefit_id: 'ben_other_product' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+
+    const { activateKey } = await loadLicenseModule();
+
+    await expect(activateKey('CHATPARSER-YEARLY-1')).resolves.toBe(true);
+    await expect(activateKey('CHATPARSER-OTHER-1')).resolves.toBe(false);
   });
 });

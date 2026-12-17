@@ -46,7 +46,7 @@ export const Refunds: React.FC = () => {
                 Refund Policy
               </h1>
               <p className="privacy-page__lede privacy-page__rise" style={rise(120)}>
-                Refund terms for ChatParser Pro 1-month one-time passes processed through Polar.
+                Refund terms for ChatParser Pro one-time passes (1-month and 1-year) processed through Polar.
               </p>
             </div>
           </div>

@@ -81,7 +81,7 @@ export const Terms: React.FC = () => {
               <section id="license" className="privacy-page__section" data-reveal>
                 <h2 className="privacy-page__section-title">2. License Grant &amp; Duration</h2>
                 <ul className="privacy-page__list">
-                  <li className="privacy-page__list-item">Each ChatParser Pro purchase grants a 1-month one-time pass (no auto-renewal) for personal, non-commercial use.</li>
+                  <li className="privacy-page__list-item">Each ChatParser Pro purchase grants a 1-month or 1-year one-time pass (no auto-renewal) for personal, non-commercial use.</li>
                   <li className="privacy-page__list-item">The pass duration and any expiration date are displayed clearly at checkout and enforced according to your Polar license key.</li>
                   <li className="privacy-page__list-item">Your license key is validated in-browser and stored locally on your device. Once unlocked, offline use continues during the grace period until expiry.</li>
                 </ul>

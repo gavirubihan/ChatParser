@@ -104,8 +104,10 @@ Set these public variables in `.env.local` (see `.env.example`):
 
 - `VITE_POLAR_API_BASE` — Polar API base URL (`https://sandbox-api.polar.sh/v1` for development/preview, `https://api.polar.sh/v1` for production)
 - `VITE_POLAR_ORG_ID` — Public Polar organization UUID
-- `VITE_POLAR_BENEFIT_ID` — Public Polar License Keys benefit UUID
-- `VITE_POLAR_CHECKOUT_URL` — Public Polar hosted checkout link URL
+- `VITE_POLAR_BENEFIT_ID_MONTH` — Public Polar License Keys benefit UUID for the 1-month pass (also accepts comma-separated IDs)
+- `VITE_POLAR_BENEFIT_ID_YEARLY` — Optional separate License Keys benefit UUID for the 1-year pass
+- `VITE_POLAR_CHECKOUT_URL_MONTH` — Public Polar checkout link URL for the 1-month pass ($1.49)
+- `VITE_POLAR_CHECKOUT_URL_YEARLY` — Public Polar checkout link URL for the 1-year pass ($14.99)
 
 > **Security note:** Never put a Polar access token (`polar_oat_...`) in `VITE_*` variables or commit it anywhere in the repository.
 

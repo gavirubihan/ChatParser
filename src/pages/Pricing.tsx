@@ -77,15 +77,15 @@ const COMPARE_ROWS: CompareRow[] = [
   {
     feature: 'Billing',
     free: '$0 forever',
-    pro: '$1.49 / 1-month one-time pass',
+    pro: '$1.49 (1 mo) or $14.99 (1 yr) — one-time',
     proHighlight: true,
   },
 ];
 
 const PRICING_FAQS = [
   {
-    q: 'Is $1.49 a subscription or a 1-month one-time pass?',
-    a: 'It is a single $1.49 payment for a 1-month pass handled securely by Polar (Merchant of Record) — never a recurring subscription and never auto-renewed. Your exact expiration date is shown at checkout before you pay.',
+    q: 'Are $1.49 and $14.99 subscriptions or one-time passes?',
+    a: 'Both plans ($1.49 for 1 month or $14.99 for 1 year) are single one-time purchases handled securely by Polar (Merchant of Record) — never recurring subscriptions and never auto-renewed. Your exact expiration date is shown at checkout before you pay.',
   },
   {
     q: 'My chat has more than 1,000 messages — can I still export for free?',
@@ -111,17 +111,26 @@ export const Pricing: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   useScrollReveal(rootRef, 'pricing--js');
   const { isPro, expires, openPaywall } = useLicense();
+  const [selectedPlan, setSelectedPlan] = useState<'monthly' | 'yearly'>('monthly');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const checkoutUrl = import.meta.env.VITE_POLAR_CHECKOUT_URL?.trim() || '';
+  const monthlyCheckoutUrl = import.meta.env.VITE_POLAR_CHECKOUT_URL_MONTH?.trim() || '';
+  const yearlyCheckoutUrl = import.meta.env.VITE_POLAR_CHECKOUT_URL_YEARLY?.trim() || '';
+  const checkoutUrl = selectedPlan === 'yearly' ? yearlyCheckoutUrl : monthlyCheckoutUrl;
+  const activePrice = selectedPlan === 'yearly' ? '$14.99' : '$1.49';
+  const activeCadence =
+    selectedPlan === 'yearly' ? '/ 1-year one-time pass · ~$1.25/mo' : '/ 1-month one-time pass';
+  const activeCtaLabel =
+    selectedPlan === 'yearly' ? 'Get 1-Year Pro Pass — $14.99' : 'Get 1-Month Pro Pass — $1.49';
+
   const proExpiryLabel = expires
     ? expires.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
     : null;
 
   useSEO({
-    title: 'Pricing — Free vs Pro ($1.49 · 1-Month Pass) | ChatParser',
+    title: 'Pricing — Free vs Pro ($1.49/mo or $14.99/yr Pass) | ChatParser',
     description:
-      'Compare ChatParser Free vs Pro. View, search, and export up to 1,000 messages to PDF free, or unlock unlimited PDF exports and ad-free viewing with a $1.49 1-month one-time Pro pass.',
+      'Compare ChatParser Free vs Pro. View, search, and export up to 1,000 messages to PDF free, or unlock unlimited PDF exports, the media gallery, and ad-free viewing with a 1-month ($1.49) or 1-year ($14.99) one-time Pro pass.',
     canonical: '/pricing',
     breadcrumbs: [
       { name: 'Home', item: 'https://chatparser.online/' },
@@ -154,7 +163,14 @@ export const Pricing: React.FC = () => {
                 name: 'ChatParser Pro (1-Month Pass)',
                 price: '1.49',
                 priceCurrency: 'USD',
-                description: '1-month one-time pass unlocking unlimited PDF exports and ad-free viewing (no auto-renewal).',
+                description: '1-month one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing (no auto-renewal).',
+              },
+              {
+                '@type': 'Offer',
+                name: 'ChatParser Pro (1-Year Pass)',
+                price: '14.99',
+                priceCurrency: 'USD',
+                description: '1-year one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing (no auto-renewal).',
               },
             ],
           },
@@ -192,7 +208,7 @@ export const Pricing: React.FC = () => {
               </h1>
               <p className="pricing__hero-subtitle pricing__rise" style={rise(140)}>
                 View, search, and export up to {FREE_MESSAGE_LIMIT.toLocaleString()} messages free forever.
-                Unlock unlimited full-chat PDFs and an ad-free viewer with a $1.49 1-month one-time Pro pass.
+                Unlock unlimited full-chat PDFs, the media gallery, and an ad-free viewer with a 1-month ($1.49) or 1-year ($14.99) one-time Pro pass.
               </p>
 
               {isPro && (
@@ -280,11 +296,32 @@ export const Pricing: React.FC = () => {
                 <div className="pricing__card-top">
                   <div className="pricing__plan-head">
                     <h2 className="pricing__plan-name">ChatParser Pro</h2>
-                    <span className="pricing__tag pricing__tag--pro">1-month pass · One-time</span>
+                    <span className="pricing__tag pricing__tag--pro">One-time · No subscription</span>
+                  </div>
+                  <div className="pricing__billing-switch" role="radiogroup" aria-label="Pro pass duration">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedPlan === 'monthly'}
+                      className={`pricing__billing-opt ${selectedPlan === 'monthly' ? 'is-active' : ''}`}
+                      onClick={() => setSelectedPlan('monthly')}
+                    >
+                      1 Month · $1.49
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedPlan === 'yearly'}
+                      className={`pricing__billing-opt ${selectedPlan === 'yearly' ? 'is-active' : ''}`}
+                      onClick={() => setSelectedPlan('yearly')}
+                    >
+                      <span>1 Year · $14.99</span>
+                      <span className="pricing__save-pill">Save 16%</span>
+                    </button>
                   </div>
                   <div className="pricing__price-row">
-                    <span className="pricing__price">$1.49</span>
-                    <span className="pricing__cadence">/ 1-month one-time pass</span>
+                    <span className="pricing__price">{activePrice}</span>
+                    <span className="pricing__cadence">{activeCadence}</span>
                   </div>
                   <p className="pricing__plan-desc">
                     Built for full-history PDF archives and a distraction-free experience.
@@ -338,7 +375,7 @@ export const Pricing: React.FC = () => {
                         rel="noopener noreferrer"
                         className="pricing__btn pricing__btn--primary"
                       >
-                        Get 1-Month Pro Pass — $1.49
+                        {activeCtaLabel}
                       </a>
                       <p className="pricing__redeem-row">
                         Already have a key?{' '}
@@ -353,7 +390,7 @@ export const Pricing: React.FC = () => {
                       className="pricing__btn pricing__btn--primary"
                       onClick={() => openPaywall()}
                     >
-                      Get 1-Month Pro Pass — $1.49
+                      {activeCtaLabel}
                     </button>
                   )}
                 </div>
@@ -415,7 +452,7 @@ export const Pricing: React.FC = () => {
                   </svg>
                 </div>
                 <h3>No recurring billing</h3>
-                <p>1-month one-time pass handled by Polar with no auto-renewal. The exact expiry date is shown before payment.</p>
+                <p>1-month ($1.49) and 1-year ($14.99) one-time passes handled by Polar with no auto-renewal. The exact expiry date is shown before payment.</p>
               </div>
 
               <div className="pricing__trust-card" data-reveal style={rise(80)}>
