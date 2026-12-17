@@ -5,33 +5,39 @@ import { ChatBubble } from './ChatBubble';
 import type { ChatBubbleActions } from './ChatBubble';
 import { getSenderColor } from '../lib/colorUtils';
 import { DateSeparator } from './DateSeparator';
-import { formatDate } from '../lib/mediaUtils';
+import { formatDate, getDayKey } from '../lib/mediaUtils';
 import './ChatList.css';
 
 // =============================================
 // List Item Types
 // =============================================
 type ListItem =
+  | { kind: 'spacer'; key: 'top-spacer' }
   | { kind: 'date'; label: string; key: string }
   | { kind: 'message'; message: ChatMessage; key: string };
 
 // =============================================
-// Build Flat Item List (insert date separators)
+// Build Flat Item List (insert date separators + O(1) index map)
 // =============================================
-function buildItems(messages: ChatMessage[]): ListItem[] {
-  const items: ListItem[] = [];
-  let lastDateLabel = '';
+function buildItems(messages: ChatMessage[]): {
+  items: ListItem[];
+  messageIndexMap: Map<string, number>;
+} {
+  const items: ListItem[] = [{ kind: 'spacer', key: 'top-spacer' }];
+  const messageIndexMap = new Map<string, number>();
+  let lastDayKey = -1;
 
   for (const msg of messages) {
-    const label = formatDate(msg.timestamp);
-    if (label !== lastDateLabel) {
-      items.push({ kind: 'date', label, key: `date-${msg.id}` });
-      lastDateLabel = label;
+    const dayKey = getDayKey(msg.timestamp);
+    if (dayKey !== lastDayKey) {
+      items.push({ kind: 'date', label: formatDate(msg.timestamp), key: `date-${msg.id}` });
+      lastDayKey = dayKey;
     }
+    messageIndexMap.set(msg.id, items.length);
     items.push({ kind: 'message', message: msg, key: msg.id });
   }
 
-  return items;
+  return { items, messageIndexMap };
 }
 
 // =============================================
@@ -76,6 +82,10 @@ function inferOwnSender(participants: string[]): string {
 // =============================================
 // ChatList Component
 // =============================================
+// Smooth-scroll only within ~3 viewports; jump instantly across huge lists
+// to avoid mounting/measuring thousands of intermediate bubbles and media.
+const SMOOTH_SCROLL_MAX_DISTANCE = 2400;
+
 export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
   {
     messages,
@@ -94,35 +104,103 @@ export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
   ref
 ) => {
   const virtuosoRef = useRef<VListHandle>(null);
+  const settleRafRef = useRef<number | null>(null);
+
+  const cancelPendingSettle = () => {
+    if (settleRafRef.current !== null) {
+      cancelAnimationFrame(settleRafRef.current);
+      settleRafRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (settleRafRef.current !== null) {
+        cancelAnimationFrame(settleRafRef.current);
+        settleRafRef.current = null;
+      }
+    };
+  }, []);
 
   // Items in chronological order (oldest first, newest last = bottom)
-  const items = useMemo(() => buildItems(messages), [messages]);
+  const { items, messageIndexMap } = useMemo(() => buildItems(messages), [messages]);
   const ownSender = useMemo(() => inferOwnSender(participants), [participants]);
 
   // Scroll to bottom on initial mount
   useEffect(() => {
-    if (items.length > 0) {
-      // Add +1 offset because of the spacer item at the start of the VList
-      virtuosoRef.current?.scrollToIndex(items.length, { align: 'end' });
+    if (items.length > 1) {
+      virtuosoRef.current?.scrollToIndex(items.length - 1, { align: 'end' });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // intentionally run only once on mount
 
   useImperativeHandle(ref, () => ({
     scrollToBottom() {
-      // Add +1 offset because of the spacer item
-      virtuosoRef.current?.scrollToIndex(items.length, { align: 'end', smooth: true });
+      const handle = virtuosoRef.current;
+      if (!handle || items.length <= 1) return;
+      cancelPendingSettle();
+
+      const lastIdx = items.length - 1;
+      const distanceToBottom = Math.max(
+        0,
+        handle.scrollSize - (handle.scrollOffset + handle.viewportSize)
+      );
+
+      if (distanceToBottom <= SMOOTH_SCROLL_MAX_DISTANCE) {
+        handle.scrollToIndex(lastIdx, { align: 'end', smooth: true });
+        return;
+      }
+
+      // Instant jump skips all intermediate virtual mounts & IDB media reads
+      handle.scrollToIndex(lastIdx, { align: 'end', smooth: false });
+
+      // Re-snap once after newly mounted bottom items report their measured heights
+      settleRafRef.current = requestAnimationFrame(() => {
+        settleRafRef.current = requestAnimationFrame(() => {
+          settleRafRef.current = null;
+          const h = virtuosoRef.current;
+          if (!h) return;
+          const remaining = h.scrollSize - (h.scrollOffset + h.viewportSize);
+          if (remaining > 4) {
+            h.scrollToIndex(lastIdx, { align: 'end', smooth: false });
+          }
+        });
+      });
     },
     scrollToMessage(messageId: string) {
-      const idx = items.findIndex(x => x.kind === 'message' && x.message.id === messageId);
-      if (idx !== -1) {
-        // Add +1 offset because of the spacer item
-        virtuosoRef.current?.scrollToIndex(idx + 1, { align: 'center', smooth: true });
+      const handle = virtuosoRef.current;
+      const idx = messageIndexMap.get(messageId);
+      if (!handle || idx === undefined) return;
+      cancelPendingSettle();
+
+      const targetOffset = handle.getItemOffset(idx);
+      const distance = Math.abs(targetOffset - handle.scrollOffset);
+
+      if (distance <= SMOOTH_SCROLL_MAX_DISTANCE) {
+        handle.scrollToIndex(idx, { align: 'center', smooth: true });
+        return;
       }
+
+      handle.scrollToIndex(idx, { align: 'center', smooth: false });
+
+      settleRafRef.current = requestAnimationFrame(() => {
+        settleRafRef.current = null;
+        const h = virtuosoRef.current;
+        if (!h) return;
+        const updatedOffset = h.getItemOffset(idx);
+        const centerTarget = Math.max(0, updatedOffset - h.viewportSize / 2);
+        if (Math.abs(centerTarget - h.scrollOffset) > 48) {
+          h.scrollToIndex(idx, { align: 'center', smooth: false });
+        }
+      });
     },
-  }), [items]);
+  }), [items.length, messageIndexMap]);
 
   const renderItem = (item: ListItem, index: number) => {
+    if (item.kind === 'spacer') {
+      return <div key={item.key} style={{ height: '70px', flexShrink: 0 }} aria-hidden="true" />;
+    }
+
     if (item.kind === 'date') {
       return <DateSeparator key={item.key} label={item.label} />;
     }
@@ -198,11 +276,10 @@ export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
     <div className="chat-list">
       <VList
         ref={virtuosoRef}
+        data={items}
         style={{ height: '100%', overflowX: 'hidden' }}
-        shift={true}
       >
-        <div style={{ height: '70px', flexShrink: 0 }} aria-hidden="true" />
-        {items.map((item, index) => renderItem(item, index))}
+        {(item, index) => renderItem(item, index)}
       </VList>
     </div>
   );

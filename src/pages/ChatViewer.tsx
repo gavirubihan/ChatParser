@@ -32,6 +32,12 @@ interface ContextMenuState {
 
 type SavedPanelTab = 'bookmarked' | 'noted';
 
+const EMPTY_BUBBLE_ACTIONS = Object.freeze({
+  isBookmarked: false,
+  isSelected: false,
+  hasNote: false,
+});
+
 export const ChatViewer: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
@@ -232,11 +238,14 @@ export const ChatViewer: React.FC = () => {
 
   // Search
   const {
-    search, setSearch, results, isFiltered,
-    isOpen: _searchIsOpen, setIsOpen: _setSearchIsOpen,
-    currentIndex, setCurrentIndex: _setCurrentIndex,
-    clearSearch, nextResult, prevResult,
-  } = useSearch(messages);
+    search, setSearch, results, isFiltered, hasActiveInput, activeQuery, isSearching,
+    currentIndex, clearSearch, flushSearch, nextResult, prevResult,
+  } = useSearch(messages, searchOpen);
+
+  const handleCloseSearch = useCallback(() => {
+    setSearchOpen(false);
+    clearSearch();
+  }, [clearSearch]);
 
   const displayMessages = isFiltered ? results : rawMessages;
   const highlightedMsg = isFiltered && results.length > 0 ? results[currentIndex] : undefined;
@@ -315,11 +324,13 @@ export const ChatViewer: React.FC = () => {
   // =============================================
   // Per-message action getter (memoized by IDs)
   // =============================================
-  const getMessageActions = useCallback((messageId: string) => ({
-    isBookmarked: msgActions.isBookmarked(messageId),
-    isSelected: msgActions.isSelected(messageId),
-    hasNote: msgActions.hasNote(messageId),
-  }), [msgActions.isBookmarked, msgActions.isSelected, msgActions.hasNote]);
+  const getMessageActions = useCallback((messageId: string) => {
+    const isBookmarked = msgActions.isBookmarked(messageId);
+    const isSelected = msgActions.isSelected(messageId);
+    const hasNote = msgActions.hasNote(messageId);
+    if (!isBookmarked && !isSelected && !hasNote) return EMPTY_BUBBLE_ACTIONS;
+    return { isBookmarked, isSelected, hasNote };
+  }, [msgActions.isBookmarked, msgActions.isSelected, msgActions.hasNote]);
 
   // Total saved count for header badge
   const totalSaved = msgActions.bookmarkedCount + msgActions.notesCount;
@@ -537,10 +548,14 @@ export const ChatViewer: React.FC = () => {
                 resultCount={results.length}
                 currentIndex={currentIndex}
                 isFiltered={isFiltered}
+                isSearching={isSearching}
+                isLoading={messagesLoading}
+                hasActiveInput={hasActiveInput}
+                onFlush={flushSearch}
                 onNext={nextResult}
                 onPrev={prevResult}
                 onClear={clearSearch}
-                onClose={() => { setSearchOpen(false); clearSearch(); }}
+                onClose={handleCloseSearch}
               />
             )}
 
@@ -564,7 +579,7 @@ export const ChatViewer: React.FC = () => {
                   messages={displayMessages}
                   participants={currentSession.participants}
                   isGroup={currentSession.isGroup}
-                  searchQuery={isFiltered ? search.query : undefined}
+                  searchQuery={isFiltered ? activeQuery : undefined}
                   highlightedMessageId={highlightedMsg?.id}
                   onMediaClick={handleMediaClick}
                   getMessageActions={getMessageActions}

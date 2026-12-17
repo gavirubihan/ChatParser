@@ -9,6 +9,10 @@ interface SearchPanelProps {
   resultCount: number;
   currentIndex: number;
   isFiltered: boolean;
+  isSearching?: boolean;
+  isLoading?: boolean;
+  hasActiveInput?: boolean;
+  onFlush?: () => void;
   onNext: () => void;
   onPrev: () => void;
   onClear: () => void;
@@ -93,6 +97,10 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   resultCount,
   currentIndex,
   isFiltered,
+  isSearching = false,
+  isLoading = false,
+  hasActiveInput = false,
+  onFlush,
   onNext,
   onPrev,
   onClear,
@@ -102,6 +110,8 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   const [dateOpen, setDateOpen] = useState(() => Boolean(search.fromDate || search.toDate));
 
   const hasDateFilter = Boolean(search.fromDate || search.toDate);
+  const showReset = isFiltered || hasActiveInput;
+  const showResultsCluster = isLoading || isSearching || isFiltered;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -110,7 +120,9 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (e.shiftKey) {
+      if (isSearching && onFlush) {
+        onFlush();
+      } else if (e.shiftKey) {
         onPrev();
       } else {
         onNext();
@@ -181,40 +193,80 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
           )}
         </div>
 
-        {isFiltered && (
+        {showResultsCluster && (
           <div className="search-panel__results">
-            <span
-              className={`search-panel__count ${resultCount === 0 ? 'search-panel__count--empty' : ''}`}
-              aria-live="polite"
-            >
-              {resultCount === 0 ? '0 matches' : `${currentIndex + 1} / ${resultCount}`}
-            </span>
-            <div className="search-panel__nav">
-              <button
-                type="button"
-                className="search-panel__nav-btn"
-                onClick={onPrev}
-                disabled={resultCount === 0}
-                aria-label="Previous result"
-                title="Previous (Shift+Enter)"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="18 15 12 9 6 15" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className="search-panel__nav-btn"
-                onClick={onNext}
-                disabled={resultCount === 0}
-                aria-label="Next result"
-                title="Next (Enter)"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-            </div>
+            {isLoading ? (
+              <span className="search-panel__count search-panel__count--busy" aria-live="polite">
+                <span className="search-panel__spinner" aria-hidden="true" />
+                Loading chat…
+              </span>
+            ) : isSearching ? (
+              <>
+                <span className="search-panel__count search-panel__count--busy" aria-live="polite">
+                  <span className="search-panel__spinner" aria-hidden="true" />
+                  Searching…
+                </span>
+                <div className="search-panel__nav">
+                  <button
+                    type="button"
+                    className="search-panel__nav-btn"
+                    disabled
+                    aria-label="Previous result"
+                    title="Previous (Shift+Enter)"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="18 15 12 9 6 15" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="search-panel__nav-btn"
+                    disabled
+                    aria-label="Next result"
+                    title="Next (Enter)"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <span
+                  className={`search-panel__count ${resultCount === 0 ? 'search-panel__count--empty' : ''}`}
+                  aria-live="polite"
+                >
+                  {resultCount === 0 ? '0 matches' : `${currentIndex + 1} / ${resultCount}`}
+                </span>
+                <div className="search-panel__nav">
+                  <button
+                    type="button"
+                    className="search-panel__nav-btn"
+                    onClick={onPrev}
+                    disabled={resultCount === 0}
+                    aria-label="Previous result"
+                    title="Previous (Shift+Enter)"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="18 15 12 9 6 15" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="search-panel__nav-btn"
+                    onClick={onNext}
+                    disabled={resultCount === 0}
+                    aria-label="Next result"
+                    title="Next (Enter)"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -277,7 +329,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
             {hasDateFilter && <span className="search-panel__date-dot" aria-hidden="true" />}
           </button>
 
-          {isFiltered && (
+          {showReset && (
             <button
               type="button"
               className="search-panel__reset-btn"

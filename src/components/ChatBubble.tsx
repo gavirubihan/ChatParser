@@ -8,11 +8,14 @@ import { getSenderColor } from '../lib/colorUtils';
 import { ContactViewer } from './ContactViewer';
 
 function highlightText(text: string, query: string): React.ReactNode {
-  if (!query.trim()) return text;
-  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  const trimmed = query.trim();
+  if (!trimmed) return text;
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${escaped})`, 'gi');
   const parts = text.split(regex);
+  if (parts.length === 1) return text;
   return parts.map((part, i) =>
-    regex.test(part) ? (
+    i % 2 === 1 ? (
       <mark key={i} className="chat-bubble__highlight">{part}</mark>
     ) : part
   );
@@ -72,21 +75,26 @@ const MediaContent: React.FC<{
 }> = React.memo(({ message, onMediaClick }) => {
   const cachedUrl = message.mediaKey ? getCachedMediaUrl(message.mediaKey) : null;
   const [url, setUrl] = useState<string | null>(cachedUrl);
-  const [loading, setLoading] = useState(!cachedUrl);
+  const [loading, setLoading] = useState(() => Boolean(message.mediaKey) && !cachedUrl);
 
   useEffect(() => {
-    // Skip async fetch entirely if we synchronously hit the cache
-    if (cachedUrl) return;
+    // Skip async fetch entirely if we synchronously hit the cache or have no mediaKey
+    if (cachedUrl || !message.mediaKey) return;
 
+    const controller = new AbortController();
     let active = true;
-    if (message.mediaKey) {
-      getMediaUrl(message.mediaKey).then(u => {
-        if (active) { setUrl(u); setLoading(false); }
-      });
-    } else {
-      setLoading(false);
-    }
-    return () => { active = false; };
+
+    getMediaUrl(message.mediaKey, controller.signal).then(u => {
+      if (active) {
+        setUrl(u);
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [message.mediaKey, cachedUrl]);
 
   const handleClick = () => {
