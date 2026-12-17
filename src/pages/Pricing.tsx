@@ -199,10 +199,11 @@ export const Pricing: React.FC = () => {
         <section className="pricing__hero" aria-labelledby="pricing-hero-title">
           <div className="pricing__wrap">
             <div className="pricing__hero-content">
-              <div className="pricing__eyebrow pricing__rise" style={rise(0)}>
-                <span className="pricing__eyebrow-dot" aria-hidden="true" />
-                <span>Pricing · Free &amp; Pro</span>
-              </div>
+              <p className="pricing__eyebrow pricing__rise" style={rise(0)}>
+                <span>Pricing</span>
+                <span className="pricing__eyebrow-sep" aria-hidden="true">/</span>
+                <span>Free &amp; Pro</span>
+              </p>
               <h1 id="pricing-hero-title" className="pricing__hero-title pricing__rise" style={rise(70)}>
                 Simple, <span className="pricing__accent">honest</span> pricing.
               </h1>
@@ -213,9 +214,11 @@ export const Pricing: React.FC = () => {
 
               {isPro && (
                 <div className="pricing__status pricing__rise" style={rise(190)} role="status">
-                  <span className="pricing__status-dot" aria-hidden="true" />
+                  <span className="pricing__status-icon" aria-hidden="true">
+                    <CheckIcon />
+                  </span>
                   <span className="pricing__status-text">
-                    <strong>ChatParser Pro is active</strong>
+                    <strong>ChatParser Pro active</strong>
                     {proExpiryLabel ? ` until ${proExpiryLabel}` : ''}
                   </span>
                   <button
@@ -223,7 +226,7 @@ export const Pricing: React.FC = () => {
                     className="pricing__status-btn"
                     onClick={() => openPaywall()}
                   >
-                    Switch or manage key
+                    Manage key
                   </button>
                 </div>
               )}

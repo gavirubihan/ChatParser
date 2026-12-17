@@ -30,10 +30,9 @@ export const Contact: React.FC = () => {
         <section className="contact-page__hero" aria-labelledby="contact-hero-title">
           <div className="contact-page__wrap">
             <div className="contact-page__hero-content">
-              <div className="contact-page__eyebrow contact-page__rise" style={{ '--d': '0ms' } as React.CSSProperties}>
-                <span className="contact-page__eyebrow-dot" aria-hidden="true" />
-                <span>Support &amp; Feedback</span>
-              </div>
+              <p className="contact-page__eyebrow contact-page__rise" style={{ '--d': '0ms' } as React.CSSProperties}>
+                Support &amp; Feedback
+              </p>
               <h1 id="contact-hero-title" className="contact-page__hero-title contact-page__rise" style={{ '--d': '70ms' } as React.CSSProperties}>
                 Get in <span className="contact-page__accent">Touch.</span>
               </h1>

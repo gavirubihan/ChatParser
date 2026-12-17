@@ -106,30 +106,34 @@
 .site-footer__pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   width: fit-content;
-  margin-top: 2px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--ft-bg);
-  border: 1px solid var(--ft-accent-line);
+  margin: 4px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--ft-accent-text);
 }
 
-[data-theme="dark"] .site-footer__pill {
-  background: var(--ft-surface);
-}
-
-.site-footer__pill-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.site-footer__pill::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--ft-accent);
   flex-shrink: 0;
+}
+
+.site-footer__pill-sep {
+  color: var(--ft-ink-3);
+  font-weight: 400;
 }
 
 /* ── Columns & links ── */

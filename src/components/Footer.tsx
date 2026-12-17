@@ -24,10 +24,11 @@ export const Footer: React.FC = () => {
           <p className="site-footer__tagline">
             A private and seamless way to view WhatsApp chat exports.
           </p>
-          <div className="site-footer__pill">
-            <span className="site-footer__pill-dot" aria-hidden="true" />
-            <span>100% client-side · Zero uploads</span>
-          </div>
+          <p className="site-footer__pill">
+            <span>100% client-side</span>
+            <span className="site-footer__pill-sep" aria-hidden="true">/</span>
+            <span>Zero uploads</span>
+          </p>
         </div>
 
         <div className="site-footer__col">

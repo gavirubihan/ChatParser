@@ -42,10 +42,9 @@ export const About: React.FC = () => {
         <section className="about__hero" aria-labelledby="about-hero-title">
           <div className="about__wrap">
             <div className="about__hero-content">
-              <div className="about__eyebrow about__rise" style={{ '--d': '0ms' } as React.CSSProperties}>
-                <span className="about__eyebrow-dot" aria-hidden="true" />
-                <span>Our Mission</span>
-              </div>
+              <p className="about__eyebrow about__rise" style={{ '--d': '0ms' } as React.CSSProperties}>
+                Our Mission
+              </p>
               <h1 id="about-hero-title" className="about__hero-title about__rise" style={{ '--d': '70ms' } as React.CSSProperties}>
                 Relive your memories, <br />
                 <span className="about__accent">privately.</span>
