@@ -5,7 +5,6 @@ import './NavBar.css';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', isActive: (p: string) => p === '/' },
-  { to: '/chat', label: 'Chats', isActive: (p: string) => p.startsWith('/chat') },
   { to: '/privacy', label: 'Privacy', isActive: (p: string) => p === '/privacy' },
   { to: '/about', label: 'About', isActive: (p: string) => p === '/about' },
   { to: '/contact', label: 'Contact', isActive: (p: string) => p === '/contact' },
@@ -45,20 +44,9 @@ export const NavBar: React.FC = () => {
     >
       <div className="navbar__inner">
         <Link to="/" className="navbar__logo" aria-label="ChatParser home" onClick={() => setOpenMenuPath(null)}>
-          <img className="navbar__logo-icon" src="/chatparser.svg" alt="ChatParser Logo" width="28" height="28" />
+          <img className="navbar__logo-icon" src="/chatparser.svg" alt="ChatParser Logo" width="34" height="34" />
           <span className="navbar__logo-text">Chat<span className="logo-gradient">Parser</span></span>
         </Link>
-
-        <button
-          type="button"
-          className={`navbar__burger ${isMenuOpen ? 'navbar__burger--open' : ''}`}
-          onClick={() => setOpenMenuPath((prev) => (prev === location.pathname ? null : location.pathname))}
-          aria-label="Toggle menu"
-          aria-expanded={isMenuOpen}
-          aria-controls="navbar-menu"
-        >
-          <span /><span /><span />
-        </button>
 
         <div id="navbar-menu" className={`navbar__menu ${isMenuOpen ? 'navbar__menu--open' : ''}`}>
           <div className="navbar__links">
@@ -78,16 +66,33 @@ export const NavBar: React.FC = () => {
             })}
           </div>
 
-          <div className="navbar__actions">
+          <div className="navbar__drawer-footer">
+            <span className="navbar__drawer-label">Appearance</span>
             <ThemeToggle />
-            <Link to="/chat" className="navbar__cta" onClick={() => setOpenMenuPath(null)}>
-              <span>Open Viewer</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </Link>
           </div>
+        </div>
+
+        <div className="navbar__right">
+          <div className="navbar__desktop-theme">
+            <ThemeToggle />
+          </div>
+          <Link to="/chat" className="navbar__cta" onClick={() => setOpenMenuPath(null)}>
+            <span>Open Viewer</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </Link>
+          <button
+            type="button"
+            className={`navbar__burger ${isMenuOpen ? 'navbar__burger--open' : ''}`}
+            onClick={() => setOpenMenuPath((prev) => (prev === location.pathname ? null : location.pathname))}
+            aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="navbar-menu"
+          >
+            <span /><span /><span />
+          </button>
         </div>
       </div>
     </nav>

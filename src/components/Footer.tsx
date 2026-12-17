@@ -101,14 +101,19 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="site-footer__bottom">
-        <p className="site-footer__copy">
-          © {new Date().getFullYear()} ChatParser · A product by{' '}
-          <a href="https://neovise.me" target="_blank" rel="noopener" className="site-footer__credit-link">
-            Neovise
-          </a>
-        </p>
-        <p className="site-footer__meta">
-          Built for privacy · Chat data never leaves your device
+        <div className="site-footer__bottom-row">
+          <p className="site-footer__copy">
+            © {new Date().getFullYear()} ChatParser · A product by{' '}
+            <a href="https://neovise.me" target="_blank" rel="noopener" className="site-footer__credit-link">
+              Neovise
+            </a>
+          </p>
+          <p className="site-footer__meta">
+            Built for privacy · Chat data never leaves your device
+          </p>
+        </div>
+        <p className="site-footer__disclaimer">
+          <strong>Disclaimer:</strong> We are not affiliated with WhatsApp Inc. WhatsApp is a trademark of WhatsApp LLC.
         </p>
       </div>
     </footer>

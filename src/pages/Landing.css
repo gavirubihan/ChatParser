@@ -164,25 +164,36 @@
 .landing__pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   width: fit-content;
   margin: 0 0 12px;
-  padding: 5px 12px;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: var(--card);
-  font-size: 0.74rem;
-  font-weight: 500;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--f-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   line-height: 1.4;
-  color: var(--ink-2);
+  color: var(--accent-text);
 }
 
-.landing__pill-dot {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
+.landing__pill::before {
+  content: '';
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
   background: var(--accent);
+  flex-shrink: 0;
+}
+
+.landing__pill-sep {
+  color: var(--ink-2);
+  opacity: 0.4;
+  font-weight: 400;
 }
 
 .landing__title {
@@ -384,6 +395,9 @@
 
 .landing__hero-copy .landing__pill {
   margin: 0;
+  color: var(--ink-2);
+  font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
 .landing__hero-title {

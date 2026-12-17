@@ -28,6 +28,7 @@
     opacity: 0;
     transform: translateX(100%);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -360,6 +361,7 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   white-space: pre-wrap;
   word-break: break-word;
@@ -621,7 +623,8 @@
   color: #f87171;
 }
 
-@media (hover: none), (max-width: 768px) {
+@media (hover: none),
+(max-width: 768px) {
   .map-group-card__delete-btn {
     opacity: 0.75;
   }
@@ -717,6 +720,7 @@
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -892,6 +896,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .map-panel,
   .map-group-card__body {
     animation: none;

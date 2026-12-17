@@ -70,7 +70,7 @@
 .navbar__logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-shrink: 0;
   text-decoration: none;
   transition: opacity 0.2s ease;
@@ -83,14 +83,14 @@
 
 .navbar__logo-icon {
   display: block;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
 }
 
 .navbar__logo-text {
   font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
-  font-size: 1.16rem;
+  font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--nav-ink);
@@ -145,12 +145,22 @@
 }
 
 /* ── Right Actions ── */
-.navbar__actions {
+.navbar__right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   position: relative;
   z-index: 2;
+  flex-shrink: 0;
+}
+
+.navbar__desktop-theme {
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar__drawer-footer {
+  display: none;
 }
 
 .navbar__cta {
@@ -243,12 +253,38 @@
    ============================================================ */
 @media (max-width: 860px) {
   .navbar__inner {
-    height: 58px;
-    padding: 0 18px;
+    height: 60px;
+    padding: 0 16px;
+  }
+
+  .navbar__logo-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .navbar__logo-text {
+    font-size: 1.2rem;
+  }
+
+  .navbar__desktop-theme {
+    display: none;
+  }
+
+  .navbar__right {
+    gap: 8px;
+  }
+
+  .navbar__cta {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+    gap: 6px;
   }
 
   .navbar__burger {
     display: flex;
+    width: 36px;
+    height: 36px;
   }
 
   .navbar__menu {
@@ -303,16 +339,50 @@
     background: var(--nav-soft);
   }
 
-  .navbar__actions {
+  .navbar__drawer-footer {
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    margin-top: 12px;
-    padding-top: 14px;
+    margin-top: 10px;
+    padding: 12px 4px 0;
     border-top: 1px solid var(--nav-line);
   }
 
+  .navbar__drawer-label {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--nav-ink-2);
+  }
+}
+
+@media (max-width: 400px) {
+  .navbar__inner {
+    padding: 0 12px;
+  }
+
+  .navbar__logo {
+    gap: 7px;
+  }
+
+  .navbar__logo-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .navbar__logo-text {
+    font-size: 1.08rem;
+  }
+
   .navbar__cta {
-    height: 42px;
-    padding: 0 20px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+
+  .navbar__burger {
+    width: 34px;
+    height: 34px;
   }
 }
 

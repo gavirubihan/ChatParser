@@ -269,8 +269,11 @@ export const Landing: React.FC = () => {
           <div className="landing__wrap landing__hero-inner">
             <div className="landing__hero-copy">
               <p className="landing__pill landing__rise" style={rise(0)}>
-                <i className="landing__pill-dot" aria-hidden="true" />
-                Local browser engine · Zero server uploads · Open source
+                <span>Local browser engine</span>
+                <span className="landing__pill-sep" aria-hidden="true">/</span>
+                <span>Zero server uploads</span>
+                <span className="landing__pill-sep" aria-hidden="true">/</span>
+                <span>Open source</span>
               </p>
 
               <h1 id="hero-title" className="landing__hero-title landing__rise" style={rise(70)}>
