@@ -10,6 +10,7 @@ export interface LicenseCtx {
   openPaywall: (messageCount?: number) => void;
   closePaywall: () => void;
   redeem: (key: string) => Promise<boolean>;
+  refresh: () => Promise<boolean>;
 }
 
 export const LicenseContext = createContext<LicenseCtx | null>(null);

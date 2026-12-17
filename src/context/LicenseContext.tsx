@@ -79,6 +79,7 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
         openPaywall,
         closePaywall,
         redeem,
+        refresh,
       }}
     >
       {children}

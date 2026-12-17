@@ -6,7 +6,7 @@ const VALIDATE_URL = `${API_BASE}/customer-portal/license-keys/validate`;
 
 // Storage key includes the org id so sandbox and live keys can never be mixed up.
 const STORE = `cp_license_${(ORG_ID || 'unset').slice(0, 8)}`;
-const RECHECK_MS = 7 * 864e5;        // re-validate weekly
+const RECHECK_MS = 60 * 60 * 1000;   // re-validate hourly
 const OFFLINE_GRACE_MS = 30 * 864e5; // keep working offline this long (we promise offline use)
 
 export const FREE_MESSAGE_LIMIT = 1000;
@@ -76,15 +76,15 @@ export async function activateKey(key: string): Promise<boolean> {
   return true;
 }
 
-export async function isUnlocked(): Promise<boolean> {
+export async function isUnlocked(options?: { force?: boolean }): Promise<boolean> {
   const s = read();
   if (!s) return false;
-  // Hard stop at expiry, even offline or between weekly re-checks.
+  // Hard stop at expiry, even offline or between hourly re-checks.
   if (s.expiresAt && Date.now() > s.expiresAt) {
     clear();
     return false;
   }
-  if (Date.now() - s.at < RECHECK_MS) return true;
+  if (!options?.force && Date.now() - s.at < RECHECK_MS) return true;
   const r = await check(s.key);
   if (r.state === 'valid') {
     write({ key: s.key, at: Date.now(), expiresAt: r.expiresAt });
@@ -102,5 +102,5 @@ export function expiryDate(): Date | null {
 
 // One function decides, so the UI and the PDF engine can never disagree.
 export async function canExport(messageCount: number): Promise<boolean> {
-  return messageCount <= FREE_MESSAGE_LIMIT || (await isUnlocked());
+  return messageCount <= FREE_MESSAGE_LIMIT || (await isUnlocked({ force: true }));
 }

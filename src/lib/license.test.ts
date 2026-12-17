@@ -5,6 +5,7 @@ const ORG_ID = 'org_1234567890';
 const BENEFIT_ID = 'ben_9876543210';
 const STORE_KEY = `cp_license_${ORG_ID.slice(0, 8)}`;
 const VALIDATE_URL = `${API_BASE}/customer-portal/license-keys/validate`;
+const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 
 interface MemoryStorage extends Storage {
@@ -83,7 +84,7 @@ describe('license module', () => {
       }),
     );
 
-    const { activateKey, canExport, expiryDate } = await loadLicenseModule();
+    const { activateKey, canExport, expiryDate, isUnlocked } = await loadLicenseModule();
     const ok = await activateKey('  CHATPARSER-ABC-123  ');
 
     expect(ok).toBe(true);
@@ -105,7 +106,18 @@ describe('license module', () => {
     expect(parsed.at).toBe(Date.now());
     expect(parsed.expiresAt).toBe(Date.parse(futureExpiry));
     expect(expiryDate()?.toISOString()).toBe(futureExpiry);
+
+    await expect(isUnlocked()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ status: 'granted', expires_at: futureExpiry }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
     await expect(canExport(5000)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('activateKey returns false and stores nothing on 404', async () => {
@@ -129,11 +141,11 @@ describe('license module', () => {
     expect(storage.getItem(STORE_KEY)).toBeNull();
   });
 
-  it('isUnlocked returns true inside 7-day window without calling fetch', async () => {
+  it('isUnlocked returns true inside 1-hour window without calling fetch', async () => {
     const now = Date.now();
     storage.setItem(
       STORE_KEY,
-      JSON.stringify({ key: 'CHATPARSER-VALID', at: now - 6 * DAY_MS }),
+      JSON.stringify({ key: 'CHATPARSER-VALID', at: now - 30 * 60_000 }),
     );
 
     const { isUnlocked } = await loadLicenseModule();
@@ -141,11 +153,11 @@ describe('license module', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('isUnlocked returns false and clears storage after 7 days if Polar returns 404', async () => {
+  it('isUnlocked returns false and clears storage after 1 hour if Polar returns 404', async () => {
     const now = Date.now();
     storage.setItem(
       STORE_KEY,
-      JSON.stringify({ key: 'CHATPARSER-REVOKED', at: now - 8 * DAY_MS }),
+      JSON.stringify({ key: 'CHATPARSER-REVOKED', at: now - 2 * HOUR_MS }),
     );
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
 
@@ -155,7 +167,7 @@ describe('license module', () => {
     expect(storage.getItem(STORE_KEY)).toBeNull();
   });
 
-  it('isUnlocked stays true after 7 days on network error within 30-day offline grace', async () => {
+  it('isUnlocked stays true after 1 hour on network error within 30-day offline grace', async () => {
     const now = Date.now();
     storage.setItem(
       STORE_KEY,
@@ -167,6 +179,46 @@ describe('license module', () => {
     await expect(isUnlocked()).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(storage.getItem(STORE_KEY)).not.toBeNull();
+  });
+
+  it('canExport forces a live Polar check on > 1,000 messages even inside 1 hour and clears rotated keys', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-ROTATED', at: now - 5 * 60_000 }),
+    );
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    const { canExport } = await loadLicenseModule();
+    await expect(canExport(1001)).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it('canExport falls back to offline grace when Polar is unreachable within 30 days', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-OFFLINE-EXPORT', at: now - 5 * 60_000 }),
+    );
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const { canExport } = await loadLicenseModule();
+    await expect(canExport(1001)).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(storage.getItem(STORE_KEY)).not.toBeNull();
+  });
+
+  it('canExport allows <= 1,000 messages without calling Polar even with a stored key', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-CACHED', at: now - 5 * 60_000 }),
+    );
+
+    const { canExport } = await loadLicenseModule();
+    await expect(canExport(1000)).resolves.toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('isUnlocked returns false after 30 days on network error', async () => {

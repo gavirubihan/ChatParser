@@ -117,7 +117,7 @@ Set these public variables in `.env.local` (see `.env.example`):
 ### Known Limitations
 
 - **Client-side paywall:** Because ChatParser runs 100% in the browser, anyone can inspect or modify the client JavaScript or fork the repository to bypass the check. If bypassing becomes a concern, move PDF gating behind a serverless function that validates the key first.
-- **Revocation / refund delay:** Validated keys re-check Polar roughly every 7 days (with up to 30 days offline grace unless `expires_at` is reached), so revoked or refunded keys lock at the next re-check rather than instantaneously.
+- **Revocation / refund delay:** Page-load checks cache valid keys for up to 1 hour (with up to 30 days offline grace unless `expires_at` is reached), and every Pro export (`> 1,000` messages) performs a live re-check against Polar when online (falling back to the offline grace window when unreachable).
 - **Payment methods:** Polar checkout supports cards, Apple Pay, Google Pay, and Stripe-supported local methods, and does not currently support PayPal.
 
 ---

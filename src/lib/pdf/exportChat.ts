@@ -153,6 +153,7 @@ async function loadMediaBlob(session: ChatSession, msg: ChatMessage): Promise<Bl
 
 export async function exportChatToPdf(req: ExportRequest): Promise<ExportResult> {
   if (!(await canExport(req.messages.length))) {
+    await req.sink?.abort().catch(() => undefined);
     throw new ProRequiredError();
   }
 

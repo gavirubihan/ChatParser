@@ -77,7 +77,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   initialSelectedIds,
   onClose,
 }) => {
-  const { isPro, expires, freeLimit, guardExport, openPaywall, paywallOpen } = useLicense();
+  const { isPro, expires, freeLimit, guardExport, openPaywall, paywallOpen, refresh } = useLicense();
   const hasSelection = !!initialSelectedIds && initialSelectedIds.size > 0;
   const proExpiryLabel = expires
     ? expires.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -245,6 +245,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
         setStage('configure');
       } else if (e instanceof ProRequiredError) {
         setStage('configure');
+        void refresh();
         openPaywall(filtered.length);
       } else {
         console.error('PDF export failed', e);
@@ -254,7 +255,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
     } finally {
       abortRef.current = null;
     }
-  }, [busy, filtered, session, options, notes, openPaywall]);
+  }, [busy, filtered, session, options, notes, openPaywall, refresh]);
 
   const handleExportClick = useCallback(() => {
     if (busy || filtered.length === 0) return;
