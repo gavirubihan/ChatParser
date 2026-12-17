@@ -6,71 +6,81 @@ const COOKIE_CONSENT_KEY = 'chatparser_cookie_consent';
 
 export const CookieConsent: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
+
   useEffect(() => {
-    // Check if user has already made a choice
-    const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-    if (!consent) {
-      // Delay showing the banner slightly for better UX
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-      }, 1000);
-      return () => clearTimeout(timer);
+    let timer: number | undefined;
+    try {
+      const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
+      if (!consent) {
+        timer = window.setTimeout(() => {
+          setIsVisible(true);
+        }, 900);
+      }
+    } catch {
+      /* storage unavailable */
     }
 
-    // Listener for manually re-opening the settings
     const handleShowSettings = () => {
       setIsVisible(true);
-      // Wait for next tick to ensure smooth transition if it was just hidden
-      setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 10);
     };
 
     window.addEventListener('chatparser:show-cookie-consent', handleShowSettings);
-    return () => window.removeEventListener('chatparser:show-cookie-consent', handleShowSettings);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('chatparser:show-cookie-consent', handleShowSettings);
+    };
   }, []);
 
   const handleChoice = (choice: 'accepted' | 'declined') => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, choice);
+    try {
+      localStorage.setItem(COOKIE_CONSENT_KEY, choice);
+    } catch {
+      /* ignore storage errors */
+    }
     setIsVisible(false);
-
-    // In a real scenario, you would trigger the enabling/disabling 
-    // of Google Analytics or MS Clarity here.
-    console.log(`User choice: ${choice}`);
   };
 
   if (!isVisible) return null;
 
   return (
-    <div className="cookie-consent">
+    <div className="cookie-consent" role="region" aria-label="Cookie preferences">
       <div className="cookie-consent__banner">
-        <div className="cookie-consent__content">
-          <h3 className="cookie-consent__title">
-            <svg className="cookie-consent__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-              <path d="M8.5 8.5v.01" />
-              <path d="M16 15.5v.01" />
-              <path d="M12 12v.01" />
-              <path d="M11 17v.01" />
-              <path d="M7 14v.01" />
+        <div className="cookie-consent__head">
+          <p className="cookie-consent__eyebrow">Privacy / Cookies</p>
+          <button
+            type="button"
+            className="cookie-consent__close"
+            onClick={() => setIsVisible(false)}
+            aria-label="Dismiss cookie notice"
+            title="Dismiss"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
-            Cookie Preferences
-          </h3>
-          <p className="cookie-consent__text">
-            We use cookies to improve your experience, analyze site usage, and support development through advertising.
-            View our <Link to="/privacy" className="cookie-consent__link">Privacy Policy</Link> for more details.
-          </p>
+          </button>
         </div>
+
+        <h3 className="cookie-consent__title">Cookie preferences</h3>
+        <p className="cookie-consent__text">
+          We use cookies for site analytics and advertising. Your WhatsApp chats never leave your device. Read our{' '}
+          <Link to="/privacy" className="cookie-consent__link">Privacy Policy</Link>.
+        </p>
+
         <div className="cookie-consent__actions">
           <button
+            type="button"
             className="cookie-consent__btn cookie-consent__btn--decline"
             onClick={() => handleChoice('declined')}
           >
             Decline
           </button>
           <button
+            type="button"
             className="cookie-consent__btn cookie-consent__btn--accept"
             onClick={() => handleChoice('accepted')}
           >
-            Accept All
+            Accept all
           </button>
         </div>
       </div>
