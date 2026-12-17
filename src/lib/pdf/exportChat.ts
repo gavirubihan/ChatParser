@@ -12,8 +12,9 @@ import type { MessageNote } from '../../hooks/useMessageActions';
 import { BlobSink, FileSink, StreamingPdfWriter, type PdfSink } from './pdfWriter';
 import { renderChatPages, yieldToMain } from './pageRenderer';
 import { ExportAbortError, QUALITY_PRESETS, type ExportProgress, type PdfExportOptions } from './types';
+import { canExport, ProRequiredError } from '../license';
 
-export { ExportAbortError };
+export { ExportAbortError, ProRequiredError };
 
 // ---------- Filtering ----------
 export function filterMessages(all: ChatMessage[], o: PdfExportOptions): ChatMessage[] {
@@ -151,6 +152,10 @@ async function loadMediaBlob(session: ChatSession, msg: ChatMessage): Promise<Bl
 }
 
 export async function exportChatToPdf(req: ExportRequest): Promise<ExportResult> {
+  if (!(await canExport(req.messages.length))) {
+    throw new ProRequiredError();
+  }
+
   const { session, messages, options, notes, signal, onProgress } = req;
   const sink = req.sink ?? new BlobSink();
   const savedToDisk = sink instanceof FileSink;

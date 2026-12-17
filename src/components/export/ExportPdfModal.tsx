@@ -4,6 +4,7 @@ import type { ChatMessage } from '../../lib/chatParser';
 import type { MessageNote } from '../../hooks/useMessageActions';
 import {
   ExportAbortError,
+  ProRequiredError,
   downloadBlob,
   estimateExport,
   exportChatToPdf,
@@ -13,6 +14,7 @@ import {
   suggestFileName,
   supportsDirectSave,
 } from '../../lib/pdf/exportChat';
+import { useLicense } from '../../context/licenseContextValue';
 import {
   QUALITY_PRESETS,
   type ExportProgress,
@@ -75,6 +77,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   initialSelectedIds,
   onClose,
 }) => {
+  const { guardExport, openPaywall, paywallOpen } = useLicense();
   const hasSelection = !!initialSelectedIds && initialSelectedIds.size > 0;
 
   const [theme, setTheme] = useState<PdfTheme>('light');
@@ -137,11 +140,11 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) onClose();
+      if (e.key === 'Escape' && !busy && !paywallOpen) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  }, [busy, paywallOpen, onClose]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -236,6 +239,9 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
     } catch (e) {
       if (e instanceof ExportAbortError || ctrl.signal.aborted) {
         setStage('configure');
+      } else if (e instanceof ProRequiredError) {
+        setStage('configure');
+        openPaywall(filtered.length);
       } else {
         console.error('PDF export failed', e);
         setErrorMsg(e instanceof Error ? e.message : 'Something went wrong while creating the PDF.');
@@ -244,7 +250,14 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
     } finally {
       abortRef.current = null;
     }
-  }, [busy, filtered, session, options, notes]);
+  }, [busy, filtered, session, options, notes, openPaywall]);
+
+  const handleExportClick = useCallback(() => {
+    if (busy || filtered.length === 0) return;
+    guardExport(filtered.length, () => {
+      void startExport();
+    });
+  }, [busy, filtered.length, guardExport, startExport]);
 
   const cancelExport = () => abortRef.current?.abort();
 
@@ -260,7 +273,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
 
   // =============== render ===============
   return (
-    <div className="xp-overlay" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+    <div className="xp-overlay" onMouseDown={(e) => e.target === e.currentTarget && !busy && !paywallOpen && onClose()}>
       <div
         className="xp-modal"
         role="dialog"
@@ -456,7 +469,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                     ? 'Saves directly to your device · 100% private'
                     : 'Created locally on your device · 100% private'}
                 </p>
-                <button className="xp-btn xp-btn--primary" onClick={startExport} disabled={filtered.length === 0}>
+                <button type="button" className="xp-btn xp-btn--primary" onClick={handleExportClick} disabled={filtered.length === 0}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
