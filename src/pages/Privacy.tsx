@@ -165,6 +165,7 @@ export const Privacy: React.FC = () => {
                   <ul className="privacy-page__list">
                     <li className="privacy-page__list-item">Your license key is stored locally in your browser&apos;s <code>localStorage</code> so Pro remains available offline.</li>
                     <li className="privacy-page__list-item">To verify or refresh your pass, ChatParser sends <strong>only</strong> your license key along with the public organization ID and benefit ID to <strong>Polar</strong> (Merchant of Record).</li>
+                    <li className="privacy-page__list-item">After checkout, Polar redirects to our confirmation page with a short-lived customer session token. That token is stripped from the URL before analytics run, sent directly from your browser to Polar to fetch your license key, and is never stored or logged.</li>
                     <li className="privacy-page__list-item">Your email address and payment details are collected directly by Polar during checkout, not by ChatParser.</li>
                     <li className="privacy-page__list-item">Your chat messages, media, and exported PDFs are never transmitted during license checks.</li>
                   </ul>

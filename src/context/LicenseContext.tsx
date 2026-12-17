@@ -5,6 +5,7 @@ import {
   hasActiveCachedLicense,
   isUnlocked,
   FREE_MESSAGE_LIMIT,
+  LICENSE_STORE_KEY,
 } from '../lib/license';
 import { LicenseContext } from './licenseContextValue';
 
@@ -18,6 +19,13 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [canExportLastFree, setCanExportLastFree] = useState(false);
   const pending = useRef<null | (() => void)>(null);
   const lastFreeAction = useRef<null | (() => void)>(null);
+  const resumeOnVisible = useRef(false);
+
+  const flushPendingExport = useCallback(() => {
+    const run = pending.current;
+    pending.current = null;
+    run?.();
+  }, []);
 
   const refresh = useCallback(async () => {
     const unlocked = await isUnlocked();
@@ -37,6 +45,42 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
       cancelled = true;
     };
   }, []);
+
+  // Cross-tab unlock: when /thanks activates a key, unlock this tab and resume
+  // any pending export only once this tab becomes visible (prevents background throttling).
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== LICENSE_STORE_KEY) return;
+      void refresh().then((unlocked) => {
+        if (!unlocked) return;
+        lastFreeAction.current = null;
+        setCanExportLastFree(false);
+        setPaywallOpen(false);
+        setPaywallCount(null);
+        if (pending.current) {
+          if (document.visibilityState === 'visible') {
+            flushPendingExport();
+          } else {
+            resumeOnVisible.current = true;
+          }
+        }
+      });
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && resumeOnVisible.current) {
+        resumeOnVisible.current = false;
+        flushPendingExport();
+      }
+    };
+
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [refresh, flushPendingExport]);
 
   const guardExport = useCallback(
     (messageCount: number, run: () => void, onExportLastFree?: () => void) => {

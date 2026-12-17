@@ -136,6 +136,108 @@
   justify-content: center;
 }
 
+.thanks-page__spinner-wrap {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thanks-page__spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent-line);
+  border-top-color: var(--accent-text);
+  animation: thanksSpin 0.8s linear infinite;
+}
+
+@keyframes thanksSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.thanks-page__keybox {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.thanks-page__keybox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+}
+
+.thanks-page__keybox-toggle {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.thanks-page__keybox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thanks-page__keybox-val {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.thanks-page__keybox-copy {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.thanks-page__keybox-copy:hover {
+  background: var(--accent);
+  color: var(--btn-ink);
+}
+
 .thanks-page__title {
   margin: 0 0 10px;
   font-family: var(--f-display);

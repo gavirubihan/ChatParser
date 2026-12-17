@@ -12,5 +12,24 @@
       "source": "/thanks",
       "destination": "/app-shell.html"
     }
+  ],
+  "headers": [
+    {
+      "source": "/thanks",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'self' https://api.polar.sh https://sandbox-api.polar.sh https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://*.clarity.ms"
+        }
+      ]
+    }
   ]
 }

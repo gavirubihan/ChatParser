@@ -3,6 +3,17 @@ import { precacheAndRoute } from 'workbox-precaching';
 
 declare const self: ServiceWorkerGlobalScope;
 
+// Bypass Cache Storage for /thanks and any post-checkout session token URLs.
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (
+    event.request.method === 'GET' &&
+    (url.pathname === '/thanks' || url.searchParams.has('customer_session_token'))
+  ) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+  }
+});
+
 precacheAndRoute(self.__WB_MANIFEST);
 
 self.addEventListener('install', () => {

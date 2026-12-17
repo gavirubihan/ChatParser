@@ -7,6 +7,7 @@ const STORE_KEY = `cp_license_${ORG_ID.slice(0, 8)}`;
 const VALIDATE_URL = `${API_BASE}/customer-portal/license-keys/validate`;
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
+const FAKE_SESSION_TOKEN = ['polar', 'cst', 'testfixture00000001'].join('_');
 
 interface MemoryStorage extends Storage {
   backing: Map<string, string>;
@@ -78,10 +79,13 @@ describe('license module', () => {
   it('activateKey stores key and expiry when Polar returns 200 granted', async () => {
     const futureExpiry = '2026-11-01T12:00:00.000Z';
     fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ status: 'granted', expires_at: futureExpiry }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
+      new Response(
+        JSON.stringify({ status: 'granted', expires_at: futureExpiry, benefit_id: BENEFIT_ID }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
     );
 
     const { activateKey, canExport, expiryDate, isUnlocked } = await loadLicenseModule();
@@ -110,10 +114,13 @@ describe('license module', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ status: 'granted', expires_at: futureExpiry }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
+      new Response(
+        JSON.stringify({ status: 'granted', expires_at: futureExpiry, benefit_id: BENEFIT_ID }),
+        {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
     );
     await expect(canExport(5000)).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -329,5 +336,180 @@ describe('license module', () => {
 
     await expect(activateKey('CHATPARSER-YEARLY-1')).resolves.toBe(true);
     await expect(activateKey('CHATPARSER-OTHER-1')).resolves.toBe(false);
+  });
+
+  it('fails closed when no benefit IDs are configured', async () => {
+    vi.stubEnv('VITE_POLAR_BENEFIT_ID_MONTH', '');
+    vi.stubEnv('VITE_POLAR_BENEFIT_ID_YEARLY', '');
+
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ status: 'granted', benefit_id: BENEFIT_ID }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const { activateKey, claimLicenseFromSessionToken } = await loadLicenseModule();
+
+    await expect(activateKey('CHATPARSER-NO-ALLOWLIST')).resolves.toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const claimRes = await claimLicenseFromSessionToken(FAKE_SESSION_TOKEN);
+    expect(claimRes.status).toBe('invalid_token');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('claimLicenseFromSessionToken picks the longest-lasting valid key and validates with its own benefit_id', async () => {
+    const yearlyBenefitId = 'ben_yearly_12345';
+    vi.stubEnv('VITE_POLAR_BENEFIT_ID_YEARLY', yearlyBenefitId);
+    const token = FAKE_SESSION_TOKEN;
+
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                key: 'CHATPARSER-MONTH-NEW',
+                benefit_id: BENEFIT_ID,
+                status: 'granted',
+                expires_at: '2026-11-01T12:00:00.000Z',
+                created_at: '2026-10-01T12:00:00.000Z',
+              },
+              {
+                key: 'CHATPARSER-OTHER-LIFE',
+                benefit_id: 'ben_unrelated_999',
+                status: 'granted',
+                expires_at: null,
+                created_at: '2026-10-01T12:00:00.000Z',
+              },
+              {
+                key: 'CHATPARSER-YEAR-BEST',
+                benefit_id: yearlyBenefitId,
+                status: 'granted',
+                expires_at: '2027-10-01T12:00:00.000Z',
+                created_at: '2026-09-20T12:00:00.000Z',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: 'granted',
+            benefit_id: yearlyBenefitId,
+            expires_at: '2027-10-01T12:00:00.000Z',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const { claimLicenseFromSessionToken } = await loadLicenseModule();
+    const res = await claimLicenseFromSessionToken(token);
+
+    expect(res).toEqual({
+      status: 'activated',
+      key: 'CHATPARSER-YEAR-BEST',
+      expiresAt: Date.parse('2027-10-01T12:00:00.000Z'),
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      `${API_BASE}/customer-portal/license-keys/`,
+      expect.objectContaining({
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/json',
+        },
+        cache: 'no-store',
+      }),
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(2, VALIDATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'CHATPARSER-YEAR-BEST',
+        organization_id: ORG_ID,
+        benefit_id: yearlyBenefitId,
+      }),
+    });
+  });
+
+  it('pickLongestValidLicense prefers no-expiry (lifetime) over finite expiry', async () => {
+    const { pickLongestValidLicense } = await loadLicenseModule();
+
+    const chosen = pickLongestValidLicense([
+      {
+        key: 'CHATPARSER-1YR',
+        benefit_id: BENEFIT_ID,
+        status: 'granted',
+        expires_at: '2027-10-01T12:00:00.000Z',
+        created_at: '2026-10-01T12:00:00.000Z',
+      },
+      {
+        key: 'CHATPARSER-LIFETIME',
+        benefit_id: BENEFIT_ID,
+        status: 'granted',
+        expires_at: null,
+        created_at: '2026-01-01T12:00:00.000Z',
+      },
+    ]);
+
+    expect(chosen?.key).toBe('CHATPARSER-LIFETIME');
+  });
+
+  it('claimLicenseFromSessionToken retries across empty lists and aborts immediately on 401', async () => {
+    const token = FAKE_SESSION_TOKEN;
+    const { claimLicenseFromSessionToken } = await loadLicenseModule();
+
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ items: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            items: [
+              {
+                key: 'CHATPARSER-DELAYED',
+                benefit_id: BENEFIT_ID,
+                status: 'granted',
+                expires_at: '2026-11-01T12:00:00.000Z',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            status: 'granted',
+            benefit_id: BENEFIT_ID,
+            expires_at: '2026-11-01T12:00:00.000Z',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      );
+
+    const claimPromise = claimLicenseFromSessionToken(token);
+    await vi.advanceTimersByTimeAsync(1100);
+    await expect(claimPromise).resolves.toEqual({
+      status: 'activated',
+      key: 'CHATPARSER-DELAYED',
+      expiresAt: Date.parse('2026-11-01T12:00:00.000Z'),
+    });
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    await expect(claimLicenseFromSessionToken(token)).resolves.toEqual({
+      status: 'invalid_token',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
