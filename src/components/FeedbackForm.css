@@ -82,16 +82,18 @@
 .feedback-form__chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 34px;
-  padding: 0 13px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--ff-line);
   background: var(--ff-card);
   color: var(--ff-ink-2);
   font-family: inherit;
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 150ms var(--ff-ease), background-color 150ms var(--ff-ease), color 150ms var(--ff-ease);
 }
@@ -105,7 +107,6 @@
   border-color: var(--ff-accent);
   background: var(--ff-tint-0);
   color: var(--ff-tint-0-ink);
-  font-weight: 600;
 }
 
 .feedback-form__chip:focus-visible {
@@ -291,6 +292,11 @@
 }
 
 @media (max-width: 520px) {
+  .feedback-form__chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .feedback-form__footer {
     flex-direction: column-reverse;
     align-items: stretch;
