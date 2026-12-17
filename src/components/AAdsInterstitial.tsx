@@ -76,7 +76,9 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
       if (!canShow({ userInitiated })) return false;
       try {
         sessionStorage.setItem(CAP_KEY, String(Date.now()));
-      } catch {}
+      } catch {
+        /* storage blocked */
+      }
       setIsAdLoaded(false);
       setCountdown(initialCountdown);
       setAdKey((k) => k + 1);
@@ -212,6 +214,10 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
   }
 
   const adSrc = `https://acceptable.a-ads.com/${unitId}/?size=Adaptive`;
+  const safeTotal = Math.max(1, initialCountdown);
+  const progressPct = !isAdLoaded
+    ? 0
+    : Math.min(100, Math.max(0, ((safeTotal - countdown) / safeTotal) * 100));
 
   return (
     <div
@@ -227,18 +233,27 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
         className="aads-interstitial__modal"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Top countdown hairline */}
+        <div className="aads-interstitial__progress" aria-hidden="true">
+          <div
+            className={`aads-interstitial__progress-bar${countdown === 0 && isAdLoaded ? ' is-complete' : ''}`}
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Quiet Editorial Header */}
         <div className="aads-interstitial__header">
-          <div className="aads-interstitial__badge-group">
-            <span className="aads-interstitial__badge">SPONSOR</span>
-            <span className="aads-interstitial__subtitle">Supports Free Hosting</span>
+          <div className="aads-interstitial__label-group">
+            <span className="aads-interstitial__label">Sponsored</span>
+            <span className="aads-interstitial__sep" aria-hidden="true">·</span>
+            <span className="aads-interstitial__subtitle">Supports free hosting</span>
           </div>
 
           <div className="aads-interstitial__header-actions">
             {!isAdLoaded ? (
               <span className="aads-interstitial__timer aads-interstitial__timer--loading">
-                <span className="aads-interstitial__spinner-dot" />
-                Loading...
+                <span className="aads-interstitial__mini-spinner" aria-hidden="true" />
+                Loading
               </span>
             ) : countdown > 0 ? (
               <span className="aads-interstitial__timer" aria-live="polite">
@@ -252,8 +267,9 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
                 aria-label="Close sponsor announcement"
                 title="Close (Esc)"
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             )}
@@ -266,7 +282,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
             {!isAdLoaded && (
               <div className="aads-interstitial__loading-skeleton">
                 <div className="aads-interstitial__spinner" />
-                <span>Loading advertisement...</span>
+                <span>Loading sponsor…</span>
               </div>
             )}
             <iframe
@@ -295,8 +311,8 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
               className="aads-interstitial__cta aads-interstitial__cta--loading"
               disabled
             >
-              <span className="aads-interstitial__btn-spinner" />
-              <span>Loading ad...</span>
+              <span className="aads-interstitial__btn-spinner" aria-hidden="true" />
+              <span>Loading sponsor…</span>
             </button>
           ) : countdown > 0 ? (
             <button
@@ -313,8 +329,8 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
               className="aads-interstitial__cta aads-interstitial__cta--close"
               onClick={handleClose}
             >
-              <span>Continue to Chat</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <span>Continue to chat</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
@@ -322,7 +338,11 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
           )}
 
           <p className="aads-interstitial__trust">
-            Your chats never leave your device. Ads are loaded separately.
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Chats stay on your device · Ads load separately</span>
           </p>
         </div>
       </div>

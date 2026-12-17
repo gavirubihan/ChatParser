@@ -1824,60 +1824,23 @@
   color: var(--deep-muted);
 }
 
-/* Scoped UploadZone tokens */
+/* Crisp elevated UploadZone card inside the deep forest panel */
 .landing__upload-frame {
-  --text-primary: #e8f1ed;
-  --text-secondary: #93aba1;
-  --text-tertiary: #6f8a7f;
-  --bg-surface: #12302a;
-  --bg-surface-2: #1a3d34;
-  --bg-surface-3: #234c41;
-  --border-default: rgba(232, 241, 237, 0.14);
-  --border-strong: rgba(232, 241, 237, 0.28);
-  --brand-primary: #00a884;
   min-width: 0;
-  border-radius: 20px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 54px -26px rgba(0, 0, 0, 0.55);
 }
 
-.landing__upload-frame .upload-zone__drop-area {
-  min-height: 260px;
-  padding: 32px 24px;
-  border: 1.5px dashed rgba(37, 211, 102, 0.4);
-  border-radius: 20px;
-  background: var(--bg-surface);
+[data-theme="dark"] .landing__upload-frame {
+  border-color: var(--line-2);
+  box-shadow: 0 24px 54px -24px rgba(0, 0, 0, 0.75);
 }
 
-.landing__upload-frame .upload-zone__drop-area::before {
-  display: none;
-}
-
-.landing__upload-frame .upload-zone__drop-area:hover {
-  border-color: var(--accent-bright);
-  background: var(--bg-surface-2);
-}
-
-.landing__upload-frame .upload-zone__title {
-  font-family: var(--f-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.landing__upload-frame .upload-zone__icon {
-  background: rgba(0, 168, 132, 0.16);
-  border-color: rgba(0, 168, 132, 0.36);
-  color: var(--accent-bright);
-}
-
-.landing__upload-frame .upload-zone__badge--secure {
-  background: rgba(37, 211, 102, 0.12);
-  border-color: rgba(37, 211, 102, 0.32);
-  color: var(--accent-bright);
-}
-
-.landing__upload-frame .upload-zone__notice {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+.landing__upload-frame .upload-zone__footer {
+  padding: 12px 4px 2px;
 }
 
 /* =============================================
@@ -2198,9 +2161,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .landing__upload-frame .upload-zone__drop-area {
-    min-height: 220px;
-    padding: 28px 18px;
+  .landing__upload-frame {
+    padding: 12px;
+    border-radius: 18px;
   }
 
   .landing__cta-section {

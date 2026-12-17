@@ -1,5 +1,5 @@
 /* =============================================
-   A-ADS Interstitial Modal — Flat Green SaaS
+   A-ADS Interstitial Modal — Clean Studio Surface
    ============================================= */
 
 .aads-interstitial__overlay {
@@ -20,85 +20,118 @@
   position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
-  border-radius: 24px;
+  border-radius: 20px;
   width: 100%;
-  max-width: 360px;
-  box-shadow: var(--shadow-xl);
+  max-width: 348px;
+  box-shadow: 0 24px 60px -24px rgba(10, 35, 27, 0.34), 0 1px 2px rgba(14, 34, 25, 0.06);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   outline: none;
-  animation: aadsModalSlideUp 0.18s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
+  animation: aadsModalSlideUp 0.2s var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1)) forwards;
 }
 
-/* Header */
+[data-theme="dark"] .aads-interstitial__modal {
+  box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.72);
+}
+
+/* Top Progress Hairline */
+.aads-interstitial__progress {
+  width: 100%;
+  height: 2.5px;
+  background: var(--border-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.aads-interstitial__progress-bar {
+  height: 100%;
+  background: var(--brand-primary);
+  transition: width 0.95s linear;
+}
+
+.aads-interstitial__progress-bar.is-complete {
+  transition: width 0.25s ease-out;
+}
+
+/* Quiet Editorial Header */
 .aads-interstitial__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-default);
-  background: var(--bg-surface-2);
+  gap: 10px;
+  padding: 13px 16px 11px;
+  background: var(--bg-surface);
 }
 
-.aads-interstitial__badge-group {
+.aads-interstitial__label-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
-.aads-interstitial__badge {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
+.aads-interstitial__label {
+  font-size: 0.74rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--tint-0, var(--brand-primary-soft));
-  color: var(--tint-0-ink, var(--brand-primary-text));
-  border: 1px solid var(--brand-primary-line);
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.aads-interstitial__sep {
+  color: var(--text-tertiary);
+  font-size: 0.74rem;
+  line-height: 1;
 }
 
 .aads-interstitial__subtitle {
-  font-size: var(--font-size-xs);
+  font-size: 0.73rem;
+  font-weight: 400;
   color: var(--text-secondary);
-  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .aads-interstitial__header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-shrink: 0;
 }
 
 .aads-interstitial__timer {
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--bg-surface);
+  background: var(--bg-base);
   border: 1px solid var(--border-default);
-  padding: 3px 8px;
-  border-radius: var(--radius-full);
+  padding: 3px 9px;
+  border-radius: 999px;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  line-height: 1.25;
+}
+
+[data-theme="dark"] .aads-interstitial__timer {
+  background: var(--bg-surface-2);
 }
 
 .aads-interstitial__timer--loading {
   font-weight: 500;
   color: var(--text-tertiary);
-  font-size: 0.6875rem;
 }
 
-.aads-interstitial__spinner-dot {
-  width: 6px;
-  height: 6px;
+.aads-interstitial__mini-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--brand-primary);
   border-radius: 50%;
-  background: var(--brand-primary);
-  animation: aadsPulse 1.2s infinite ease-in-out;
+  animation: aadsSpin 0.8s linear infinite;
 }
 
 .aads-interstitial__close-btn {
@@ -112,13 +145,12 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
   padding: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .aads-interstitial__close-btn:hover {
-  background: var(--bg-surface-3);
-  border-color: var(--border-default);
+  background: var(--bg-surface-2);
   color: var(--text-primary);
 }
 
@@ -128,9 +160,9 @@
   outline-offset: 2px;
 }
 
-/* Body: Standard High-Value 300x250 Medium Rectangle Ad */
+/* Ad Stage: Standard 300x250 Rectangle */
 .aads-interstitial__body {
-  padding: 16px;
+  padding: 2px 16px 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -145,13 +177,16 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  background: #07130f;
+  background: var(--bg-base);
   border: 1px solid var(--border-default);
 }
 
-/* Loading skeleton shown while ad is downloading */
+[data-theme="dark"] .aads-interstitial__ad-frame-wrap {
+  background: #091511;
+}
+
 .aads-interstitial__loading-skeleton {
   position: absolute;
   inset: 0;
@@ -159,17 +194,21 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  background: #07130f;
+  gap: 10px;
+  background: var(--bg-base);
   color: var(--text-tertiary);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   z-index: 2;
 }
 
+[data-theme="dark"] .aads-interstitial__loading-skeleton {
+  background: #091511;
+}
+
 .aads-interstitial__spinner {
-  width: 28px;
-  height: 28px;
-  border: 2.5px solid rgba(255, 255, 255, 0.12);
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
   border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: aadsSpin 0.8s linear infinite;
@@ -196,11 +235,10 @@
   opacity: 1;
 }
 
-/* Footer */
+/* Unified Footer */
 .aads-interstitial__footer {
-  padding: 12px 16px 16px;
-  border-top: 1px solid var(--border-default);
-  background: var(--bg-surface-2);
+  padding: 14px 16px 16px;
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -213,38 +251,42 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 44px;
+  gap: 7px;
+  height: 42px;
   padding: 0 18px;
   border-radius: 999px;
   font-weight: 600;
-  font-size: var(--font-size-sm);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.aads-interstitial__cta--loading {
-  background: var(--bg-surface);
-  color: var(--text-tertiary);
-  border-color: var(--border-default);
-  cursor: not-allowed;
-}
-
-.aads-interstitial__btn-spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(13, 31, 25, 0.15);
-  border-top-color: var(--text-secondary);
-  border-radius: 50%;
-  animation: aadsSpin 0.8s linear infinite;
-}
-
+.aads-interstitial__cta--loading,
 .aads-interstitial__cta--countdown {
-  background: var(--bg-surface);
+  background: var(--bg-base);
   color: var(--text-secondary);
   border-color: var(--border-default);
   cursor: not-allowed;
+}
+
+.aads-interstitial__cta--loading {
+  color: var(--text-tertiary);
+}
+
+[data-theme="dark"] .aads-interstitial__cta--loading,
+[data-theme="dark"] .aads-interstitial__cta--countdown {
+  background: var(--bg-surface-2);
+}
+
+.aads-interstitial__btn-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--text-secondary);
+  border-radius: 50%;
+  animation: aadsSpin 0.8s linear infinite;
 }
 
 .aads-interstitial__cta--close {
@@ -257,28 +299,44 @@
   background: var(--btn-primary-hover, #163a2f);
 }
 
+.aads-interstitial__cta--close svg {
+  transition: transform 180ms var(--ease-saas, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.aads-interstitial__cta--close:hover svg {
+  transform: translateX(2px);
+}
+
 .aads-interstitial__trust {
-  font-size: 0.6875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.7rem;
   color: var(--text-tertiary);
   text-align: center;
   line-height: 1.35;
   margin: 0;
-  padding: 0 4px;
+}
+
+.aads-interstitial__trust svg {
+  flex-shrink: 0;
+  opacity: 0.78;
 }
 
 /* Mobile Responsiveness */
-@media (max-width: 400px) {
+@media (max-width: 380px) {
   .aads-interstitial__overlay {
     padding: 10px;
   }
 
   .aads-interstitial__modal {
     max-width: 100%;
-    border-radius: 16px;
+    border-radius: 18px;
   }
 
   .aads-interstitial__body {
-    padding: 12px 8px;
+    padding: 2px 10px 0;
   }
 
   .aads-interstitial__ad-frame-wrap,
@@ -289,7 +347,7 @@
   }
 
   .aads-interstitial__footer {
-    padding: 10px 12px 14px;
+    padding: 12px 12px 14px;
   }
 }
 
@@ -306,7 +364,7 @@
 @keyframes aadsModalSlideUp {
   from {
     opacity: 0;
-    transform: scale(0.98) translateY(4px);
+    transform: scale(0.985) translateY(6px);
   }
   to {
     opacity: 1;
@@ -320,13 +378,14 @@
   }
 }
 
-@keyframes aadsPulse {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.85);
+@media (prefers-reduced-motion: reduce) {
+  .aads-interstitial__overlay,
+  .aads-interstitial__modal {
+    animation: none;
   }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
+
+  .aads-interstitial__progress-bar,
+  .aads-interstitial__cta--close svg {
+    transition: none;
   }
 }

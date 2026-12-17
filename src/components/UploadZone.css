@@ -1,29 +1,44 @@
+/* =============================================
+   UploadZone — Clean Tactile File Intake
+   ============================================= */
 .upload-zone {
   width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-/* =============================================
-   Drop Area — Soft Green Pastel SaaS
-   ============================================= */
 .upload-zone__drop-area {
   position: relative;
-  border: 1.5px dashed var(--border-strong);
-  border-radius: 22px;
-  padding: 40px 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-  background: var(--bg-surface);
+  min-height: 232px;
+  padding: 34px 24px 30px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg-base);
   text-align: center;
-  min-height: 220px;
+  cursor: pointer;
   overflow: hidden;
+  transition:
+    border-color 180ms var(--ease-saas, ease),
+    background-color 180ms var(--ease-saas, ease),
+    box-shadow 180ms var(--ease-saas, ease);
+}
+
+[data-theme="dark"] .upload-zone__drop-area {
+  background: var(--bg-surface-2);
+  border-color: rgba(232, 241, 237, 0.16);
 }
 
 .upload-zone__drop-area:hover {
   border-color: var(--brand-primary);
   background: var(--bg-surface-2);
+}
+
+[data-theme="dark"] .upload-zone__drop-area:hover {
+  border-color: var(--brand-primary);
+  background: var(--bg-surface-3);
 }
 
 .upload-zone__drop-area:focus-visible {
@@ -32,14 +47,22 @@
 }
 
 .upload-zone__drop-area--dragging {
+  border-style: solid;
   border-color: var(--brand-primary);
   background: var(--brand-primary-soft);
   box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.14);
 }
 
+[data-theme="dark"] .upload-zone__drop-area--dragging {
+  border-color: var(--brand-primary);
+  background: rgba(0, 168, 132, 0.14);
+}
+
 .upload-zone__drop-area--processing {
-  cursor: not-allowed;
+  cursor: default;
   pointer-events: none;
+  border-style: solid;
+  border-color: var(--border-default);
 }
 
 .upload-zone__input {
@@ -48,52 +71,141 @@
 
 /* Compact variant */
 .upload-zone--compact .upload-zone__drop-area {
-  min-height: 100px;
-  padding: var(--space-5) var(--space-4);
+  min-height: 108px;
+  padding: 18px 16px;
   border-radius: 14px;
 }
 
+.upload-zone--compact .upload-zone__idle {
+  gap: 8px;
+}
+
+.upload-zone--compact .upload-zone__glyph {
+  transform: scale(0.84);
+}
+
 /* =============================================
-   Idle state
+   Idle state & Bespoke Dual-File Glyph
    ============================================= */
 .upload-zone__idle {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  position: relative;
-  z-index: 1;
+  gap: 14px;
+  width: 100%;
+  max-width: 400px;
 }
 
-.upload-zone__icon {
-  color: var(--tint-0-ink, var(--brand-primary-text));
-  transition: background-color var(--transition-fast);
-  padding: 14px;
-  background: var(--tint-0, var(--brand-primary-soft));
-  border-radius: 14px;
+.upload-zone__glyph {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  height: 52px;
 }
 
-.upload-zone__drop-area:hover .upload-zone__icon,
-.upload-zone__icon--active {
+.upload-zone__doc {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 38px;
+  height: 46px;
+  padding: 7px 6px 6px;
+  border-radius: 7px;
+  box-shadow: 0 4px 12px -6px rgba(14, 34, 25, 0.18);
+  transition: transform 240ms var(--ease-saas, ease);
+}
+
+.upload-zone__doc--txt {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  transform: rotate(-7deg) translateX(5px);
+}
+
+.upload-zone__doc--zip {
+  position: relative;
+  z-index: 2;
+  background: var(--tint-0, var(--brand-primary-soft));
+  border: 1px solid var(--brand-primary-line);
   color: var(--tint-0-ink, var(--brand-primary-text));
+  transform: rotate(7deg) translateX(-5px);
+}
+
+[data-theme="dark"] .upload-zone__doc--txt {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+[data-theme="dark"] .upload-zone__doc--zip {
+  background: #133026;
+  border-color: var(--brand-primary-line);
+}
+
+.upload-zone__glyph--active .upload-zone__doc--txt {
+  transform: rotate(-11deg) translate(-2px, -2px);
+}
+
+.upload-zone__glyph--active .upload-zone__doc--zip {
+  transform: rotate(11deg) translate(2px, -2px);
+}
+
+.upload-zone__doc-tag {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.upload-zone__doc-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.upload-zone__doc-lines i {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.34;
+}
+
+.upload-zone__doc-lines i:nth-child(2) {
+  width: 74%;
+}
+
+.upload-zone__doc-lines i:nth-child(3) {
+  width: 52%;
+}
+
+/* Copy */
+.upload-zone__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
 }
 
 .upload-zone__title {
-  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
   margin: 0;
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', sans-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--text-primary);
 }
 
 .upload-zone__subtitle {
-  font-size: var(--font-size-sm);
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.55;
   color: var(--text-secondary);
-  line-height: 1.6;
+  max-width: 36ch;
 }
 
 .upload-zone__subtitle strong {
@@ -102,65 +214,74 @@
 }
 
 .upload-zone__compact-label {
+  margin: 0;
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
 
-/* Badges */
-.upload-zone__badges {
+/* Action pill & quiet format meta */
+.upload-zone__actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: 8px 14px;
+  margin-top: 2px;
 }
 
-.upload-zone__badge {
+.upload-zone__browse-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: var(--bg-surface-2);
-  border: 1px solid var(--border-default);
-  color: var(--text-secondary);
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--btn-primary-bg, #0f2a22);
+  color: var(--btn-primary-ink, #ffffff);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 160ms var(--ease-saas, ease);
+}
+
+.upload-zone__drop-area:hover .upload-zone__browse-btn {
+  background: var(--btn-primary-hover, #163a2f);
+}
+
+.upload-zone__meta {
   font-family: var(--font-mono, monospace);
   font-size: 0.7rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
 }
 
-.upload-zone__badge--secure {
-  background: var(--tint-0, var(--brand-primary-soft));
-  border-color: var(--brand-primary-line);
-  color: var(--tint-0-ink, var(--brand-primary-text));
-}
-
-.upload-zone__notice {
-  margin-top: 10px;
-  padding: 13px 15px;
-  background: var(--bg-surface-2);
-  border: 1px solid var(--border-default);
-  border-radius: 14px;
+/* =============================================
+   Quiet Footer Strip (Outside Drop Target)
+   ============================================= */
+.upload-zone__footer {
   display: flex;
-  gap: 10px;
   align-items: flex-start;
-  max-width: 480px;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--border-subtle);
   text-align: left;
-  line-height: 1.5;
 }
 
-.upload-zone__notice svg {
+.upload-zone__footer svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--brand-primary-text);
+  color: var(--text-tertiary);
 }
 
-.upload-zone__notice span {
+.upload-zone__footer-text {
+  margin: 0;
   font-size: 0.74rem;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
-.upload-zone__notice strong {
+.upload-zone__footer-text strong {
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -174,12 +295,19 @@
   border: none;
   padding: 0;
   font-size: inherit;
+  font-family: inherit;
   cursor: pointer;
   transition: opacity var(--transition-fast);
 }
 
 .upload-zone__feedback-link:hover {
-  opacity: 0.8;
+  opacity: 0.78;
+}
+
+.upload-zone__feedback-link:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 /* =============================================
@@ -189,48 +317,66 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  position: relative;
-  z-index: 1;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
 }
 
 .upload-zone__spinner-ring {
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .upload-zone__spinner-svg {
-  width: 80px;
-  height: 80px;
+  width: 52px;
+  height: 52px;
   transform: rotate(-90deg);
 }
 
 .upload-zone__progress-pct {
   position: absolute;
   font-family: var(--font-mono, monospace);
-  font-size: var(--font-size-sm);
+  font-size: 0.72rem;
   font-weight: 700;
-  color: var(--brand-primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-primary-text);
 }
 
 .upload-zone__processing-label {
-  font-size: var(--font-size-base);
+  margin: 0;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .upload-zone__file-name {
+  margin: -4px 0 0;
   font-family: var(--font-mono, monospace);
-  font-size: var(--font-size-xs);
+  font-size: 0.72rem;
   color: var(--text-tertiary);
-  max-width: 280px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.upload-zone__progress-bar {
+  width: 180px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-default);
+  overflow: hidden;
+}
+
+.upload-zone__progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-primary);
+  transition: width 0.25s ease;
 }
 
 /* =============================================
@@ -265,4 +411,32 @@
 
 .upload-zone__error-dismiss:hover {
   opacity: 0.7;
+}
+
+/* =============================================
+   Mobile
+   ============================================= */
+@media (max-width: 480px) {
+  .upload-zone__drop-area {
+    padding: 26px 16px 22px;
+    min-height: 204px;
+  }
+
+  .upload-zone__actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .upload-zone__browse-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upload-zone *,
+  .upload-zone *::before,
+  .upload-zone *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
