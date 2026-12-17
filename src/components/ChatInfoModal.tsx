@@ -3,6 +3,7 @@ import type { ChatMessage } from '../lib/chatParser';
 import type { ChatSession } from '../lib/storage';
 import { getMediaUrl, getCachedMediaUrl, formatDateShort } from '../lib/mediaUtils';
 import { getSenderColor } from '../lib/colorUtils';
+import { useLicense } from '../context/licenseContextValue';
 import './ChatInfoModal.css';
 
 export interface ChatInfoModalProps {
@@ -381,6 +382,7 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
   onMediaClick,
   onScrollToMessage,
 }) => {
+  const { isPro, openPaywall } = useLicense();
   const [activeTab, setActiveTab] = useState<MainTab>('members');
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('photo');
   const [memberQuery, setMemberQuery] = useState('');
@@ -394,8 +396,8 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        // Close MediaViewer first if open above ChatInfoModal
-        if (document.querySelector('.media-viewer')) return;
+        // Close MediaViewer or PaywallModal first if open above ChatInfoModal
+        if (document.querySelector('.media-viewer, .paywall')) return;
         onClose();
       }
     };
@@ -719,6 +721,7 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
           >
             <span>Media</span>
             <span className="chat-info__tab-count">{totalMediaCount.toLocaleString()}</span>
+            {!isPro && <span className="chat-info__pro-pill">PRO</span>}
           </button>
         </div>
 
@@ -796,95 +799,135 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
               aria-labelledby="chat-info-tab-media"
               className="chat-info__panel chat-info__panel--media"
             >
-              {/* 6-Category Filter Chips */}
-              <div className="chat-info__filters" role="radiogroup" aria-label="Filter media type">
-                {filterChips.map((chip) => {
-                  const active = mediaFilter === chip.id;
-                  return (
-                    <button
-                      key={chip.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      className={`chat-info__filter-chip${active ? ' is-active' : ''}`}
-                      onClick={() => handleSelectFilter(chip.id)}
-                    >
-                      {chip.icon}
-                      <span>{chip.label}</span>
-                      <span className="chat-info__filter-count">{chip.count}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="chat-info__media-body">
-                {activeItemsCount === 0 ? (
-                  <div className="chat-info__empty">
-                    <p>No {filterChips.find((c) => c.id === mediaFilter)?.label.toLowerCase()} in this chat.</p>
+              {!isPro ? (
+                <div className="chat-info__pro-gate">
+                  <div className="chat-info__pro-gate-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
                   </div>
-                ) : mediaFilter === 'photo' ? (
-                  <div className="chat-info__grid chat-info__grid--media">
-                    {photos.slice(0, visibleCount).map((msg) => (
-                      <MediaGridTile
-                        key={msg.id}
-                        message={msg}
-                        onOpenMedia={onMediaClick}
-                        onJumpToMessage={handleJump}
-                      />
+                  <h3 className="chat-info__pro-gate-title">Browse all chat media with Pro</h3>
+                  <p className="chat-info__pro-gate-desc">
+                    Filter every photo, video, link, sticker, document, and voice note in one organized gallery — included with a 1-month one-time Pro pass ($1.49).
+                  </p>
+                  <div className="chat-info__pro-stats" aria-label="Media summary in this chat">
+                    {filterChips.map((chip) => (
+                      <span key={chip.id} className="chat-info__pro-stat">
+                        {chip.icon}
+                        <span>{chip.label}</span>
+                        <strong>{chip.count.toLocaleString()}</strong>
+                      </span>
                     ))}
                   </div>
-                ) : mediaFilter === 'video' ? (
-                  <div className="chat-info__grid chat-info__grid--media">
-                    {videos.slice(0, visibleCount).map((msg) => (
-                      <MediaGridTile
-                        key={msg.id}
-                        message={msg}
-                        onOpenMedia={onMediaClick}
-                        onJumpToMessage={handleJump}
-                      />
-                    ))}
-                  </div>
-                ) : mediaFilter === 'sticker' ? (
-                  <div className="chat-info__grid chat-info__grid--stickers">
-                    {stickers.slice(0, visibleCount).map((msg) => (
-                      <MediaGridTile
-                        key={msg.id}
-                        message={msg}
-                        onOpenMedia={onMediaClick}
-                        onJumpToMessage={handleJump}
-                      />
-                    ))}
-                  </div>
-                ) : mediaFilter === 'document' ? (
-                  <div className="chat-info__list">
-                    {documents.slice(0, visibleCount).map((msg) => (
-                      <DocumentRow key={msg.id} message={msg} onJumpToMessage={handleJump} />
-                    ))}
-                  </div>
-                ) : mediaFilter === 'audio' ? (
-                  <div className="chat-info__list">
-                    {audios.slice(0, visibleCount).map((msg) => (
-                      <AudioRow key={msg.id} message={msg} onJumpToMessage={handleJump} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="chat-info__list">
-                    {links.slice(0, visibleCount).map((item) => (
-                      <LinkRow key={item.key} item={item} onJumpToMessage={handleJump} />
-                    ))}
-                  </div>
-                )}
-
-                {remaining > 0 && (
                   <button
                     type="button"
-                    className="chat-info__load-more"
-                    onClick={() => setVisibleCount((c) => c + pageIncrement)}
+                    className="chat-info__pro-cta"
+                    onClick={() => openPaywall()}
                   >
-                    Load more ({remaining.toLocaleString()} remaining)
+                    Unlock with Pro — $1.49
                   </button>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    className="chat-info__pro-redeem"
+                    onClick={() => openPaywall()}
+                  >
+                    Already have a key? Redeem
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {/* 6-Category Filter Chips */}
+                  <div className="chat-info__filters" role="radiogroup" aria-label="Filter media type">
+                    {filterChips.map((chip) => {
+                      const active = mediaFilter === chip.id;
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`chat-info__filter-chip${active ? ' is-active' : ''}`}
+                          onClick={() => handleSelectFilter(chip.id)}
+                        >
+                          {chip.icon}
+                          <span>{chip.label}</span>
+                          <span className="chat-info__filter-count">{chip.count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="chat-info__media-body">
+                    {activeItemsCount === 0 ? (
+                      <div className="chat-info__empty">
+                        <p>No {filterChips.find((c) => c.id === mediaFilter)?.label.toLowerCase()} in this chat.</p>
+                      </div>
+                    ) : mediaFilter === 'photo' ? (
+                      <div className="chat-info__grid chat-info__grid--media">
+                        {photos.slice(0, visibleCount).map((msg) => (
+                          <MediaGridTile
+                            key={msg.id}
+                            message={msg}
+                            onOpenMedia={onMediaClick}
+                            onJumpToMessage={handleJump}
+                          />
+                        ))}
+                      </div>
+                    ) : mediaFilter === 'video' ? (
+                      <div className="chat-info__grid chat-info__grid--media">
+                        {videos.slice(0, visibleCount).map((msg) => (
+                          <MediaGridTile
+                            key={msg.id}
+                            message={msg}
+                            onOpenMedia={onMediaClick}
+                            onJumpToMessage={handleJump}
+                          />
+                        ))}
+                      </div>
+                    ) : mediaFilter === 'sticker' ? (
+                      <div className="chat-info__grid chat-info__grid--stickers">
+                        {stickers.slice(0, visibleCount).map((msg) => (
+                          <MediaGridTile
+                            key={msg.id}
+                            message={msg}
+                            onOpenMedia={onMediaClick}
+                            onJumpToMessage={handleJump}
+                          />
+                        ))}
+                      </div>
+                    ) : mediaFilter === 'document' ? (
+                      <div className="chat-info__list">
+                        {documents.slice(0, visibleCount).map((msg) => (
+                          <DocumentRow key={msg.id} message={msg} onJumpToMessage={handleJump} />
+                        ))}
+                      </div>
+                    ) : mediaFilter === 'audio' ? (
+                      <div className="chat-info__list">
+                        {audios.slice(0, visibleCount).map((msg) => (
+                          <AudioRow key={msg.id} message={msg} onJumpToMessage={handleJump} />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="chat-info__list">
+                        {links.slice(0, visibleCount).map((item) => (
+                          <LinkRow key={item.key} item={item} onJumpToMessage={handleJump} />
+                        ))}
+                      </div>
+                    )}
+
+                    {remaining > 0 && (
+                      <button
+                        type="button"
+                        className="chat-info__load-more"
+                        onClick={() => setVisibleCount((c) => c + pageIncrement)}
+                      >
+                        Load more ({remaining.toLocaleString()} remaining)
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>

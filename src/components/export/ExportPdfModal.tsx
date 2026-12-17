@@ -107,6 +107,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
 
   const abortRef = useRef<AbortController | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const exportLastFreeRef = useRef<(() => void) | null>(null);
   const busy = stage === 'exporting';
 
   const options: PdfExportOptions = useMemo(
@@ -205,70 +206,93 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
   );
 
   // ----- export -----
-  const startExport = useCallback(async () => {
-    if (busy || filtered.length === 0) return;
-    const fileName = suggestFileName(session);
+  const startExport = useCallback(
+    async (override?: { options: PdfExportOptions; messages: ChatMessage[] }) => {
+      const exportOptions = override?.options ?? options;
+      const exportMessages = override?.messages ?? filtered;
+      if (busy || exportMessages.length === 0) return;
+      const fileName = suggestFileName(session);
 
-    // The save dialog needs the click's user gesture, so it comes first.
-    let sink = null;
-    try {
-      sink = await pickSaveSink(fileName);
-    } catch (e) {
-      if ((e as DOMException)?.name === 'AbortError') return; // user dismissed the picker
-      sink = null; // fall back to in-browser buffering
-    }
-
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    setStage('exporting');
-    setErrorMsg('');
-    setProgress({ phase: 'preparing', percent: 0, messagesDone: 0, messagesTotal: filtered.length, pages: 0, bytes: 0 });
-
-    try {
-      const res = await exportChatToPdf({
-        session,
-        messages: filtered,
-        options,
-        notes,
-        sink,
-        signal: ctrl.signal,
-        onProgress: setProgress,
-      });
-      if (res.blob) {
-        setFallbackBlob(res.blob);
-        downloadBlob(res.blob, fileName);
+      // The save dialog needs the click's user gesture, so it comes first.
+      let sink = null;
+      try {
+        sink = await pickSaveSink(fileName);
+      } catch (e) {
+        if ((e as DOMException)?.name === 'AbortError') return; // user dismissed the picker
+        sink = null; // fall back to in-browser buffering
       }
-      setResult({ pages: res.pages, bytes: res.bytes, savedToDisk: res.savedToDisk });
-      setStage('done');
-    } catch (e) {
-      if (e instanceof ExportAbortError || ctrl.signal.aborted) {
-        setStage('configure');
-      } else if (e instanceof ProRequiredError) {
-        setStage('configure');
-        void refresh();
-        openPaywall(filtered.length);
-      } else {
-        console.error('PDF export failed', e);
-        setErrorMsg(e instanceof Error ? e.message : 'Something went wrong while creating the PDF.');
-        setStage('error');
+
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      setStage('exporting');
+      setErrorMsg('');
+      setProgress({ phase: 'preparing', percent: 0, messagesDone: 0, messagesTotal: exportMessages.length, pages: 0, bytes: 0 });
+
+      try {
+        const res = await exportChatToPdf({
+          session,
+          messages: exportMessages,
+          options: exportOptions,
+          notes,
+          sink,
+          signal: ctrl.signal,
+          onProgress: setProgress,
+        });
+        if (res.blob) {
+          setFallbackBlob(res.blob);
+          downloadBlob(res.blob, fileName);
+        }
+        setResult({ pages: res.pages, bytes: res.bytes, savedToDisk: res.savedToDisk });
+        setStage('done');
+      } catch (e) {
+        if (e instanceof ExportAbortError || ctrl.signal.aborted) {
+          setStage('configure');
+        } else if (e instanceof ProRequiredError) {
+          setStage('configure');
+          void refresh();
+          openPaywall(exportMessages.length, exportLastFreeRef.current ?? undefined);
+        } else {
+          console.error('PDF export failed', e);
+          setErrorMsg(e instanceof Error ? e.message : 'Something went wrong while creating the PDF.');
+          setStage('error');
+        }
+      } finally {
+        abortRef.current = null;
       }
-    } finally {
-      abortRef.current = null;
-    }
-  }, [busy, filtered, session, options, notes, openPaywall, refresh]);
+    },
+    [busy, filtered, session, options, notes, openPaywall, refresh]
+  );
+
+  const exportLastFree = useCallback(() => {
+    const nextOptions: PdfExportOptions = { ...options, range: 'last1000' };
+    const nextMessages = filterMessages(allMessages, nextOptions);
+    setRange('last1000');
+    void startExport({ options: nextOptions, messages: nextMessages });
+  }, [allMessages, options, startExport]);
+
+  useEffect(() => {
+    exportLastFreeRef.current = exportLastFree;
+  }, [exportLastFree]);
 
   const handleExportClick = useCallback(() => {
     if (busy || filtered.length === 0) return;
-    guardExport(filtered.length, () => {
-      void startExport();
-    });
-  }, [busy, filtered.length, guardExport, startExport]);
+    guardExport(
+      filtered.length,
+      () => {
+        void startExport();
+      },
+      filtered.length > freeLimit ? exportLastFree : undefined
+    );
+  }, [busy, filtered.length, freeLimit, guardExport, startExport, exportLastFree]);
 
   const cancelExport = () => abortRef.current?.abort();
 
   const rangeChips: { id: PdfRange; label: string }[] = [
     ...(hasSelection ? [{ id: 'selected' as const, label: `Selected (${initialSelectedIds!.size})` }] : []),
     { id: 'all', label: 'Entire chat' },
+    ...(allMessages.length > freeLimit
+      ? [{ id: 'last1000' as const, label: `Last ${freeLimit.toLocaleString()}` }]
+      : []),
     { id: '7d', label: 'Last 7 days' },
     { id: '30d', label: 'Last 30 days' },
     { id: 'custom', label: 'Custom' },
@@ -355,6 +379,25 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                       </button>
                     ))}
                   </div>
+                  {needsPro && (
+                    <div className="xp-limit-bar">
+                      <span className="xp-limit-bar__text">
+                        This selection has {filtered.length.toLocaleString()} messages. Free exports include up to {freeLimit.toLocaleString()}.
+                      </span>
+                      <button
+                        type="button"
+                        className="xp-limit-bar__btn"
+                        onClick={() => setRange('last1000')}
+                      >
+                        Use last {freeLimit.toLocaleString()} (Free)
+                      </button>
+                    </div>
+                  )}
+                  {range === 'last1000' && (
+                    <p className="xp-range-hint">
+                      Exports the {freeLimit.toLocaleString()} most recent messages matching your filters (Free).
+                    </p>
+                  )}
                   {range === 'custom' && (
                     <div className="xp-dates">
                       <label>
@@ -480,7 +523,15 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                     <button
                       type="button"
                       className="xp-linkbtn"
-                      onClick={() => openPaywall(filtered.length)}
+                      onClick={() => setRange('last1000')}
+                    >
+                      Last {freeLimit.toLocaleString()} free
+                    </button>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="xp-linkbtn"
+                      onClick={() => openPaywall(filtered.length, exportLastFree)}
                     >
                       Redeem key
                     </button>
@@ -491,7 +542,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                     <button
                       type="button"
                       className="xp-linkbtn"
-                      onClick={() => openPaywall(filtered.length)}
+                      onClick={() => openPaywall(filtered.length, exportLastFree)}
                     >
                       Redeem key
                     </button>

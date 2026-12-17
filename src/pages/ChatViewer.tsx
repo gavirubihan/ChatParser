@@ -19,6 +19,7 @@ import { processFile, type ProcessResult } from '../lib/zipHandler';
 import { UNIVERSAL_FLAT } from '../lib/localePatterns';
 import { getSenderColor } from '../lib/colorUtils';
 import { useSEO } from '../hooks/useSEO';
+import { useLicense } from '../context/licenseContextValue';
 import './ChatViewer.css';
 
 // =============================================
@@ -64,6 +65,7 @@ export const ChatViewer: React.FC = () => {
   const isHandlingShareRef = useRef(false);
 
   // Ad trigger state: flips to true when a chat session with parsed messages is loaded
+  const { isPro } = useLicense();
   const [adTrigger, setAdTrigger] = useState(false);
   const lastAdSessionRef = useRef<string | null>(null);
 
@@ -861,11 +863,13 @@ export const ChatViewer: React.FC = () => {
         </div>
       )}
 
-      {/* A-ADS Interstitial: Trigger on value after chat parse finishes */}
-      <AAdsInterstitial
-        trigger={adTrigger}
-        onClose={() => setAdTrigger(false)}
-      />
+      {/* A-ADS Interstitial: Trigger on value after chat parse finishes (hidden for Pro) */}
+      {!isPro && (
+        <AAdsInterstitial
+          trigger={adTrigger}
+          onClose={() => setAdTrigger(false)}
+        />
+      )}
     </div>
   );
 };

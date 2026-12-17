@@ -5,6 +5,7 @@ import './NavBar.css';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', isActive: (p: string) => p === '/' },
+  { to: '/pricing', label: 'Pricing', isActive: (p: string) => p === '/pricing' },
   { to: '/privacy', label: 'Privacy', isActive: (p: string) => p === '/privacy' },
   { to: '/about', label: 'About', isActive: (p: string) => p === '/about' },
   { to: '/contact', label: 'Contact', isActive: (p: string) => p === '/contact' },

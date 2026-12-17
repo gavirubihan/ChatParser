@@ -146,11 +146,80 @@
 }
 
 .thanks-page__description {
-  margin: 0 auto 24px;
+  margin: 0 auto 20px;
   max-width: 42ch;
   font-size: 0.92rem;
   line-height: 1.62;
   color: var(--ink-2);
+}
+
+.thanks-page__steps {
+  text-align: left;
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.thanks-page__steps-title {
+  margin: 0 0 12px;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+}
+
+.thanks-page__step-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.thanks-page__step-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.thanks-page__step-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.thanks-page__step-list code {
+  font-family: var(--f-mono);
+  font-size: 0.78rem;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.thanks-page__step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-text);
 }
 
 .thanks-page__actions {
@@ -246,6 +315,10 @@
   .thanks-page__card {
     padding: 28px 20px 24px;
     border-radius: 20px;
+  }
+
+  .thanks-page__steps {
+    padding: 14px;
   }
 
   .thanks-page__actions {

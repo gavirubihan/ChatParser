@@ -32,8 +32,26 @@ export const Thanks: React.FC = () => {
 
           <h1 className="thanks-page__title">Thank you!</h1>
           <p className="thanks-page__description">
-            Your license key is on its way to the email you used at checkout. Copy it, then return to your chat and press Export to unlock.
+            Polar is sending your purchase confirmation email now. Follow these quick steps to copy your Pro license key:
           </p>
+
+          <div className="thanks-page__steps">
+            <h2 className="thanks-page__steps-title">How to find your key</h2>
+            <ol className="thanks-page__step-list">
+              <li>
+                <span className="thanks-page__step-num" aria-hidden="true">1</span>
+                <span>Open the confirmation email from <strong>Polar</strong> in your inbox.</span>
+              </li>
+              <li>
+                <span className="thanks-page__step-num" aria-hidden="true">2</span>
+                <span>Click the <strong>&ldquo;Access purchase&rdquo;</strong> button to open your Polar Customer Portal.</span>
+              </li>
+              <li>
+                <span className="thanks-page__step-num" aria-hidden="true">3</span>
+                <span>Copy your license key starting with <code>CHATPARSER-</code>, then click <strong>Redeem key now</strong> below (or press <strong>Export</strong> in any chat).</span>
+              </li>
+            </ol>
+          </div>
 
           <div className="thanks-page__actions">
             <Link to="/" className="thanks-page__btn thanks-page__btn--primary">

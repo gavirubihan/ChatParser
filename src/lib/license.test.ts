@@ -281,4 +281,30 @@ describe('license module', () => {
     expect(expiryDate()).toBeNull();
     expect(new ProRequiredError()).toBeInstanceOf(Error);
   });
+
+  it('hasActiveCachedLicense reflects stored key validity without network calls', async () => {
+    const now = Date.now();
+    const { hasActiveCachedLicense } = await loadLicenseModule();
+
+    expect(hasActiveCachedLicense()).toBe(false);
+
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-ACTIVE', at: now - 2 * DAY_MS, expiresAt: now + DAY_MS }),
+    );
+    expect(hasActiveCachedLicense()).toBe(true);
+
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-EXPIRED', at: now - DAY_MS, expiresAt: now - 1000 }),
+    );
+    expect(hasActiveCachedLicense()).toBe(false);
+
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-OLD', at: now - 31 * DAY_MS }),
+    );
+    expect(hasActiveCachedLicense()).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

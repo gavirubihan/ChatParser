@@ -6,10 +6,12 @@ export interface LicenseCtx {
   paywallOpen: boolean;
   paywallCount: number | null;
   freeLimit: number;
-  guardExport: (messageCount: number, run: () => void) => void;
-  openPaywall: (messageCount?: number) => void;
+  canExportLastFree: boolean;
+  guardExport: (messageCount: number, run: () => void, onExportLastFree?: () => void) => void;
+  openPaywall: (messageCount?: number, onExportLastFree?: () => void) => void;
   closePaywall: () => void;
   redeem: (key: string) => Promise<boolean>;
+  triggerExportLastFree: () => void;
   refresh: () => Promise<boolean>;
 }
 

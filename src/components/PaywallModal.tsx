@@ -3,7 +3,14 @@ import { useLicense } from '../context/licenseContextValue';
 import './PaywallModal.css';
 
 const PaywallDialog: React.FC = () => {
-  const { paywallCount, freeLimit, closePaywall, redeem } = useLicense();
+  const {
+    paywallCount,
+    freeLimit,
+    canExportLastFree,
+    closePaywall,
+    redeem,
+    triggerExportLastFree,
+  } = useLicense();
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -70,11 +77,13 @@ const PaywallDialog: React.FC = () => {
         </div>
 
         <div className="paywall__body">
-          <h2 id="paywall-title" className="paywall__title">Export this chat with Pro</h2>
+          <h2 id="paywall-title" className="paywall__title">
+            {canExportLastFree || paywallCount ? 'Export this chat with Pro' : 'Unlock ChatParser Pro'}
+          </h2>
           <p className="paywall__lead">
             {paywallCount
-              ? `This export has ${paywallCount.toLocaleString()} messages. Exports up to ${freeLimit.toLocaleString()} messages are free; larger ones need Pro.`
-              : 'Export your entire chat in one A4 PDF.'}{' '}
+              ? `This export has ${paywallCount.toLocaleString()} messages. Exports up to ${freeLimit.toLocaleString()} messages are free; larger ones need a 1-month Pro pass.`
+              : 'Unlock unlimited full-chat A4 PDF exports, the Chat Info media gallery, and ad-free viewing with a 1-month one-time Pro pass.'}{' '}
             Still 100% private. Nothing leaves your device.
           </p>
 
@@ -85,7 +94,7 @@ const PaywallDialog: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>Get Pro, $1.49</span>
+              <span>Get 1-Month Pro Pass — $1.49</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
@@ -96,7 +105,17 @@ const PaywallDialog: React.FC = () => {
               Checkout URL not configured
             </span>
           )}
-          <p className="paywall__small">One-time payment. Your license key arrives by email.</p>
+          <p className="paywall__small">1-month one-time pass · No auto-renewal · Key delivered via Polar</p>
+
+          {canExportLastFree && (
+            <button
+              type="button"
+              className="paywall__free-btn"
+              onClick={triggerExportLastFree}
+            >
+              Export Only Last {freeLimit.toLocaleString()} Messages (Free)
+            </button>
+          )}
 
           <div className="paywall__redeem">
             <label htmlFor="license-key" className="paywall__label">

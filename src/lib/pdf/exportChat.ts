@@ -12,7 +12,7 @@ import type { MessageNote } from '../../hooks/useMessageActions';
 import { BlobSink, FileSink, StreamingPdfWriter, type PdfSink } from './pdfWriter';
 import { renderChatPages, yieldToMain } from './pageRenderer';
 import { ExportAbortError, QUALITY_PRESETS, type ExportProgress, type PdfExportOptions } from './types';
-import { canExport, ProRequiredError } from '../license';
+import { canExport, FREE_MESSAGE_LIMIT, ProRequiredError } from '../license';
 
 export { ExportAbortError, ProRequiredError };
 
@@ -21,6 +21,16 @@ export function filterMessages(all: ChatMessage[], o: PdfExportOptions): ChatMes
   if (o.range === 'selected' && o.selectedIds && o.selectedIds.size > 0) {
     const ids = o.selectedIds;
     return all.filter((m) => ids.has(m.id));
+  }
+
+  const byPerson = o.participant !== 'all';
+  if (o.range === 'last1000') {
+    const matched = all.filter((m) => {
+      if (!o.includeSystem && m.type === 'system') return false;
+      if (byPerson && m.type !== 'system' && m.sender !== o.participant) return false;
+      return true;
+    });
+    return matched.slice(-FREE_MESSAGE_LIMIT);
   }
 
   let start = -Infinity;
@@ -42,7 +52,6 @@ export function filterMessages(all: ChatMessage[], o: PdfExportOptions): ChatMes
     }
   }
 
-  const byPerson = o.participant !== 'all';
   return all.filter((m) => {
     if (!o.includeSystem && m.type === 'system') return false;
     if (byPerson && m.type !== 'system' && m.sender !== o.participant) return false;

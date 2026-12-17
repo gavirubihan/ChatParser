@@ -81,7 +81,7 @@ const HOW_IT_WORKS = [
 const FAQS = [
   {
     q: "Can I convert or export a WhatsApp chat to PDF?",
-    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. Chats up to 1,000 messages export free. Larger chats need a ChatParser Pro pass ($1.49). You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
+    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. Chats up to 1,000 messages export free. Larger chats need a 1-month ChatParser Pro pass ($1.49, one-time payment). You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
   },
   {
     q: "Can it export very large WhatsApp chats to PDF without crashing?",
@@ -105,7 +105,7 @@ const FAQS = [
   },
   {
     q: "Is this tool free and open source?",
-    a: "Viewing, searching, and PDF export of chats up to 1,000 messages are free. Exporting larger chats to PDF requires a ChatParser Pro pass ($1.49, one-time payment processed by Polar). The source code is on GitHub under its repository license."
+    a: "Viewing, searching, and PDF export of chats up to 1,000 messages are free. Exporting larger chats to PDF requires a 1-month ChatParser Pro pass ($1.49, one-time payment processed by Polar with no auto-renewal). The source code is on GitHub under its repository license."
   },
   {
     q: "Can I bookmark messages or add notes?",
@@ -678,7 +678,7 @@ export const Landing: React.FC = () => {
                   Drag &amp; drop or click to browse. Supports <strong>.txt</strong> and <strong>.zip</strong> exports from Android and iOS.
                 </p>
                 <p className="landing__pricing-note">
-                  Free up to 1,000 messages · Pro pass $1.49 for bigger chats
+                  Free up to 1,000 messages · 1-month Pro pass $1.49 (one-time) for bigger chats
                 </p>
                 <ul className="landing__guarantees">
                   <li>

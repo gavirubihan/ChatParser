@@ -95,6 +95,13 @@ export async function isUnlocked(options?: { force?: boolean }): Promise<boolean
   return false;
 }
 
+export function hasActiveCachedLicense(): boolean {
+  const s = read();
+  if (!s) return false;
+  if (s.expiresAt && Date.now() > s.expiresAt) return false;
+  return Date.now() - s.at < OFFLINE_GRACE_MS;
+}
+
 export function expiryDate(): Date | null {
   const e = read()?.expiresAt;
   return e ? new Date(e) : null;

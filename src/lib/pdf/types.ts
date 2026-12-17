@@ -4,7 +4,7 @@
 
 export type PdfTheme = 'light' | 'dark' | 'eco';
 export type PdfQuality = 'compact' | 'standard' | 'high';
-export type PdfRange = 'all' | '7d' | '30d' | 'custom' | 'selected';
+export type PdfRange = 'all' | 'last1000' | '7d' | '30d' | 'custom' | 'selected';
 
 export interface PdfExportOptions {
   theme: PdfTheme;
