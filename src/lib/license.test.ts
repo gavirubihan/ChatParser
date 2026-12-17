@@ -1,0 +1,232 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const API_BASE = 'https://sandbox-api.polar.sh/v1';
+const ORG_ID = 'org_1234567890';
+const BENEFIT_ID = 'ben_9876543210';
+const STORE_KEY = `cp_license_${ORG_ID.slice(0, 8)}`;
+const VALIDATE_URL = `${API_BASE}/customer-portal/license-keys/validate`;
+const DAY_MS = 86_400_000;
+
+interface MemoryStorage extends Storage {
+  backing: Map<string, string>;
+}
+
+function createMemoryStorage(): MemoryStorage {
+  const backing = new Map<string, string>();
+  return {
+    backing,
+    get length() {
+      return backing.size;
+    },
+    clear() {
+      backing.clear();
+    },
+    getItem(key: string) {
+      return backing.has(key) ? backing.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(backing.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      backing.delete(key);
+    },
+    setItem(key: string, value: string) {
+      backing.set(key, String(value));
+    },
+  };
+}
+
+async function loadLicenseModule() {
+  vi.resetModules();
+  return import('./license');
+}
+
+describe('license module', () => {
+  let storage: MemoryStorage;
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-10-01T12:00:00.000Z'));
+
+    storage = createMemoryStorage();
+    fetchMock = vi.fn();
+
+    vi.stubGlobal('localStorage', storage);
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubEnv('VITE_POLAR_API_BASE', API_BASE);
+    vi.stubEnv('VITE_POLAR_ORG_ID', ORG_ID);
+    vi.stubEnv('VITE_POLAR_BENEFIT_ID', BENEFIT_ID);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it('allows up to 1,000 messages free and blocks 1,001 without a key', async () => {
+    const { FREE_MESSAGE_LIMIT, canExport } = await loadLicenseModule();
+
+    expect(FREE_MESSAGE_LIMIT).toBe(1000);
+    await expect(canExport(1000)).resolves.toBe(true);
+    await expect(canExport(1001)).resolves.toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('activateKey stores key and expiry when Polar returns 200 granted', async () => {
+    const futureExpiry = '2026-11-01T12:00:00.000Z';
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ status: 'granted', expires_at: futureExpiry }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    const { activateKey, canExport, expiryDate } = await loadLicenseModule();
+    const ok = await activateKey('  CHATPARSER-ABC-123  ');
+
+    expect(ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(VALIDATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        key: 'CHATPARSER-ABC-123',
+        organization_id: ORG_ID,
+        benefit_id: BENEFIT_ID,
+      }),
+    });
+
+    const raw = storage.getItem(STORE_KEY);
+    expect(raw).not.toBeNull();
+    const parsed = JSON.parse(raw!) as { key: string; at: number; expiresAt?: number };
+    expect(parsed.key).toBe('CHATPARSER-ABC-123');
+    expect(parsed.at).toBe(Date.now());
+    expect(parsed.expiresAt).toBe(Date.parse(futureExpiry));
+    expect(expiryDate()?.toISOString()).toBe(futureExpiry);
+    await expect(canExport(5000)).resolves.toBe(true);
+  });
+
+  it('activateKey returns false and stores nothing on 404', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    const { activateKey } = await loadLicenseModule();
+    await expect(activateKey('CHATPARSER-INVALID')).resolves.toBe(false);
+    expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it('activateKey returns false when expires_at is in the past', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ status: 'granted', expires_at: '2026-09-01T12:00:00.000Z' }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+
+    const { activateKey } = await loadLicenseModule();
+    await expect(activateKey('CHATPARSER-EXPIRED')).resolves.toBe(false);
+    expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it('isUnlocked returns true inside 7-day window without calling fetch', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-VALID', at: now - 6 * DAY_MS }),
+    );
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked()).resolves.toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('isUnlocked returns false and clears storage after 7 days if Polar returns 404', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-REVOKED', at: now - 8 * DAY_MS }),
+    );
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked()).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it('isUnlocked stays true after 7 days on network error within 30-day offline grace', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-OFFLINE', at: now - 10 * DAY_MS }),
+    );
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked()).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(storage.getItem(STORE_KEY)).not.toBeNull();
+  });
+
+  it('isUnlocked returns false after 30 days on network error', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-STALE', at: now - 31 * DAY_MS }),
+    );
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked()).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('isUnlocked enforces expiresAt in the past immediately and clears storage', async () => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({
+        key: 'CHATPARSER-PASS-ENDED',
+        at: now - DAY_MS,
+        expiresAt: now - 1000,
+      }),
+    );
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked()).resolves.toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it('handles localStorage throwing in private mode without crashing', async () => {
+    const throwingStorage: Storage = {
+      get length(): number {
+        throw new Error('SecurityError');
+      },
+      clear() {
+        throw new Error('SecurityError');
+      },
+      getItem() {
+        throw new Error('SecurityError');
+      },
+      key() {
+        throw new Error('SecurityError');
+      },
+      removeItem() {
+        throw new Error('SecurityError');
+      },
+      setItem() {
+        throw new Error('SecurityError');
+      },
+    };
+    vi.stubGlobal('localStorage', throwingStorage);
+
+    const { ProRequiredError, canExport, expiryDate, isUnlocked } = await loadLicenseModule();
+
+    await expect(isUnlocked()).resolves.toBe(false);
+    await expect(canExport(1001)).resolves.toBe(false);
+    expect(expiryDate()).toBeNull();
+    expect(new ProRequiredError()).toBeInstanceOf(Error);
+  });
+});
