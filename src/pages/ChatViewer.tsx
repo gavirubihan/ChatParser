@@ -610,24 +610,30 @@ export const ChatViewer: React.FC = () => {
               <div className="selection-bar" role="status" aria-live="polite">
                 <div className="selection-bar__left">
                   <button
+                    type="button"
                     className="selection-bar__close"
                     onClick={msgActions.clearSelection}
                     aria-label="Cancel selection"
                     title="Cancel selection (Esc)"
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                   </button>
 
                   <span className="selection-bar__count">
-                    <strong>{msgActions.selectedCount}</strong> selected
+                    <span className="selection-bar__count-num">{msgActions.selectedCount}</span>
+                    <span className="selection-bar__count-label">selected</span>
                   </span>
                 </div>
+
+                <div className="selection-bar__divider selection-bar__divider--lead" aria-hidden="true" />
 
                 <div className="selection-bar__actions">
                   {/* Bookmark group action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--bookmark"
                     onClick={() => {
                       setGroupModalAction('bookmark');
@@ -636,7 +642,7 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Bookmark selected as group"
                     title="Bookmark selected messages as a group"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                     </svg>
                     <span className="selection-bar__btn-label">Bookmark</span>
@@ -644,6 +650,7 @@ export const ChatViewer: React.FC = () => {
 
                   {/* Note group action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--note"
                     onClick={() => {
                       setGroupModalAction('note');
@@ -652,7 +659,7 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Add group note"
                     title="Add a note to selected messages"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                     </svg>
@@ -661,6 +668,7 @@ export const ChatViewer: React.FC = () => {
 
                   {/* Export PDF group action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--export"
                     onClick={() => {
                       setExportInitialSelected(new Set(msgActions.selected));
@@ -669,7 +677,7 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Export selected messages to PDF"
                     title="Export selected messages as WhatsApp PDF"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <polyline points="6 9 6 2 18 2 18 9" />
                       <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                       <rect x="6" y="14" width="12" height="8" />
@@ -682,6 +690,7 @@ export const ChatViewer: React.FC = () => {
 
                   {/* Delete action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--delete"
                     onClick={() => {
                       setGroupModalAction('delete');
@@ -690,7 +699,7 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Delete selected messages"
                     title="Delete / clear selected messages"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <polyline points="3 6 5 6 21 6" />
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                     </svg>

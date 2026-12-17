@@ -13,16 +13,20 @@ export const PrivacyModeToggle: React.FC = () => {
       <div className="privacy-toggle__row">
         {/* Icon + label */}
         <div className="privacy-toggle__label">
-          <div className={`privacy-toggle__icon ${isSession ? 'privacy-toggle__icon--session' : 'privacy-toggle__icon--persist'}`}>
+          <div
+            className={`privacy-toggle__icon ${isSession ? 'privacy-toggle__icon--session' : 'privacy-toggle__icon--persist'}`}
+            aria-hidden="true"
+          >
             {isSession ? (
-              // Shield with X
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1.41 11L9 10.41 10.41 9 12 10.59 13.59 9 15 10.41l-1.59 1.59L15 13.59 13.59 15 12 13.41 10.41 15 9 13.59l1.59-1.59z"/>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             ) : (
-              // Shield with check
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
               </svg>
             )}
           </div>
@@ -39,18 +43,23 @@ export const PrivacyModeToggle: React.FC = () => {
         {/* Controls */}
         <div className="privacy-toggle__controls">
           <button
+            type="button"
             className="privacy-toggle__info-btn"
             onClick={() => setShowInfo(v => !v)}
+            aria-expanded={showInfo}
             aria-label="Privacy mode info"
             title="Learn more"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
           </button>
 
           {/* Toggle switch */}
           <button
+            type="button"
             className={`privacy-toggle__switch ${isSession ? 'privacy-toggle__switch--on' : ''}`}
             onClick={() => changeMode(isSession ? 'persistent' : 'session')}
             role="switch"
@@ -68,11 +77,11 @@ export const PrivacyModeToggle: React.FC = () => {
         <div className="privacy-toggle__info-panel" role="note">
           <div className="privacy-toggle__info-grid">
             <div className="privacy-toggle__info-item">
-              <span className="privacy-toggle__info-icon privacy-toggle__info-icon--green">✓</span>
+              <span className="privacy-toggle__info-dot privacy-toggle__info-dot--green" aria-hidden="true" />
               <span><strong>Persistent</strong> — data stays until you delete it manually. Best for regular use.</span>
             </div>
             <div className="privacy-toggle__info-item">
-              <span className="privacy-toggle__info-icon privacy-toggle__info-icon--orange">✕</span>
+              <span className="privacy-toggle__info-dot privacy-toggle__info-dot--amber" aria-hidden="true" />
               <span><strong>Session</strong> — all chat data is wiped the next time you open this page. Refresh keeps data; closing the tab clears it.</span>
             </div>
           </div>
