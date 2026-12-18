@@ -106,6 +106,19 @@ function formatBday(raw: string): string {
   return raw;
 }
 
+function sanitizeTelHref(raw: string): string | null {
+  const cleaned = raw.trim().replace(/[^0-9+#*,-]/g, '');
+  const digits = cleaned.replace(/\D/g, '');
+  return digits.length >= 3 ? `tel:${cleaned}` : null;
+}
+
+function sanitizeEmailHref(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || /[\s?#&<>'"\\]/.test(trimmed)) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
+  return `mailto:${trimmed}`;
+}
+
 // =============================================
 // Modal
 // =============================================
@@ -137,7 +150,7 @@ export const ContactViewer: React.FC<ContactViewerProps> = ({ fileName, url, onC
     : '?';
 
   return createPortal(
-    <div className="cv-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Contact details">
+    <div className="cv-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Contact details" data-clarity-mask="true">
       <div className="cv-modal" onClick={e => e.stopPropagation()}>
 
         {/* Header */}
@@ -162,37 +175,51 @@ export const ContactViewer: React.FC<ContactViewerProps> = ({ fileName, url, onC
             <>
               {contact.phones.length > 0 && (
                 <div className="cv-section">
-                  {contact.phones.map((p, i) => (
-                    <div key={i} className="cv-row">
-                      <span className="cv-row-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.39 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.81a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
-                        </svg>
-                      </span>
-                      <div className="cv-row-content">
-                        <a href={`tel:${p.number}`} className="cv-row-value">{p.number}</a>
-                        <span className="cv-row-label">{p.type}</span>
+                  {contact.phones.map((p, i) => {
+                    const href = sanitizeTelHref(p.number);
+                    return (
+                      <div key={i} className="cv-row">
+                        <span className="cv-row-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.39 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.81a16 16 0 0 0 6.29 6.29l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                          </svg>
+                        </span>
+                        <div className="cv-row-content">
+                          {href ? (
+                            <a href={href} className="cv-row-value">{p.number}</a>
+                          ) : (
+                            <span className="cv-row-value">{p.number}</span>
+                          )}
+                          <span className="cv-row-label">{p.type}</span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 
               {contact.emails.length > 0 && (
                 <div className="cv-section">
-                  {contact.emails.map((e, i) => (
-                    <div key={i} className="cv-row">
-                      <span className="cv-row-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
-                        </svg>
-                      </span>
-                      <div className="cv-row-content">
-                        <a href={`mailto:${e.address}`} className="cv-row-value">{e.address}</a>
-                        <span className="cv-row-label">{e.type}</span>
+                  {contact.emails.map((e, i) => {
+                    const href = sanitizeEmailHref(e.address);
+                    return (
+                      <div key={i} className="cv-row">
+                        <span className="cv-row-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+                          </svg>
+                        </span>
+                        <div className="cv-row-content">
+                          {href ? (
+                            <a href={href} className="cv-row-value">{e.address}</a>
+                          ) : (
+                            <span className="cv-row-value">{e.address}</span>
+                          )}
+                          <span className="cv-row-label">{e.type}</span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 

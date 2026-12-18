@@ -1,5 +1,5 @@
 User-agent: *
-
-
+Allow: /
+Disallow: /thanks
 
 Sitemap: https://chatparser.online/sitemap.xml

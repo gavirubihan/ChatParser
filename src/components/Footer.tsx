@@ -37,6 +37,8 @@ export const Footer: React.FC = () => {
             <Link to="/" className="site-footer__link">Home</Link>
             <Link to="/chat" className="site-footer__link">Chats</Link>
             <Link to="/pricing" className="site-footer__link">Pricing</Link>
+            <Link to="/export-whatsapp-chat-to-pdf" className="site-footer__link">PDF Export Guide</Link>
+            <Link to="/how-to-export-whatsapp-chat" className="site-footer__link">Export Chat Guide</Link>
             <Link to="/about" className="site-footer__link">About</Link>
             <Link to="/privacy" className="site-footer__link">Privacy Policy</Link>
             <Link to="/terms" className="site-footer__link">Terms</Link>
@@ -120,7 +122,7 @@ export const Footer: React.FC = () => {
         <div className="site-footer__bottom-row">
           <p className="site-footer__copy">
             © {new Date().getFullYear()} ChatParser · A product by{' '}
-            <a href="https://neovise.me" target="_blank" rel="noopener" className="site-footer__credit-link">
+            <a href="https://neovise.me" target="_blank" rel="noopener noreferrer" className="site-footer__credit-link">
               Neovise
             </a>
           </p>

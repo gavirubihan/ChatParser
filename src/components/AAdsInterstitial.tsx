@@ -307,7 +307,8 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
               }`}
               scrolling="no"
               title="Advertisement"
-              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-popups"
               loading="eager"
             />
           </div>

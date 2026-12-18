@@ -62,7 +62,7 @@
 
   /* Chat Backgrounds */
   --bg-chat: #f7f8f7;
-  --bg-chat-pattern: url("./assets/chat-doodle-light.svg");
+  --bg-chat-pattern: url("./assets/chat-doodle-light.svg?inline");
   --bg-bubble-out: #d9fdd3;
   --bg-bubble-in: #ffffff;
 
@@ -196,7 +196,7 @@
 
   /* Chat */
   --bg-chat: #0b141a;
-  --bg-chat-pattern: url("./assets/chat-doodle-dark.svg");
+  --bg-chat-pattern: url("./assets/chat-doodle-dark.svg?inline");
   --bg-bubble-out: #005c4b;
   --bg-bubble-in: #182329;
   --bg-overlay: rgba(4, 11, 8, 0.72);

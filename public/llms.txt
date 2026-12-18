@@ -1,72 +1,69 @@
 # ChatParser
 
-> A free, 100% private, browser-based viewer and PDF exporter for WhatsApp chat exports (.txt or .zip).
+> A 100% private, browser-based WhatsApp chat viewer and PDF exporter (.txt or .zip) — free for chats up to 1,000 messages, with optional ChatParser Pro one-time passes for larger exports.
 
-ChatParser transforms raw WhatsApp export files into a beautiful, familiar chat interface — and lets you export entire chats to PDF — entirely inside your browser. No servers. No uploads. No accounts.
+ChatParser transforms raw WhatsApp export files into a familiar, searchable chat interface and converts conversations into A4 PDFs directly in your browser. No servers. No chat uploads. No account required.
 
 ## Core Philosophy
 
-ChatParser uses a Zero-Server Architecture: all parsing, media rendering, and storage happen locally inside your browser's memory. Your chat data never leaves your device.
+ChatParser uses a Zero-Server Architecture for chat data: all parsing, media rendering, search indexing, and IndexedDB storage happen locally inside your browser. Unlocking ChatParser Pro sends only your Polar license key to Polar for validation — never any chat content.
+
+## Pricing & Plans
+
+- **Free ($0 forever):** Unlimited chat viewing, full media playback, keyword/date/type search, bookmarks, private notes, live Page 1 PDF preview, and PDF exports of up to **1,000 messages** (or the **last 1,000 messages** / filtered selection of larger chats).
+- **ChatParser Pro ($1.49 for 1-month pass, or $14.99 for 1-year pass — one-time payments via Polar, no auto-renewal):** Unlocks unlimited full-chat PDF exports (any message count), the Chat Info media gallery (filter photos, videos, links, stickers, documents, and audio), and ad-free viewing. Works offline for up to 30 days after activation until the pass expires.
 
 ## Features
 
-- Full-Chat PDF Export (Streaming & Low RAM): Convert an entire WhatsApp conversation into a single A4 PDF in one go without splitting into parts. Uses a zero-dependency streaming PDF 1.4 writer and single-page Canvas renderer that releases decoded images per message to keep memory usage flat even on huge chats. Streams directly to disk via the File System Access API on supported desktop browsers (with Blob fallback on mobile/Safari/Firefox). Supports Classic, Dark, and Eco-Print themes; Compact, Standard, and High quality presets; filtering by entire chat, last 7/30 days, custom date range, participant, or multi-selected messages; embedded photos, stickers, personal notes, WhatsApp text formatting, emojis, and RTL/multi-script text (including Sinhala and Arabic); live page-1 preview; live progress with ETA and cancel support; and mobile Wake Lock
-- 100% Private: Local-first architecture ensures complete data privacy
-- High Performance: Handles 500k+ messages with 60FPS virtual scrolling
-- Full Media Support: Native playback for images, videos, audio, and documents
-- Smart Search: Filter by date, message type, or instant text search
-- Multi-Language & Locale Support: Natively parses WhatsApp chat exports in English, Spanish (Español), Arabic (العربية), Urdu (اردو), and Portuguese (Português) from both Android and iOS devices. Automatically handles localized date/time patterns (including Brazilian 12h time markers "da tarde", "da noite", "da manhã"), 12h/24h formats, native numerals (Arabic-Indic ٠-٩ and Urdu ۰-۹ digits), right-to-left (RTL) directional markers, and localized system notifications
-- Group Chat Support: Coloured sender names and avatars for every participant
-- PWA Ready: Installable on phone or desktop, with Share Target API integration
-- Offline Capable: Works entirely offline once loaded
-- Dark & Light Mode: Fully themed, respects system preference
-- Bookmarks: Bookmark individual messages for quick reference; bookmarks persist across sessions
-- Notes: Attach personal notes to any message; notes are private and stored locally
-- Grouped Bookmarks & Notes: Collect multiple related messages into a named group (bookmark group or note group) displayed as a single collapsible card in the Saved panel
-- Multi-Select: Long-press or right-click to enter selection mode; select multiple messages at once to bookmark, note, or delete them in bulk
-- Delete from View: Remove individual or selected messages from the chat view without affecting the original export file; supports instant undo via a toast notification
-- Copy to Clipboard: Copy message text or media captions directly to clipboard via the context menu with instant toast feedback
+- **Streaming A4 PDF Export:** Converts entire WhatsApp conversations into a single A4 PDF without splitting into parts. Uses a zero-dependency streaming PDF 1.4 writer and Canvas page renderer to keep RAM flat on multi-year chats, streaming straight to disk on desktop Chromium (with Blob fallback on mobile/Safari/Firefox). Supports Classic, Dark, and Eco-Print themes, date/participant/selection filters, embedded photos, stickers, notes, emojis, and RTL/multi-script text.
+- **100% Private Chat Processing:** All parsing and PDF generation run strictly in-browser; telemetry excludes private chat routes.
+- **High Performance:** Handles 100,000+ messages with virtual list scrolling (`virtua`).
+- **Full Media Support:** Native playback for images, videos, voice notes, stickers, documents, locations, and `.vcf` contacts.
+- **Multi-Language & Locale Support:** Parses Android and iOS exports in English, Spanish (Español), Arabic (العربية), Urdu (اردو), and Portuguese (Português do Brasil), including Arabic-Indic numerals, RTL markers, and 12h/24h formats.
+- **PWA Direct Share & Offline Support:** Installable on desktop and mobile with Android/Windows Share Target support and offline viewing.
+- **Bookmarks, Notes & Curation:** Bookmark messages, attach personal notes, group them into named collections, multi-select, and delete from view with undo.
 
 ## Supported Languages & Platforms
 
 - Languages: English, Spanish (Español), Arabic (العربية), Urdu (اردو), Portuguese (Português do Brasil)
-- Platforms: Android and iOS exports (.txt and .zip archives)
-- Formats: 12-hour (AM/PM, ص/م, a. m./p. m., da tarde/noite/manhã) and 24-hour clocks, ASCII and Arabic-Indic numerals, with or without media attachments
+- Platforms: Android and iOS exports (`.txt` and `.zip` archives)
 
 ## How It Works
 
-1. Export: Open any chat in WhatsApp → Menu → More → Export Chat
-2. Include Media: Choose "Include Media" to generate a ZIP file (recommended)
-3. Upload: Drag & drop your `.zip` or `.txt` file into ChatParser
-4. Relive & Export: Browse, search, bookmark, or export your entire chat to a clean A4 PDF locally in your browser
+1. Export: Open any chat in WhatsApp → Menu → More → Export Chat.
+2. Choose Format: Select "Include Media" (`.zip`) to view photos/videos/audio or "Without Media" (`.txt`).
+3. Upload: Drag & drop your `.zip` or `.txt` file into ChatParser.
+4. Browse & Export: Search history, bookmark key messages, or export to a print-ready A4 PDF.
 
 ## Limitations
 
-- Only supports WhatsApp export format (.txt or .zip)
-- Does not support WhatsApp backup files (.crypt12, .crypt14, msgstore.db)
-- Media files must be exported from WhatsApp as a ZIP to appear in the viewer
+- Only supports WhatsApp exported `.txt` or `.zip` files.
+- Does not decrypt database backups (`.crypt12`, `.crypt14`, `.crypt15`, `msgstore.db`).
 
 ## Tech Stack
 
 - Frontend: React 19, TypeScript
 - Build Tool: Vite 8
-- Core Libraries: IndexedDB (idb), JSZip, Virtua (virtual list rendering), custom zero-dependency streaming PDF 1.4 writer & Canvas page renderer
+- Core Libraries: IndexedDB (`idb`), `jszip`, `virtua`, custom zero-dependency streaming PDF 1.4 writer & Canvas page renderer
+- Licensing: Polar.sh Merchant of Record (`POST /v1/customer-portal/license-keys/validate`)
 - Deployment: Vercel
 
 ## Pages
 
 - [Home](https://chatparser.online/): Upload and view your WhatsApp chat exports
-- [About](https://chatparser.online/about): Learn about the mission and technology
-- [Privacy Policy](https://chatparser.online/privacy): How ChatParser handles your data
-- [Contact](https://chatparser.online/contact): Get in touch with the team
+- [How to Export WhatsApp Chat to PDF](https://chatparser.online/export-whatsapp-chat-to-pdf): Step-by-step PDF conversion guide
+- [How to Export WhatsApp Chat History](https://chatparser.online/how-to-export-whatsapp-chat): Android & iOS export instructions
+- [Pricing](https://chatparser.online/pricing): Compare Free vs ChatParser Pro ($1.49 / $14.99 one-time passes)
+- [About](https://chatparser.online/about): Learn about our local-first architecture
+- [Privacy Policy](https://chatparser.online/privacy): How ChatParser handles data, cookies, and license checks
+- [Terms of Service](https://chatparser.online/terms): Rules for ChatParser and ChatParser Pro passes
+- [Refund Policy](https://chatparser.online/refunds): 24-hour refund eligibility and Polar fee details
+- [Contact](https://chatparser.online/contact): Reach us at contact@chatparser.online
 
 ## Resources
 
 - [GitHub Repository](https://github.com/gavirubihan/ChatParser): Open-source codebase
-- [Product Hunt](https://www.producthunt.com/products/chatparser): ChatParser on Product Hunt
-- [EverybodyWiki](https://en.everybodywiki.com/Chatparser): ChatParser wiki article
-- [Neovise Guide](https://neovise.me/how-to-view-exported-whatsapp-chats-easily/): Step-by-step usage guide
-- [LinkedIn Announcement](https://www.linkedin.com/posts/gavirubihan_whatsapp-chat-viewer-online-free-private-share-7447882691116691456-RRsQ): Official launch post
+- [Neovise](https://neovise.me): Maker of ChatParser
 
 ## Legal
 

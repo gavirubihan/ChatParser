@@ -122,7 +122,7 @@ export const Refunds: React.FC = () => {
                 <h2 className="privacy-page__section-title">5. How to Request a Refund</h2>
                 <p className="privacy-page__text">
                   To submit a request within 24 hours of purchase, email{' '}
-                  <a href="mailto:support@chatparser.online">support@chatparser.online</a>{' '}
+                  <a href="mailto:contact@chatparser.online">contact@chatparser.online</a>{' '}
                   with:
                 </p>
                 <ul className="privacy-page__list">

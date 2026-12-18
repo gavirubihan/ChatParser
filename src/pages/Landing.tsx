@@ -180,17 +180,61 @@ export const Landing: React.FC = () => {
     description: 'Free, private WhatsApp chat viewer. Open .txt or .zip exports, search messages, and export chats to PDF in your browser. Nothing uploaded.',
     canonical: '/',
     schema: {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": FAQS.map(faq => ({
-        "@type": "Question",
-        "name": faq.q,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": faq.a
-        }
-      }))
-    }
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': ['WebApplication', 'SoftwareApplication'],
+          name: 'ChatParser',
+          url: 'https://chatparser.online/',
+          description:
+            'Free, private WhatsApp chat viewer and PDF exporter. Open .txt or .zip backups, search history, and export up to 1,000 messages to PDF free locally in your browser.',
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Any',
+          browserRequirements: 'Requires JavaScript',
+          featureList:
+            'View WhatsApp chats, Upload .txt and .zip files, Free PDF export up to 1,000 messages, Streaming low-RAM PDF generation, Classic/Dark/Eco-Print PDF themes, Filter by date range or participant, Private browser-only processing, No server uploads',
+          offers: [
+            {
+              '@type': 'Offer',
+              name: 'ChatParser Free',
+              price: '0',
+              priceCurrency: 'USD',
+              description: 'Unlimited chat viewing and PDF export up to 1,000 messages.',
+            },
+            {
+              '@type': 'Offer',
+              name: 'ChatParser Pro (1-Month Pass)',
+              price: '1.49',
+              priceCurrency: 'USD',
+              description: '1-month one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing.',
+            },
+            {
+              '@type': 'Offer',
+              name: 'ChatParser Pro (1-Year Pass)',
+              price: '14.99',
+              priceCurrency: 'USD',
+              description: '1-year one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing.',
+            },
+          ],
+          author: {
+            '@type': 'Organization',
+            name: 'Neovise',
+            url: 'https://neovise.me',
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: FAQS.map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.a,
+            },
+          })),
+        },
+      ],
+    },
   });
 
   // Live "parsing" loop: raw lines convert into chat messages one by one.

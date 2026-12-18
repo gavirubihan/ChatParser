@@ -87,6 +87,14 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({ onSuccess, className
     setErrorMessage('');
 
     try {
+      if (!web3FormsKey) {
+        throw new Error('Feedback form is not configured here. Please email contact@chatparser.online directly.');
+      }
+
+      const safePageUrl = window.location.pathname.startsWith('/chat/')
+        ? `${window.location.origin}/chat`
+        : `${window.location.origin}${window.location.pathname}`;
+
       const formData = new FormData();
       formData.append('access_key', web3FormsKey);
       formData.append('subject', `ChatParser Feedback: ${type}`);
@@ -94,7 +102,7 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({ onSuccess, className
       formData.append('type', type);
       formData.append('message', message);
       formData.append('email', email || 'not provided');
-      formData.append('page_url', window.location.href);
+      formData.append('page_url', safePageUrl);
 
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',

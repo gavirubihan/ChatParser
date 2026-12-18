@@ -302,7 +302,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
 
   // =============== render ===============
   return (
-    <div className="xp-overlay" onMouseDown={(e) => e.target === e.currentTarget && !busy && !paywallOpen && onClose()}>
+    <div className="xp-overlay" data-clarity-mask="true" onMouseDown={(e) => e.target === e.currentTarget && !busy && !paywallOpen && onClose()}>
       <div
         className="xp-modal"
         role="dialog"

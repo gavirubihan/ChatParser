@@ -638,6 +638,7 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="chat-info-title"
+      data-clarity-mask="true"
     >
       <div
         ref={modalRef}

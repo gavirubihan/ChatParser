@@ -26,8 +26,18 @@ const HOST = '127.0.0.1'; // why: 'localhost' can resolve to IPv6 (::1) on Windo
 const PREVIEW_PORT = 4173;
 const MIN_ROOT_LENGTH = 2000; // characters; anything shorter means a failed render
 
-/** Routes to prerender. /chat is intentionally excluded (served by app-shell.html). */
-const ROUTES = ['/', '/pricing', '/about', '/privacy', '/contact', '/terms', '/refunds'];
+/** Routes to prerender. /chat and /thanks are served by app-shell.html. */
+const ROUTES = [
+  '/',
+  '/pricing',
+  '/about',
+  '/privacy',
+  '/contact',
+  '/terms',
+  '/refunds',
+  '/export-whatsapp-chat-to-pdf',
+  '/how-to-export-whatsapp-chat',
+];
 
 /** Blocked during the scrape so deploys don't create fake analytics/ad events. */
 const BLOCKED_DOMAINS = [

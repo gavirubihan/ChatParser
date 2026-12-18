@@ -50,7 +50,7 @@ export const ChatViewer: React.FC = () => {
   const currentSession = sessions.find(s => s.id === sessionId);
 
   useSEO({
-    title: currentSession ? `${currentSession.name} - Chat Viewer | ChatParser` : 'WhatsApp Chat Viewer | ChatParser',
+    title: 'Chat Viewer | ChatParser',
     description: 'Securely view and search your WhatsApp chat exports. Private, local-first chat viewing with full media support.',
     canonical: '/chat'
   });
@@ -381,7 +381,7 @@ export const ChatViewer: React.FC = () => {
   }
 
   return (
-    <div className="chat-viewer">
+    <div className="chat-viewer" data-clarity-mask="true">
       {/* Sidebar */}
       <Sidebar
         sessions={sessions}

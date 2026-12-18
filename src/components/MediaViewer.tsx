@@ -46,6 +46,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({ mediaKey, type, url: i
       role="dialog"
       aria-modal="true"
       aria-label="Media viewer"
+      data-clarity-mask="true"
       onClick={handleClose}
       onAnimationEnd={handleAnimationEnd}
     >

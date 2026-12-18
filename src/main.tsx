@@ -3,10 +3,10 @@ import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import { registerSW } from 'virtual:pwa-register'
-import clarity from '@microsoft/clarity'
+import { syncAnalyticsForRoute } from './lib/consent'
 
-// Initialize Microsoft Clarity Analytics
-clarity.init('waz4ejr21b')
+// Sync consent-gated analytics (never loads Clarity on /chat or /thanks)
+syncAnalyticsForRoute(window.location.pathname)
 
 // Register Service Worker
 registerSW({

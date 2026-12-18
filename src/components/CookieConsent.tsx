@@ -1,23 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { getCookieConsent, setCookieConsent, type ConsentChoice } from '../lib/consent';
 import './CookieConsent.css';
-
-const COOKIE_CONSENT_KEY = 'chatparser_cookie_consent';
 
 export const CookieConsent: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     let timer: number | undefined;
-    try {
-      const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-      if (!consent) {
-        timer = window.setTimeout(() => {
-          setIsVisible(true);
-        }, 900);
-      }
-    } catch {
-      /* storage unavailable */
+    if (!getCookieConsent()) {
+      timer = window.setTimeout(() => {
+        setIsVisible(true);
+      }, 900);
     }
 
     const handleShowSettings = () => {
@@ -31,12 +25,8 @@ export const CookieConsent: React.FC = () => {
     };
   }, []);
 
-  const handleChoice = (choice: 'accepted' | 'declined') => {
-    try {
-      localStorage.setItem(COOKIE_CONSENT_KEY, choice);
-    } catch {
-      /* ignore storage errors */
-    }
+  const handleChoice = (choice: ConsentChoice) => {
+    setCookieConsent(choice);
     setIsVisible(false);
   };
 
@@ -63,7 +53,7 @@ export const CookieConsent: React.FC = () => {
 
         <h3 className="cookie-consent__title">Cookie preferences</h3>
         <p className="cookie-consent__text">
-          We use cookies for site analytics and advertising. Your WhatsApp chats never leave your device. Read our{' '}
+          We use optional analytics cookies to understand site usage. Your WhatsApp chats never leave your device. Read our{' '}
           <Link to="/privacy" className="cookie-consent__link">Privacy Policy</Link>.
         </p>
 

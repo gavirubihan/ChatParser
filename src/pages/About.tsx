@@ -12,7 +12,7 @@ export const About: React.FC = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   useScrollReveal(rootRef, 'about--js');
   useSEO({
-    title: 'About Us | Private WhatsApp Chat Viewer | ChatParser',
+    title: 'About ChatParser — Private WhatsApp Chat Viewer',
     description: 'Learn more about ChatParser, the private WhatsApp chat export viewer built and maintained by Neovise. Fast, local-only parsing with zero cloud uploads.',
     canonical: '/about',
     breadcrumbs: [
@@ -107,7 +107,8 @@ export const About: React.FC = () => {
               <li className="about__step" data-reveal style={rise(0)}>
                 <span className="about__step-num" aria-hidden="true">01</span>
                 <p className="about__step-text">
-                  In WhatsApp, open a chat and choose <strong>Export Chat</strong> (with or without media).
+                  In WhatsApp, open a chat and choose <strong>Export Chat</strong> (with or without media).{' '}
+                  <Link to="/how-to-export-whatsapp-chat" className="about__link">Step-by-step guide</Link>.
                 </p>
               </li>
               <li className="about__step" data-reveal style={rise(90)}>
@@ -119,7 +120,8 @@ export const About: React.FC = () => {
               <li className="about__step" data-reveal style={rise(180)}>
                 <span className="about__step-num" aria-hidden="true">03</span>
                 <p className="about__step-text">
-                  Browse, search, bookmark, and add notes. Your sessions are saved locally in IndexedDB for fast access anytime.
+                  Browse, search, bookmark, add notes, and{' '}
+                  <Link to="/export-whatsapp-chat-to-pdf" className="about__link">export your chat to PDF</Link>. Your sessions are saved locally in IndexedDB.
                 </p>
               </li>
             </ol>

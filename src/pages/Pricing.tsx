@@ -107,7 +107,7 @@ const PRICING_FAQS: PricingFaqItem[] = [
   },
   {
     q: 'What is your refund policy?',
-    a: 'Refunds are available within 24 hours (1 day) of purchase if you encounter a technical issue and email support@chatparser.online with your Polar order ID and proof of the issue. Change-of-mind refunds are not accepted once a license key is issued. Under Polar’s policy, payment processing and transaction fees are non-refundable and are deducted from approved refunds, and refunded keys are revoked. We strongly recommend testing all free features (including exporting up to 1,000 messages) before upgrading.',
+    a: 'Refunds are available within 24 hours (1 day) of purchase if you encounter a technical issue and email contact@chatparser.online with your Polar order ID and proof of the issue. Change-of-mind refunds are not accepted once a license key is issued. Under Polar’s policy, payment processing and transaction fees are non-refundable and are deducted from approved refunds, and refunded keys are revoked. We strongly recommend testing all free features (including exporting up to 1,000 messages) before upgrading.',
     link: { to: '/refunds', label: 'Read full Refund Policy' },
   },
 ];

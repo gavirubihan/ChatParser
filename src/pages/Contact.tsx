@@ -81,7 +81,7 @@ export const Contact: React.FC = () => {
 
               {/* Right Column: Feedback Form */}
               <div className="contact-page__form-panel" data-reveal style={rise(120)}>
-                <h3 className="contact-page__form-title">Send a Message</h3>
+                <h2 className="contact-page__form-title">Send a Message</h2>
                 <FeedbackForm />
               </div>
             </div>

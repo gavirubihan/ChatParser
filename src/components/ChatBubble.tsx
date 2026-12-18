@@ -410,7 +410,7 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
   if (isSystem) {
     return (
       <div className="chat-bubble__system-wrapper">
-        <div className="chat-bubble__system" data-clarity-mask="True">{message.content}</div>
+        <div className="chat-bubble__system" data-clarity-mask="true">{message.content}</div>
       </div>
     );
   }
@@ -473,7 +473,7 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
           isDeleted ? 'chat-bubble--deleted' : '',
           isVisualMedia && !hasText && !caption ? 'chat-bubble--media-only' : '',
         ].filter(Boolean).join(' ')}
-        data-clarity-mask="True"
+        data-clarity-mask="true"
       >
         {/* Sender name in group */}
         {showSender && (
