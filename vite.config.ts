@@ -11,6 +11,7 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'autoUpdate',
+      useCredentials: true,
       includeAssets: ['chatparser.svg', 'favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'ChatParser',

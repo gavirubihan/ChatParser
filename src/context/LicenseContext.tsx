@@ -9,6 +9,8 @@ import {
 } from '../lib/license';
 import { LicenseContext } from './licenseContextValue';
 
+const VISIBILITY_RECHECK_COOLDOWN_MS = 15_000;
+
 export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isPro, setIsPro] = useState<boolean>(() => hasActiveCachedLicense());
   const [expires, setExpires] = useState<Date | null>(() =>
@@ -20,6 +22,7 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const pending = useRef<null | (() => void)>(null);
   const lastFreeAction = useRef<null | (() => void)>(null);
   const resumeOnVisible = useRef(false);
+  const lastForcedCheckRef = useRef(0);
 
   const flushPendingExport = useCallback(() => {
     const run = pending.current;
@@ -27,8 +30,11 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     run?.();
   }, []);
 
-  const refresh = useCallback(async () => {
-    const unlocked = await isUnlocked();
+  const refresh = useCallback(async (options?: { force?: boolean }) => {
+    if (options?.force) {
+      lastForcedCheckRef.current = Date.now();
+    }
+    const unlocked = await isUnlocked(options);
     setIsPro(unlocked);
     setExpires(unlocked ? expiryDate() : null);
     return unlocked;
@@ -36,7 +42,11 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     let cancelled = false;
-    isUnlocked().then((unlocked) => {
+    const force = hasActiveCachedLicense();
+    if (force) {
+      lastForcedCheckRef.current = Date.now();
+    }
+    isUnlocked(force ? { force: true } : undefined).then((unlocked) => {
       if (cancelled) return;
       setIsPro(unlocked);
       setExpires(unlocked ? expiryDate() : null);
@@ -46,8 +56,7 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
   }, []);
 
-  // Cross-tab unlock: when /thanks activates a key, unlock this tab and resume
-  // any pending export only once this tab becomes visible (prevents background throttling).
+  // Cross-tab unlock & live rotation detection when returning to the tab
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key !== null && e.key !== LICENSE_STORE_KEY) return;
@@ -68,9 +77,16 @@ export const LicenseProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && resumeOnVisible.current) {
+      if (document.visibilityState !== 'visible') return;
+      if (resumeOnVisible.current) {
         resumeOnVisible.current = false;
         flushPendingExport();
+      }
+      if (
+        hasActiveCachedLicense() &&
+        Date.now() - lastForcedCheckRef.current >= VISIBILITY_RECHECK_COOLDOWN_MS
+      ) {
+        void refresh({ force: true });
       }
     };
 

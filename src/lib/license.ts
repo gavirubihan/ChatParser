@@ -100,10 +100,13 @@ async function check(key: string, benefitId?: string): Promise<CheckResult> {
 
     const res = await fetch(VALIDATE_URL, {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-    if (res.status === 404) return { state: 'invalid' };
+    if (res.status === 400 || res.status === 403 || res.status === 404) {
+      return { state: 'invalid' };
+    }
     if (!res.ok) return { state: 'unknown' }; // 429, 5xx: do not punish a paying user
     const d = (await res.json()) as {
       status?: string;

@@ -95,6 +95,7 @@ describe('license module', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(VALIDATE_URL, {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         key: 'CHATPARSER-ABC-123',
@@ -199,6 +200,34 @@ describe('license module', () => {
     await expect(canExport(1001)).resolves.toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it.each([400, 403])('isUnlocked(force) returns false and clears storage when Polar returns %i', async (status) => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-DISABLED', at: now - 5 * 60_000 }),
+    );
+    fetchMock.mockResolvedValueOnce(new Response(null, { status }));
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked({ force: true })).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(storage.getItem(STORE_KEY)).toBeNull();
+  });
+
+  it.each([429, 500])('isUnlocked(force) preserves 30-day offline grace when Polar returns %i', async (status) => {
+    const now = Date.now();
+    storage.setItem(
+      STORE_KEY,
+      JSON.stringify({ key: 'CHATPARSER-RATE-LIMIT', at: now - 5 * 60_000 }),
+    );
+    fetchMock.mockResolvedValueOnce(new Response(null, { status }));
+
+    const { isUnlocked } = await loadLicenseModule();
+    await expect(isUnlocked({ force: true })).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(storage.getItem(STORE_KEY)).not.toBeNull();
   });
 
   it('canExport falls back to offline grace when Polar is unreachable within 30 days', async () => {
@@ -428,6 +457,7 @@ describe('license module', () => {
     );
     expect(fetchMock).toHaveBeenNthCalledWith(2, VALIDATE_URL, {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         key: 'CHATPARSER-YEAR-BEST',

@@ -12,7 +12,7 @@ export interface LicenseCtx {
   closePaywall: () => void;
   redeem: (key: string) => Promise<boolean>;
   triggerExportLastFree: () => void;
-  refresh: () => Promise<boolean>;
+  refresh: (options?: { force?: boolean }) => Promise<boolean>;
 }
 
 export const LicenseContext = createContext<LicenseCtx | null>(null);
