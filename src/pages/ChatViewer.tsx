@@ -410,6 +410,7 @@ export const ChatViewer: React.FC = () => {
               </p>
               <div className="chat-viewer__welcome-actions">
                 <button
+                  type="button"
                   className="chat-viewer__welcome-open-sidebar"
                   onClick={() => setSidebarOpen(true)}
                   aria-label="Open sidebar"
@@ -421,6 +422,7 @@ export const ChatViewer: React.FC = () => {
                   Open Sidebar
                 </button>
                 <button
+                  type="button"
                   className="chat-viewer__welcome-upload"
                   onClick={() => setShowUploadModal(true)}
                 >

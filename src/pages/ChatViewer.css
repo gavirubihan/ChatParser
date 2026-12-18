@@ -106,7 +106,6 @@
 
 .chat-viewer__welcome-open-sidebar,
 .chat-viewer__welcome-upload {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -120,6 +119,7 @@
 }
 
 .chat-viewer__welcome-open-sidebar {
+  display: none;
   background: var(--bg-base, #f4faf6);
   border: 1.5px solid var(--border-strong, #c4d8cc);
   color: var(--text-primary, #0e2219);
@@ -132,6 +132,8 @@
 }
 
 .chat-viewer__welcome-upload {
+  display: inline-flex;
+  padding: 0 24px;
   background: var(--btn-primary-bg, #0f2a22);
   color: var(--btn-primary-ink, #ffffff);
   box-shadow: var(--btn-primary-shadow);
@@ -145,6 +147,12 @@
 .chat-viewer__welcome-upload:focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .chat-viewer__welcome-open-sidebar {
+    display: inline-flex;
+  }
 }
 
 @media (max-width: 480px) {
