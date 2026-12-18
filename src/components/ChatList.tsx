@@ -13,6 +13,7 @@ import './ChatList.css';
 // =============================================
 type ListItem =
   | { kind: 'spacer'; key: 'top-spacer' }
+  | { kind: 'bottom-spacer'; key: 'bottom-spacer' }
   | { kind: 'date'; label: string; key: string }
   | { kind: 'message'; message: ChatMessage; key: string };
 
@@ -35,6 +36,10 @@ function buildItems(messages: ChatMessage[]): {
     }
     messageIndexMap.set(msg.id, items.length);
     items.push({ kind: 'message', message: msg, key: msg.id });
+  }
+
+  if (messages.length > 0) {
+    items.push({ kind: 'bottom-spacer', key: 'bottom-spacer' });
   }
 
   return { items, messageIndexMap };
@@ -104,6 +109,7 @@ export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
   ref
 ) => {
   const virtuosoRef = useRef<VListHandle>(null);
+  const listContainerRef = useRef<HTMLDivElement>(null);
   const settleRafRef = useRef<number | null>(null);
 
   const cancelPendingSettle = () => {
@@ -126,18 +132,81 @@ export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
   const { items, messageIndexMap } = useMemo(() => buildItems(messages), [messages]);
   const ownSender = useMemo(() => inferOwnSender(participants), [participants]);
 
-  // Scroll to bottom on initial mount
+  // Scroll to bottom on initial mount and keep snapped while initial layout/media settle
   useEffect(() => {
-    if (items.length > 1) {
-      virtuosoRef.current?.scrollToIndex(items.length - 1, { align: 'end' });
+    if (messages.length === 0) return;
+
+    const lastIdx = items.length - 1;
+    virtuosoRef.current?.scrollToIndex(lastIdx, { align: 'end' });
+
+    let active = true;
+    let rafId: number | null = null;
+    let mediaRafId: number | null = null;
+
+    const snapIfNeeded = () => {
+      if (!active) return;
+      const h = virtuosoRef.current;
+      if (!h) return;
+      const remaining = h.scrollSize - (h.scrollOffset + h.viewportSize);
+      if (remaining > 2) {
+        h.scrollToIndex(lastIdx, { align: 'end', smooth: false });
+      }
+    };
+
+    const container = listContainerRef.current;
+
+    const cleanup = () => {
+      if (!active) return;
+      active = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (mediaRafId !== null) {
+        cancelAnimationFrame(mediaRafId);
+        mediaRafId = null;
+      }
+      clearTimeout(shortTimer);
+      clearTimeout(maxTimer);
+      if (container) {
+        container.removeEventListener('load', onMediaLoad, true);
+        container.removeEventListener('touchstart', cleanup);
+        container.removeEventListener('wheel', cleanup);
+        container.removeEventListener('pointerdown', cleanup);
+      }
+    };
+
+    const onMediaLoad = () => {
+      if (!active || mediaRafId !== null) return;
+      mediaRafId = requestAnimationFrame(() => {
+        mediaRafId = null;
+        snapIfNeeded();
+      });
+    };
+
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      snapIfNeeded();
+    });
+
+    const shortTimer = window.setTimeout(snapIfNeeded, 250);
+    const maxTimer = window.setTimeout(cleanup, 1200);
+
+    if (container) {
+      container.addEventListener('load', onMediaLoad, true);
+      container.addEventListener('touchstart', cleanup, { passive: true });
+      container.addEventListener('wheel', cleanup, { passive: true });
+      container.addEventListener('pointerdown', cleanup, { passive: true });
     }
+
+    return cleanup;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // intentionally run only once on mount
 
   useImperativeHandle(ref, () => ({
     scrollToBottom() {
       const handle = virtuosoRef.current;
-      if (!handle || items.length <= 1) return;
+      if (!handle || items.length <= 2) return;
       cancelPendingSettle();
 
       const lastIdx = items.length - 1;
@@ -199,6 +268,10 @@ export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
   const renderItem = (item: ListItem, index: number) => {
     if (item.kind === 'spacer') {
       return <div key={item.key} style={{ height: '70px', flexShrink: 0 }} aria-hidden="true" />;
+    }
+
+    if (item.kind === 'bottom-spacer') {
+      return <div key={item.key} className="chat-list__bottom-spacer" aria-hidden="true" />;
     }
 
     if (item.kind === 'date') {
@@ -273,7 +346,7 @@ export const ChatList = forwardRef<ChatListHandle, ChatListProps>((
   }
 
   return (
-    <div className="chat-list">
+    <div className="chat-list" ref={listContainerRef}>
       <VList
         ref={virtuosoRef}
         data={items}
