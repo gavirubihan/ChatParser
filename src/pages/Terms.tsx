@@ -118,10 +118,10 @@ export const Terms: React.FC = () => {
                     You may only use ChatParser with chat exports you own or are authorized to access, and in compliance with applicable law.
                   </li>
                   <li className="privacy-page__list-item">
-                    You may not resell, redistribute, or publicly share your Pro license key.
+                    Your Pro license key is strictly for your personal use only. You may not share, transfer, resell, redistribute, or publicly post your license key. <strong>Sharing license keys with others may result in permanent license suspension without refund.</strong>
                   </li>
                   <li className="privacy-page__list-item">
-                    We reserve the right to revoke keys that are abused, obtained fraudulently, disputed via chargeback, or refunded.
+                    We reserve the right to permanently suspend or revoke keys that are shared with others, abused, obtained fraudulently, disputed via chargeback, or refunded.
                   </li>
                 </ul>
               </section>
