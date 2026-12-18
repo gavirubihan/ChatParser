@@ -82,7 +82,13 @@ const COMPARE_ROWS: CompareRow[] = [
   },
 ];
 
-const PRICING_FAQS = [
+interface PricingFaqItem {
+  q: string;
+  a: string;
+  link?: { to: string; label: string };
+}
+
+const PRICING_FAQS: PricingFaqItem[] = [
   {
     q: 'Are $1.49 and $14.99 subscriptions or one-time passes?',
     a: 'Both plans ($1.49 for 1 month or $14.99 for 1 year) are single one-time purchases handled securely by Polar (Merchant of Record) — never recurring subscriptions and never auto-renewed. Your exact expiration date is shown at checkout before you pay.',
@@ -98,6 +104,11 @@ const PRICING_FAQS = [
   {
     q: 'How do I get and activate my license key?',
     a: 'After checkout, Polar sends a confirmation email to your inbox. Open that email and click the "Access purchase" button to open your Polar Customer Portal, where you can copy your license key starting with "CHATPARSER-". Then open "Redeem key" in the footer or inside Export as PDF, paste your key, and ChatParser Pro unlocks immediately.',
+  },
+  {
+    q: 'What is your refund policy?',
+    a: 'Refunds are available within 24 hours (1 day) of purchase if you encounter a technical issue and email support@chatparser.online with your Polar order ID and proof of the issue. Change-of-mind refunds are not accepted once a license key is issued. Under Polar’s policy, payment processing and transaction fees are non-refundable and are deducted from approved refunds, and refunded keys are revoked. We strongly recommend testing all free features (including exporting up to 1,000 messages) before upgrading.',
+    link: { to: '/refunds', label: 'Read full Refund Policy' },
   },
 ];
 
@@ -496,7 +507,7 @@ export const Pricing: React.FC = () => {
                   Pricing FAQ
                 </h2>
                 <p className="pricing__sub">
-                  Quick answers on the free 1,000-message limit, ad-free viewing, and Polar license keys.
+                  Quick answers on the free 1,000-message limit, Polar license keys, and refunds.
                 </p>
               </div>
 
@@ -518,7 +529,15 @@ export const Pricing: React.FC = () => {
                       </button>
                       <div id={panelId} className="pricing__faq-panel">
                         <div className="pricing__faq-body">
-                          <p>{item.a}</p>
+                          <p>
+                            {item.a}
+                            {item.link && (
+                              <>
+                                {' '}
+                                <Link to={item.link.to}>{item.link.label}</Link>.
+                              </>
+                            )}
+                          </p>
                         </div>
                       </div>
                     </div>

@@ -718,7 +718,8 @@
   color: var(--ink-2);
 }
 
-.pricing__trust-card a {
+.pricing__trust-card a,
+.pricing__faq-body a {
   color: var(--accent-text);
   font-weight: 600;
   text-decoration: underline;
