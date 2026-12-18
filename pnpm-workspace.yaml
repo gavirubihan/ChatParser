@@ -1,0 +1,8 @@
+enablePrePostScripts: true
+
+overrides:
+  vite: ^8.0.1
+
+allowBuilds:
+  esbuild: true
+  sharp: true

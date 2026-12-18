@@ -6,6 +6,41 @@ import { UNIVERSAL } from './localePatterns';
 
 const INVISIBLE_CHARS = /[\u200e\u200f\uFEFF\u202a-\u202e\u2066-\u2069]/g;
 
+export const MAX_ZIP_ENTRIES = 50_000;
+export const MAX_TXT_BYTES = 100 * 1024 * 1024;
+export const MAX_MEDIA_FILE_BYTES = 1024 * 1024 * 1024;
+export const MAX_TOTAL_MEDIA_BYTES = 5 * 1024 * 1024 * 1024;
+
+export function getTimestampBounds(messages: ReadonlyArray<{ timestamp: Date }>): {
+  startDate: Date;
+  endDate: Date;
+} {
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < messages.length; i++) {
+    const t = messages[i].timestamp.getTime();
+    if (Number.isNaN(t)) continue;
+    if (t < min) min = t;
+    if (t > max) max = t;
+  }
+  if (min === Infinity || max === -Infinity) {
+    const now = new Date();
+    return { startDate: now, endDate: now };
+  }
+  return { startDate: new Date(min), endDate: new Date(max) };
+}
+
+export function sanitizeArchiveFileName(rawPath: string): string {
+  const normalized = rawPath.replace(/\\/g, '/').replace(INVISIBLE_CHARS, '');
+  const segments = normalized.split('/').filter((s) => s && s !== '.' && s !== '..');
+  const leaf = (segments[segments.length - 1] ?? '')
+    .split('')
+    .filter((ch) => ch.charCodeAt(0) >= 32 && ch.charCodeAt(0) !== 127)
+    .join('')
+    .trim();
+  return leaf || 'attachment';
+}
+
 // =============================================
 // Utility: Generate UUID
 // =============================================
@@ -59,9 +94,7 @@ export async function processTxtFile(file: File): Promise<ProcessResult> {
     throw new Error('No messages found. Please check that this is a valid WhatsApp export file.');
   }
 
-  const timestamps = messages.map(m => m.timestamp.getTime()).filter(t => !isNaN(t));
-  const startDate = new Date(Math.min(...timestamps));
-  const endDate = new Date(Math.max(...timestamps));
+  const { startDate, endDate } = getTimestampBounds(messages);
 
   // Derive chat name from filename — strip locale-specific prefixes (see localePatterns.ts)
   const rawName = fileBaseName(file.name).replace(INVISIBLE_CHARS, '').trim();
@@ -103,13 +136,23 @@ export async function processZipFile(
   let chatFileName = '';
   const mediaFiles: { name: string; file: JSZip.JSZipObject }[] = [];
 
-  // Collect all entries first
+  // Collect all entries first (bounded to prevent zip-bomb entry floods)
   const allEntries: { relativePath: string; entry: JSZip.JSZipObject }[] = [];
+  let entryCount = 0;
   zip.forEach((relativePath, zipEntry) => {
     if (!zipEntry.dir) {
-      allEntries.push({ relativePath, entry: zipEntry });
+      entryCount++;
+      if (entryCount <= MAX_ZIP_ENTRIES) {
+        allEntries.push({ relativePath, entry: zipEntry });
+      }
     }
   });
+
+  if (entryCount > MAX_ZIP_ENTRIES) {
+    throw new Error(
+      `This ZIP archive contains too many files (${entryCount.toLocaleString()}). Maximum supported is ${MAX_ZIP_ENTRIES.toLocaleString()}.`,
+    );
+  }
 
   // Probe each .txt file to find the actual chat file
   const WHATSAPP_DATE_PROBE = /^\s*\[?[\d\u0660-\u0669\u06f0-\u06f9]{1,4}[/.-][\d\u0660-\u0669\u06f0-\u06f9]{1,2}[/.-][\d\u0660-\u0669\u06f0-\u06f9]{1,4}/;
@@ -144,6 +187,9 @@ export async function processZipFile(
   for (const candidate of txtEntries) {
     try {
       let raw = await candidate.entry.async('string');
+      if (raw.length > MAX_TXT_BYTES) {
+        throw new Error('The chat text file inside this ZIP exceeds the 100 MB safety limit.');
+      }
       // Strip BOM
       if (raw.charCodeAt(0) === 0xFEFF) raw = raw.slice(1);
       // Test first 20 lines for WhatsApp date patterns (cleaning invisible chars first)
@@ -157,7 +203,8 @@ export async function processZipFile(
         chatText = raw;
         break;
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('safety limit')) throw err;
       // Skip unreadable files
     }
   }
@@ -166,10 +213,14 @@ export async function processZipFile(
     // Last resort: try the first .txt file anyway
     try {
       let raw = await txtEntries[0].entry.async('string');
+      if (raw.length > MAX_TXT_BYTES) {
+        throw new Error('The chat text file inside this ZIP exceeds the 100 MB safety limit.');
+      }
       if (raw.charCodeAt(0) === 0xFEFF) raw = raw.slice(1);
       chatFileName = txtEntries[0].relativePath;
       chatText = raw;
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('safety limit')) throw err;
       throw new Error('Could not read any .txt file from the ZIP archive.');
     }
   }
@@ -179,7 +230,7 @@ export async function processZipFile(
     if (relativePath !== chatFileName &&
         !relativePath.startsWith('__MACOSX') &&
         !relativePath.startsWith('.')) {
-      mediaFiles.push({ name: relativePath.split('/').pop() ?? relativePath, file: entry });
+      mediaFiles.push({ name: sanitizeArchiveFileName(relativePath), file: entry });
     }
   }
 
@@ -201,11 +252,19 @@ export async function processZipFile(
   const mediaKeyMap = new Map<string, string>();
   let processed = 0;
 
-  // Save media files
+  // Save media files (respecting per-file and cumulative uncompressed byte caps)
+  let totalMediaBytes = 0;
   for (const { name, file: zipFile } of mediaFiles) {
+    if (totalMediaBytes >= MAX_TOTAL_MEDIA_BYTES) break;
     try {
       const mimeType = getMimeType(name);
       const blob = await zipFile.async('blob');
+      if (blob.size > MAX_MEDIA_FILE_BYTES) {
+        processed++;
+        onProgress?.(Math.round((processed / (mediaFiles.length + 1)) * 90));
+        continue;
+      }
+      totalMediaBytes += blob.size;
       const mediaKey = await saveMedia(sessionId, name, new Blob([blob], { type: mimeType }), mimeType);
       mediaKeyMap.set(name, mediaKey);
       mediaKeyMap.set(name.toLowerCase(), mediaKey);
@@ -224,9 +283,7 @@ export async function processZipFile(
     }
   }
 
-  const timestamps = messages.map(m => m.timestamp.getTime()).filter(t => !isNaN(t));
-  const startDate = new Date(Math.min(...timestamps));
-  const endDate = new Date(Math.max(...timestamps));
+  const { startDate, endDate } = getTimestampBounds(messages);
 
   // Derive chat name from filename — strip locale-specific prefixes (see localePatterns.ts)
   const rawName = fileBaseName(file.name).replace(INVISIBLE_CHARS, '').trim();

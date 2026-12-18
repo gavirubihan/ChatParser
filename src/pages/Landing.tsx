@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UploadZone } from '../components/UploadZone';
 import { NavBar } from '../components/NavBar';
@@ -8,157 +8,88 @@ import { Footer } from '../components/Footer';
 import { useSEO } from '../hooks/useSEO';
 import './Landing.css';
 
+const ICON_PATHS: Record<string, string[]> = {
+  chat: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+  search: ['M21 21l-4.35-4.35', 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z'],
+  users: ['M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M23 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'],
+  db: ['M12 8c4.97 0 9-1.34 9-3s-4.03-3-9-3-9 1.34-9 3 4.03 3 9 3z', 'M21 12c0 1.66-4 3-9 3s-9-1.34-9-3', 'M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5'],
+  sun: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12'],
+  share: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M17 8l-5-5-5 5', 'M12 3v12'],
+  pdf: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8M8 17h5'],
+  globe: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M2 12h20', 'M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z'],
+  lock: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4'],
+  bolt: ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+};
 
-// Feature cards data
-interface FeatureItem {
-  icon: React.ReactNode;
-  title: string;
-  desc: string;
-  color: string;
-  badge?: string;
-  tags?: string[];
-}
+const Icon: React.FC<{ name: string; size?: number }> = ({ name, size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICON_PATHS[name].map((d, i) => <path key={i} d={d} />)}
+  </svg>
+);
 
-const FEATURES: FeatureItem[] = [
+const CORE_CAPABILITIES = [
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-      </svg>
-    ),
+    icon: 'chat',
     title: 'All Message Types',
-    desc: 'Text, images, videos, audio, stickers, GIFs, documents, contacts, and locations — all rendered beautifully.',
-    color: '#00a884',
+    desc: 'Text, images, videos, audio, stickers, GIFs, documents, contacts, and locations — all rendered cleanly.',
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-      </svg>
-    ),
+    icon: 'search',
     title: 'Smart Search',
     desc: 'Search by keyword, filter by date, or instantly isolate media types like Images, Voice, and Documents.',
-    color: '#3b82f6',
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="2" y1="12" x2="22" y2="12" />
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-      </svg>
-    ),
-    badge: 'New',
-    title: 'Multi-Language & Locales',
-    desc: 'Seamless compatibility with exports in English, Spanish (Español), Arabic (العربية), Urdu (اردو), and Portuguese (Português). Automatically detects localized timestamps, native numerals, and RTL formatting.',
-    tags: ['English', 'Español', 'العربية', 'اردو', 'Português', 'RTL'],
-    color: '#059669',
-  },
-  {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-        <line x1="9" y1="8" x2="15" y2="8" />
-        <line x1="9" y1="12" x2="13" y2="12" />
-      </svg>
-    ),
-    badge: 'New',
-    title: 'Bookmarks, Notes & Groups',
-    desc: 'Bookmark important messages, attach private notes, group them into collections, multi-select in bulk, and curate your chat view.',
-    tags: ['Bookmarks', 'Notes', 'Groups', 'Multi-Select'],
-    color: '#6366f1',
-  },
-  {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-        <rect x="7" y="7" width="3" height="9" /><rect x="14" y="7" width="3" height="5" />
-      </svg>
-    ),
+    icon: 'users',
     title: 'Group Chat Support',
-    desc: 'Supports both private and group chats. Coloured sender names and avatars for every participant.',
-    color: '#8b5cf6',
+    desc: 'Supports both private and group chats. Distinct sender names and avatars for every participant.',
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-    ),
-    title: '100% Private',
-    desc: 'All processing happens in your browser. Nothing is uploaded to any server. Your chats stay on your device.',
-    color: '#f59e0b',
-  },
-  {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-      </svg>
-    ),
+    icon: 'db',
     title: 'Persistent Storage',
     desc: 'Uploaded chats are saved locally in your browser. Access them any time without re-uploading.',
-    color: '#ec4899',
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="3" /><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
-      </svg>
-    ),
+    icon: 'sun',
     title: 'Dark & Light Mode',
     desc: 'Fully themed dark and light modes that respect your system preference. Switch instantly.',
-    color: '#14b8a6',
   },
   {
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-      </svg>
-    ),
+    icon: 'share',
     title: 'PWA Direct Share',
     desc: 'Install the app and share your .zip or .txt chat exports directly from your system share menu (Android & Windows).',
-    color: '#00a884',
   },
 ];
 
 const HOW_IT_WORKS = [
   {
     step: '01',
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-      </svg>
-    ),
     title: 'Export from WhatsApp',
     desc: 'Open any chat → Menu → More → Export Chat. Choose "Include media" for a ZIP file or "Without media" for a text file.',
   },
   {
     step: '02',
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
-      </svg>
-    ),
     title: 'Upload here',
     desc: 'Drag & drop your .txt or .zip file onto the upload area, or click to browse. Supports Android & iOS exports.',
   },
   {
     step: '03',
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-      </svg>
-    ),
-    title: 'Browse & Search',
-    desc: 'Your chat is instantly rendered with all messages, media, and timestamps. Use search to find any moment.',
+    title: 'Browse, Search & Export PDF',
+    desc: 'Your chat is instantly rendered with all messages, media, and timestamps. Search any moment or export the entire chat to a clean PDF.',
   },
 ];
 
 const FAQS = [
   {
+    q: "Can I convert or export a WhatsApp chat to PDF?",
+    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. Chats up to 1,000 messages export free. Larger chats need a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year). You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
+  },
+  {
+    q: "Can it export very large WhatsApp chats to PDF without crashing?",
+    a: "Yes. ChatParser uses a streaming, page-by-page PDF engine designed for low RAM usage. Instead of loading every message and image into memory at once, it renders one page at a time, releases decoded images immediately, and streams pages directly to disk on supported desktop browsers (or via memory-efficient Blob storage on mobile) with live progress and cancel support. Exports above 1,000 messages require a ChatParser Pro pass."
+  },
+  {
     q: "Is my WhatsApp chat data safe?",
-    a: "Yes, your data is 100% private and secure. All parsing and viewing happens locally inside your browser. Absolutely zero data is uploaded to any cloud or external servers."
+    a: "Yes, your data is 100% private and secure. All parsing and viewing happens locally inside your browser. Absolutely zero data is uploaded to any cloud or external servers. Unlocking Pro only sends your license key to the payment provider for validation; your chat content is never sent anywhere."
   },
   {
     q: "Can I view both Android and iOS exports?",
@@ -174,7 +105,7 @@ const FAQS = [
   },
   {
     q: "Is this tool free and open source?",
-    a: "Yes, ChatParser is completely free and 100% open source. You can inspect the codebase for complete peace of mind, or run it on your own hardware."
+    a: "Viewing, searching, and PDF export of chats up to 1,000 messages are free. Exporting larger chats to PDF requires a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year, processed by Polar with no auto-renewal). The source code is on GitHub under its repository license."
   },
   {
     q: "Can I bookmark messages or add notes?",
@@ -186,7 +117,7 @@ const FAQS = [
   },
   {
     q: "Does ChatParser work offline?",
-    a: "Yes! Once the app is loaded, you can disconnect from the internet. All chat parsing and media rendering happen locally on your computer. Your privacy is guaranteed."
+    a: "Yes! Once the app is loaded, you can disconnect from the internet. All chat parsing and media rendering happen locally on your computer. Your privacy is guaranteed. Unlocking Pro needs one online check; after that it keeps working offline, and re-checks about once a week when you're online."
   },
   {
     q: "Is there a limit on the message count?",
@@ -198,30 +129,149 @@ const FAQS = [
   }
 ];
 
+type StageView = 'chat' | 'pdf';
+type PdfPreviewTheme = 'classic' | 'dark' | 'eco';
+
+interface ParseLine {
+  stamp: string;
+  who: string;
+  side: 'in' | 'out';
+  kind: 'text' | 'photo' | 'voice';
+  text?: string;
+  file?: string;
+  time: string;
+}
+
+const PARSE_LINES: ParseLine[] = [
+  { stamp: '20/03/2024, 10:23 am', who: 'Amara', side: 'in', kind: 'text', text: 'Hey! Did you see the photos from the coast trip?', time: '10:23 am' },
+  { stamp: '20/03/2024, 10:25 am', who: 'Jake', side: 'out', kind: 'text', text: 'Yes, they came out crisp. Sending the raw folder too.', time: '10:25 am' },
+  { stamp: '20/03/2024, 10:26 am', who: 'Amara', side: 'in', kind: 'photo', file: 'IMG-20240320-WA0014.jpg', time: '10:26 am' },
+  { stamp: '20/03/2024, 10:28 am', who: 'Jake', side: 'out', kind: 'voice', file: 'PTT-20240320-WA0015.opus', time: '10:28 am' },
+  { stamp: '20/03/2024, 10:31 am', who: 'Amara', side: 'in', kind: 'text', text: 'Saved everything to our trip archive.', time: '10:31 am' },
+];
+
+const WAVE_HEIGHTS = [6, 12, 16, 8, 14, 10, 16, 6, 12, 8, 14, 6, 10, 4, 8, 12, 6, 14, 8, 10];
+
+const rise = (ms: number) => ({ '--d': `${ms}ms` } as React.CSSProperties);
 
 export const Landing: React.FC = () => {
   const navigate = useNavigate();
+  const rootRef = useRef<HTMLDivElement>(null);
   const uploadRef = useRef<HTMLDivElement>(null);
   const howRef = useRef<HTMLDivElement>(null);
-  const [isGeneratingDemo, setIsGeneratingDemo] = React.useState(false);
+  const [isGeneratingDemo, setIsGeneratingDemo] = useState(false);
+  const [stageView, setStageView] = useState<StageView>('chat');
+  const [pdfTheme, setPdfTheme] = useState<PdfPreviewTheme>('classic');
+  const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [parseStep, setParseStep] = useState(prefersReducedMotion ? PARSE_LINES.length : 2);
+  const [isStagePaused, setIsStagePaused] = useState(false);
+  const [openFaqs, setOpenFaqs] = useState<Set<number>>(() => new Set());
+  const toggleFaq = (index: number) => {
+    setOpenFaqs((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  };
 
   useSEO({
-    title: 'WhatsApp Chat Viewer Online (Free & Private) | ChatParser',
-    description: 'Free WhatsApp chat viewer to open exported chats instantly. Upload .txt or .zip files and explore your chat history privately in your browser.',
+    title: 'WhatsApp Chat Viewer & PDF Export – Free | ChatParser',
+    description: 'Free, private WhatsApp chat viewer. Open .txt or .zip exports, search messages, and export chats to PDF in your browser. Nothing uploaded.',
     canonical: '/',
     schema: {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": FAQS.map(faq => ({
-        "@type": "Question",
-        "name": faq.q,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": faq.a
-        }
-      }))
-    }
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': ['WebApplication', 'SoftwareApplication'],
+          name: 'ChatParser',
+          url: 'https://chatparser.online/',
+          description:
+            'Free, private WhatsApp chat viewer and PDF exporter. Open .txt or .zip backups, search history, and export up to 1,000 messages to PDF free locally in your browser.',
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Any',
+          browserRequirements: 'Requires JavaScript',
+          featureList:
+            'View WhatsApp chats, Upload .txt and .zip files, Free PDF export up to 1,000 messages, Streaming low-RAM PDF generation, Classic/Dark/Eco-Print PDF themes, Filter by date range or participant, Private browser-only processing, No server uploads',
+          offers: [
+            {
+              '@type': 'Offer',
+              name: 'ChatParser Free',
+              price: '0',
+              priceCurrency: 'USD',
+              description: 'Unlimited chat viewing and PDF export up to 1,000 messages.',
+            },
+            {
+              '@type': 'Offer',
+              name: 'ChatParser Pro (1-Month Pass)',
+              price: '1.49',
+              priceCurrency: 'USD',
+              description: '1-month one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing.',
+            },
+            {
+              '@type': 'Offer',
+              name: 'ChatParser Pro (1-Year Pass)',
+              price: '14.99',
+              priceCurrency: 'USD',
+              description: '1-year one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing.',
+            },
+          ],
+          author: {
+            '@type': 'Organization',
+            name: 'Neovise',
+            url: 'https://neovise.me',
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: FAQS.map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.a,
+            },
+          })),
+        },
+      ],
+    },
   });
+
+  // Live "parsing" loop: raw lines convert into chat messages one by one.
+  useEffect(() => {
+    const total = PARSE_LINES.length;
+    if (prefersReducedMotion || isStagePaused) return;
+    const id = window.setInterval(() => {
+      setParseStep((s) => (s >= total + 2 ? 1 : s + 1));
+    }, 1250);
+    return () => window.clearInterval(id);
+  }, [isStagePaused, prefersReducedMotion]);
+
+  // Scroll reveal. Content is always in the DOM (SEO-safe); the hidden state
+  // only applies once JS adds `landing--js`, and never with reduced motion.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const els = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+    root.classList.add('landing--js');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-in');
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [prefersReducedMotion]);
 
   const handleUploadSuccess = (result: ProcessResult) => {
     navigate(`/chat/${result.sessionId}`);
@@ -250,186 +300,391 @@ export const Landing: React.FC = () => {
     howRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const visibleCount = Math.min(parseStep, PARSE_LINES.length);
+  const isDone = parseStep >= PARSE_LINES.length;
+
   return (
-    <div className="landing">
-      {/* ===== NAV ===== */}
+    <div className="landing" ref={rootRef}>
       <NavBar />
 
       <main>
         {/* ===== HERO ===== */}
         <section className="landing__hero" aria-labelledby="hero-title">
-          {/* Background blobs */}
-          <div className="landing__blob landing__blob--1" aria-hidden="true" />
-          <div className="landing__blob landing__blob--2" aria-hidden="true" />
-          <div className="landing__blob landing__blob--3" aria-hidden="true" />
+          <div className="landing__wrap landing__hero-inner">
+            <div className="landing__hero-copy">
+              <p className="landing__pill landing__rise" style={rise(0)}>
+                <span>Local browser engine</span>
+                <span className="landing__pill-sep" aria-hidden="true">/</span>
+                <span>Zero server uploads</span>
+                <span className="landing__pill-sep" aria-hidden="true">/</span>
+                <span>Open source</span>
+              </p>
 
-          <div className="landing__hero-inner">
-            <div className="landing__hero-content">
-            {/* Badge */}
-            <div className="landing__badge animate-fade-in-up">
-              <span className="landing__badge-dot" />
-              Secure | Open Source | Local Storage Only
-            </div>
+              <h1 id="hero-title" className="landing__hero-title landing__rise" style={rise(70)}>
+                Secure <span className="landing__hero-accent">WhatsApp Chat Export Viewer</span>
+                <span className="landing__hero-kicker">Fast, Free &amp; Private</span>
+              </h1>
 
-            <h1 id="hero-title" className="landing__hero-title animate-fade-in-up delay-100">
-              Secure <span className="landing__whatsapp-gradient">WhatsApp Chat Export Viewer</span>
-              <br />Fast, Free & Private
-            </h1>
+              <p className="landing__hero-subtitle landing__rise" style={rise(140)}>
+                A <strong>private WhatsApp chat viewer online</strong>. Open your exported <code>.txt</code> or <code>.zip</code> chats,
+                search every message, and <strong>export them to PDF</strong> — all in your browser, with nothing uploaded.
+              </p>
 
-            <p className="landing__hero-subtitle animate-fade-in-up delay-200">
-              Wondering <strong>how to read WhatsApp exported chat</strong> files? ChatParser is a <strong>private WhatsApp chat viewer online</strong> that turns messy `.txt` and `.zip` backups into a beautiful, familiar interface. Securely <strong>open WhatsApp exported chat files</strong> directly in your local browser—with full media support and absolutely zero cloud uploads.
-            </p>
-
-            <div className="landing__hero-actions animate-fade-in-up delay-300">
-              <button className="landing__cta-btn" onClick={scrollToUpload} id="hero-upload-btn">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
-                Upload Chat Now
-              </button>
-              <button
-                className="landing__demo-btn"
-                onClick={handleTryDemo}
-                disabled={isGeneratingDemo}
-              >
-                {isGeneratingDemo ? (
-                  <span className="landing__demo-loader" />
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="M12 8v4M12 16h.01" />
+              <div className="landing__hero-actions landing__rise" style={rise(210)}>
+                <button className="landing__btn landing__btn--primary" onClick={scrollToUpload} id="hero-upload-btn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                )}
-                {isGeneratingDemo ? 'Generating Demo...' : 'Try Sample Chat'}
-              </button>
-              <button className="landing__secondary-btn" onClick={scrollToHow}>
-                See How It Works ↓
-              </button>
-            </div>
-
-            {/* Security Promise */}
-            <div className="landing__trust-badges animate-fade-in-up delay-400">
-              <div className="landing__trust-badge">
-                <div className="landing__trust-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-                </div>
-                <span><strong>Secure:</strong> Only Store Data On Your Device</span>
+                  Upload Chat Now
+                </button>
+                <button className="landing__btn landing__btn--ghost" onClick={handleTryDemo} disabled={isGeneratingDemo}>
+                  <span className="landing__play-ring" aria-hidden="true">
+                    {isGeneratingDemo ? (
+                      <span className="landing__loader" />
+                    ) : (
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3" /></svg>
+                    )}
+                  </span>
+                  {isGeneratingDemo ? 'Generating Demo…' : 'Try Sample Chat'}
+                </button>
               </div>
-              <a href="https://github.com/gavirubihan/ChatParser" target="_blank" rel="noopener noreferrer" className="landing__trust-badge landing__trust-badge--link">
-                <div className="landing__trust-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.477 2 2 6.477 2 12c0 4.419 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.92.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z" />
-                  </svg>
-                </div>
-                <span><strong>Transparent:</strong> 100% Open Source</span>
-              </a>
-            </div>
-          </div>
 
-          {/* Chat preview mockup */}
-          <div className="landing__mockup animate-fade-in-up delay-200" aria-hidden="true">
-            <div className="landing__mockup-window">
-              <div className="landing__mockup-header">
-                <div className="landing__mockup-avatar">A</div>
-                <div className="landing__mockup-header-info">
-                  <span className="landing__mockup-name">Amara & Jake</span>
-                  <span className="landing__mockup-status">2 participants · 1,247 messages</span>
-                </div>
-                <div className="landing__mockup-actions">
-                  <div className="landing__mockup-search">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+              <ul className="landing__proof landing__rise" style={rise(280)}>
+                <li><strong>On-device only:</strong> data never leaves your browser</li>
+                <li>
+                  <a href="https://github.com/gavirubihan/ChatParser" target="_blank" rel="noopener noreferrer">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.477 2 2 6.477 2 12c0 4.419 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.92.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z" />
                     </svg>
-                  </div>
-                  <div className="landing__mockup-dots" aria-hidden="true">
-                    <span /><span /><span />
-                  </div>
-                </div>
+                    <strong>100% Open Source</strong> on GitHub ↗
+                  </a>
+                </li>
+                <li>
+                  <button type="button" onClick={scrollToHow}>How it works ↓</button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Product preview: the raw export fills a chat window as it is parsed */}
+            <div
+              className="landing__hero-visual landing__rise"
+              style={rise(160)}
+              onMouseEnter={() => setIsStagePaused(true)}
+              onMouseLeave={() => setIsStagePaused(false)}
+            >
+              <span className="landing__blob" aria-hidden="true" />
+              <div className="landing__float landing__float--top" aria-hidden="true">
+                <span className="landing__float-ico"><Icon name="bolt" /></span>
+                <span><strong>Zero server uploads</strong><small>Everything stays on your device</small></span>
+                <b>0 KB</b>
               </div>
-              <div className="landing__mockup-chat">
-                <div className="landing__mockup-date-sep">Today</div>
-                <div className="landing__mockup-msg landing__mockup-msg--in">
-                  <div className="landing__mockup-bubble">
-                    Hey! Did you see the photos from last night? 😄
-                    <span className="landing__mockup-time">10:23 am</span>
-                  </div>
-                </div>
-                <div className="landing__mockup-msg landing__mockup-msg--out">
-                  <div className="landing__mockup-bubble">
-                    Yes!! They turned out amazing 🔥
-                    <span className="landing__mockup-time">10:25 am</span>
-                  </div>
-                </div>
-                <div className="landing__mockup-msg landing__mockup-msg--in">
-                  <div className="landing__mockup-bubble landing__mockup-bubble--img">
-                    <div className="landing__mockup-img-placeholder">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" /></svg>
+
+              <div className="landing__tilt">
+                <div className="landing__window" aria-label="Interactive ChatParser preview">
+                  <div className="landing__window-head">
+                    <div className="landing__window-avatar">AJ</div>
+                    <div className="landing__window-who">
+                      <strong>Amara &amp; Jake</strong>
+                      <span>2 participants · 1,247 messages</span>
                     </div>
-                    <span className="landing__mockup-caption">IMG-20240320.jpg</span>
-                    <span className="landing__mockup-time">10:26 am</span>
+                    <div className="landing__seg" role="tablist" aria-label="Preview modes">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={stageView === 'chat'}
+                        className={`landing__seg-btn ${stageView === 'chat' ? 'is-active' : ''}`}
+                        onClick={() => setStageView('chat')}
+                      >
+                        Chat
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={stageView === 'pdf'}
+                        className={`landing__seg-btn ${stageView === 'pdf' ? 'is-active' : ''}`}
+                        onClick={() => setStageView('pdf')}
+                      >
+                        PDF
+                      </button>
+                    </div>
+                  </div>
+
+                  {stageView === 'chat' && (
+                    <div className="landing__chat-body">
+                      <div className="landing__chat-date">20 Mar 2024</div>
+                      {PARSE_LINES.slice(0, visibleCount).map((m, idx) => (
+                        <div key={m.stamp} className={`landing__msg landing__msg--${m.side}`}>
+                          {m.kind === 'text' && (
+                            <div className="landing__bubble">
+                              {idx === 0 ? (
+                                <>Hey! Did you see the <mark>photos</mark> from the coast trip?</>
+                              ) : (
+                                m.text
+                              )}
+                              <span className="landing__bubble-time">
+                                {m.time}
+                                {m.side === 'out' && <span className="landing__ticks" aria-hidden="true">✓✓</span>}
+                              </span>
+                            </div>
+                          )}
+                          {m.kind === 'photo' && (
+                            <div className="landing__bubble landing__bubble--media">
+                              <div className="landing__photo" aria-hidden="true">
+                                <svg viewBox="0 0 240 90" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                                  <rect width="240" height="90" className="landing__ph-sky" />
+                                  <circle cx="188" cy="24" r="11" className="landing__ph-sun" />
+                                  <path d="M0 72L62 30L112 60L158 36L240 76V90H0V72Z" className="landing__ph-far" />
+                                  <path d="M0 80L88 46L144 72L196 52L240 74V90H0V80Z" className="landing__ph-near" />
+                                </svg>
+                              </div>
+                              <div className="landing__media-foot">
+                                <span>{m.file}</span>
+                                <span className="landing__bubble-time">{m.time}</span>
+                              </div>
+                            </div>
+                          )}
+                          {m.kind === 'voice' && (
+                            <div className="landing__bubble landing__bubble--voice">
+                              <span className="landing__play" aria-hidden="true">▶</span>
+                              <span className="landing__wave" aria-hidden="true">
+                                {WAVE_HEIGHTS.map((h, i) => (
+                                  <i key={i} style={{ height: `${h}px` }} />
+                                ))}
+                              </span>
+                              <span className="landing__bubble-time">0:14</span>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      {visibleCount < PARSE_LINES.length && (
+                        <div className="landing__typing" aria-hidden="true">
+                          <i /><i /><i />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {stageView === 'pdf' && (
+                    <div className="landing__pdf">
+                      <div className="landing__pdf-controls">
+                        <span>A4 Print Theme</span>
+                        <div className="landing__pdf-pills">
+                          {(['classic', 'dark', 'eco'] as PdfPreviewTheme[]).map((theme) => (
+                            <button
+                              key={theme}
+                              type="button"
+                              className={`landing__pdf-pill ${pdfTheme === theme ? 'is-active' : ''}`}
+                              onClick={() => setPdfTheme(theme)}
+                            >
+                              {theme === 'eco' ? 'Eco-Print' : theme.charAt(0).toUpperCase() + theme.slice(1)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className={`landing__a4 landing__a4--${pdfTheme}`}>
+                        <div className="landing__a4-head">
+                          <strong>Amara &amp; Jake</strong>
+                          <span>Page 1 of 42 · A4</span>
+                        </div>
+                        <div className="landing__a4-row landing__a4-row--in">
+                          <span>Amara · 10:23 am</span>
+                          <p>Hey! Did you see the photos from the coast trip?</p>
+                        </div>
+                        <div className="landing__a4-row landing__a4-row--out">
+                          <span>Jake · 10:25 am</span>
+                          <p>Yes, they came out crisp. Sending the raw folder too.</p>
+                        </div>
+                        <div className="landing__a4-row landing__a4-row--in">
+                          <span>Amara · 10:26 am</span>
+                          <p>[Photo] IMG-20240320-WA0014.jpg</p>
+                        </div>
+                        <div className="landing__a4-foot">
+                          <span>Streaming low-RAM PDF · Single file</span>
+                          <span>chatparser.online</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="landing__window-foot">
+                    <span className="landing__progress" aria-hidden="true">
+                      <span style={{ width: `${(visibleCount / PARSE_LINES.length) * 100}%` }} />
+                    </span>
+                    <span className="landing__window-status">
+                      {isDone ? 'Parsed 5/5 lines' : `Parsing line ${Math.max(visibleCount, 1)}/${PARSE_LINES.length}`}
+                      <span className="landing__window-ok">0 KB uploaded</span>
+                    </span>
                   </div>
                 </div>
-                <div className="landing__mockup-msg landing__mockup-msg--out">
-                  <div className="landing__mockup-bubble">
-                    Send me the others too!
-                    <span className="landing__mockup-time">10:28 am</span>
-                  </div>
+
+              </div>
+
+              <div className="landing__rawcard" aria-hidden="true">
+                <div className="landing__rawcard-head">
+                  <span className="landing__rawcard-ext">TXT</span>
+                  <span>_chat.txt</span>
+                  <span className="landing__rawcard-meta">UTF-8 · en-US</span>
                 </div>
+                <pre className="landing__raw">
+                  {PARSE_LINES.map((l, i) => (
+                    <span
+                      key={l.stamp}
+                      className={`landing__raw-line ${i < visibleCount ? 'is-parsed' : ''} ${i === visibleCount - 1 && !isDone ? 'is-current' : ''}`}
+                    >
+                      <span className="landing__raw-ts">{l.stamp.slice(11)} </span>
+                      <span className="landing__raw-who">{l.who}:</span>{' '}
+                      {l.kind === 'text' ? l.text : <span className="landing__raw-file">{l.file}</span>}
+                      {'\n'}
+                    </span>
+                  ))}
+                </pre>
               </div>
             </div>
-          </div>
           </div>
         </section>
 
-        {/* ===== UPLOAD SECTION ===== */}
-        <section className="landing__upload-section" id="upload" ref={uploadRef} aria-labelledby="upload-title">
-          <div className="landing__section-inner">
-            <div className="landing__section-label">Get Started</div>
-            <h2 id="upload-title" className="landing__section-title">Upload Your Chat Export</h2>
-            <p className="landing__section-subtitle">
-              Drag & drop or click to browse. Supports <strong>.txt</strong> and <strong>.zip</strong> exports from Android and iOS.
-            </p>
-            <UploadZone onSuccess={handleUploadSuccess} />
-            <div className="landing__upload-note">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-              Your data never leaves your device. All processing happens locally in your browser.
-            </div>
+        {/* ===== FACTS STRIP ===== */}
+        <section className="landing__strip" aria-label="Key facts">
+          <div className="landing__wrap" data-reveal>
+            <p className="landing__strip-title">Private by design, built for big archives</p>
+            <ul className="landing__strip-list">
+              <li><b>0 KB</b> uploaded</li>
+              <li><b>100,000+</b> messages, no lag</li>
+              <li><b>5</b> system languages + RTL</li>
+              <li><b>1</b> single-file A4 PDF</li>
+              <li><b>.txt</b> + <b>.zip</b> exports</li>
+            </ul>
           </div>
         </section>
 
         {/* ===== FEATURES ===== */}
-        <section className="landing__features" aria-labelledby="features-title">
-          <div className="landing__section-inner">
-            <div className="landing__section-label">Features</div>
-            <h2 id="features-title" className="landing__section-title">Everything You Need</h2>
-            <p className="landing__section-subtitle">
-              A complete WhatsApp chat viewer with all the features that matter.
-            </p>
-            <ul className="landing__feature-grid" role="list">
-              {FEATURES.map((f, i) => (
-                <li
-                  key={f.title}
-                  className={`landing__feature-card animate-fade-in-up delay-${Math.min(i * 100, 500)}`}
-                >
-                  <div className="landing__feature-header">
-                    <div className="landing__feature-icon" style={{ '--feature-color': f.color } as React.CSSProperties}>
-                      {f.icon}
-                    </div>
-                    {f.badge && <span className="landing__feature-badge">{f.badge}</span>}
+        <section className="landing__section landing__features" aria-labelledby="features-title">
+          <div className="landing__wrap">
+            <div className="landing__split">
+              <div className="landing__split-copy" data-reveal>
+                <span className="landing__pill">Why choose ChatParser?</span>
+                <h2 id="features-title" className="landing__title">Everything You Need</h2>
+                <p className="landing__lede">
+                  A complete WhatsApp chat viewer with all the features that matter — built for large archives, multi-language exports, and private PDF generation.
+                </p>
+                <ul className="landing__minis">
+                  <li>
+                    <span className="landing__ico landing__ico--t0"><Icon name="pdf" /></span>
+                    <strong>PDF export</strong>
+                    <span>One A4 file, three themes</span>
+                  </li>
+                  <li>
+                    <span className="landing__ico landing__ico--t1"><Icon name="globe" /></span>
+                    <strong>Locales</strong>
+                    <span>5 languages + RTL</span>
+                  </li>
+                  <li>
+                    <span className="landing__ico landing__ico--t2"><Icon name="lock" /></span>
+                    <strong>Private</strong>
+                    <span>0 KB uploaded</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="landing__showcase" data-reveal style={rise(100)} aria-hidden="true">
+                <span className="landing__blob landing__blob--alt" />
+                <div className="landing__showcase-card">
+                  <div className="landing__showcase-head">Export preview</div>
+                  <div className="landing__sheets">
+                    <div className="landing__sheet landing__sheet--classic"><i /><i /><i /><em>Classic A4</em></div>
+                    <div className="landing__sheet landing__sheet--dark"><i /><i /><i /><em>Dark Mode</em></div>
+                    <div className="landing__sheet landing__sheet--eco"><i /><i /><i /><em>Eco-Print</em></div>
                   </div>
-                  <h3 className="landing__feature-title">{f.title}</h3>
-                  <p className="landing__feature-desc">{f.desc}</p>
-                  {f.tags && f.tags.length > 0 && (
-                    <div className="landing__feature-tags">
-                      {f.tags.map(tag => (
-                        <span key={tag} className="landing__feature-tag">{tag}</span>
-                      ))}
-                    </div>
-                  )}
+                  <div className="landing__stats">
+                    <div><b>0 KB</b><span>Uploaded</span></div>
+                    <div><b>100,000+</b><span>Messages</span></div>
+                    <div><b>1</b><span>A4 PDF</span></div>
+                  </div>
+                </div>
+                <div className="landing__float landing__float--badge">
+                  <span className="landing__float-ico"><Icon name="lock" /></span>
+                  <span><strong>100% Private</strong><small>Offline ready</small></span>
+                </div>
+              </div>
+            </div>
+
+            <div className="landing__bento">
+              <article className="landing__cell landing__cell--a" data-reveal>
+                <div className="landing__cell-copy">
+                  <span className="landing__label">Streaming Engine</span>
+                  <h3 className="landing__cell-title">Export Entire Chat to PDF</h3>
+                  <p className="landing__cell-desc">
+                    Convert your complete WhatsApp chat into a single A4 PDF in one go — no splitting into parts. Powered by a streaming, low-RAM engine with Classic, Dark, and Eco-Print themes, custom date/participant filters, media, notes, and live preview.
+                  </p>
+                </div>
+                <div className="landing__sheets" aria-hidden="true">
+                  <div className="landing__sheet landing__sheet--classic"><i /><i /><i /><em>Classic A4</em></div>
+                  <div className="landing__sheet landing__sheet--dark"><i /><i /><i /><em>Dark Mode</em></div>
+                  <div className="landing__sheet landing__sheet--eco"><i /><i /><i /><em>Eco-Print</em></div>
+                </div>
+              </article>
+
+              <article className="landing__cell landing__cell--b" data-reveal style={rise(80)}>
+                <div className="landing__cell-copy">
+                  <span className="landing__label">Auto-Detect</span>
+                  <h3 className="landing__cell-title">Multi-Language &amp; Locales</h3>
+                  <p className="landing__cell-desc">
+                    Seamless compatibility with exports in English, Spanish (Español), Arabic (العربية), Urdu (اردو), and Portuguese (Português). Automatically detects localized timestamps, native numerals, and RTL formatting.
+                  </p>
+                </div>
+                <div className="landing__locales" aria-hidden="true">
+                  <span>English</span>
+                  <span>Español</span>
+                  <span className="is-lg" dir="rtl">العربية</span>
+                  <span className="is-lg" dir="rtl">اردو</span>
+                  <span>Português</span>
+                  <span className="is-tag">RTL</span>
+                </div>
+              </article>
+
+              <article className="landing__cell landing__cell--c" data-reveal>
+                <div className="landing__cell-copy">
+                  <span className="landing__label">Curate</span>
+                  <h3 className="landing__cell-title">Bookmarks, Notes &amp; Groups</h3>
+                  <p className="landing__cell-desc">
+                    Bookmark important messages, attach private notes, group them into collections, multi-select in bulk, and curate your chat view.
+                  </p>
+                </div>
+                <div className="landing__notes" aria-hidden="true">
+                  <div className="landing__note-msg">Flight confirmation attached — PNR in the PDF.</div>
+                  <div className="landing__note-card">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span><b>Trip Archive</b> · “Include invoice &amp; flight confirmation in final PDF”</span>
+                  </div>
+                </div>
+              </article>
+
+              <article className="landing__cell landing__cell--d" data-reveal style={rise(80)}>
+                <div className="landing__cell-copy">
+                  <span className="landing__label">Zero Servers</span>
+                  <h3 className="landing__cell-title">100% Private</h3>
+                  <p className="landing__cell-desc">
+                    All processing happens in your browser. Nothing is uploaded to any server. Your chats stay on your device.
+                  </p>
+                </div>
+                <dl className="landing__readout" aria-hidden="true">
+                  <div><dt>Upload</dt><dd>0 KB</dd></div>
+                  <div><dt>Storage</dt><dd>IndexedDB</dd></div>
+                  <div><dt>Network</dt><dd>Offline Ready</dd></div>
+                </dl>
+              </article>
+            </div>
+
+            <ul className="landing__core" role="list">
+              {CORE_CAPABILITIES.map((f, i) => (
+                <li key={f.title} className="landing__core-item" data-reveal style={rise((i % 3) * 70)}>
+                  <span className={`landing__ico landing__ico--t${i % 3}`}><Icon name={f.icon} /></span>
+                  <h3 className="landing__core-title">{f.title}</h3>
+                  <p className="landing__core-desc">{f.desc}</p>
                 </li>
               ))}
             </ul>
@@ -437,64 +692,128 @@ export const Landing: React.FC = () => {
         </section>
 
         {/* ===== HOW IT WORKS ===== */}
-        <section className="landing__how" aria-labelledby="how-title" ref={howRef}>
-          <div className="landing__section-inner">
-            <div className="landing__section-label">How It Works</div>
-            <h2 id="how-title" className="landing__section-title">Three Simple Steps</h2>
-            <div className="landing__steps-grid">
+        <section className="landing__section landing__how" aria-labelledby="how-title" ref={howRef}>
+          <div className="landing__wrap">
+            <div className="landing__head" data-reveal>
+              <span className="landing__pill">Simple by design</span>
+              <h2 id="how-title" className="landing__title">How to Read a WhatsApp Exported Chat in 3 Steps</h2>
+              <p className="landing__lede">
+                From raw WhatsApp backup to a searchable timeline or A4 PDF in under a minute.
+              </p>
+            </div>
+            <ol className="landing__steps">
               {HOW_IT_WORKS.map((step, i) => (
-                <div key={step.step} className={`landing__step-card animate-fade-in-up delay-${Math.min(i * 100, 500)}`}>
-                  <div className="landing__step-icon-wrap">
-                    <div className="landing__step-icon">{step.icon}</div>
-                    <div className="landing__step-number">{step.step}</div>
-                  </div>
+                <li key={step.step} className="landing__step" data-reveal style={rise(i * 90)}>
+                  <span className="landing__step-num">{step.step}</span>
                   <h3 className="landing__step-title">{step.title}</h3>
                   <p className="landing__step-desc">{step.desc}</p>
-                </div>
+                </li>
               ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ===== UPLOAD ===== */}
+        <section className="landing__upload-section" id="upload" ref={uploadRef} aria-labelledby="upload-title">
+          <div className="landing__wrap">
+            <div className="landing__upload-panel landing__upload-grid">
+              <div className="landing__upload-aside" data-reveal>
+                <h2 id="upload-title" className="landing__title">Upload Your Chat Export</h2>
+                <p className="landing__lede">
+                  Drag &amp; drop or click to browse. Supports <strong>.txt</strong> and <strong>.zip</strong> exports from Android and iOS.
+                </p>
+                <ul className="landing__guarantees">
+                  <li>
+                    <strong>Zero server uploads</strong>
+                    <span>Your data never leaves your device. All processing happens locally in your browser.</span>
+                  </li>
+                  <li>
+                    <strong>Instant large-chat parsing</strong>
+                    <span>Handles 100,000+ messages and full ZIP media folders smoothly.</span>
+                  </li>
+                  <li>
+                    <strong>Works offline</strong>
+                    <span>Disconnect your internet once loaded — everything runs in-browser.</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="landing__upload-frame" data-reveal style={rise(100)}>
+                <UploadZone onSuccess={handleUploadSuccess} />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ===== FAQ SECTION ===== */}
-        <section className="landing__faq" aria-labelledby="faq-title">
-          <div className="landing__section-inner landing__section-inner--narrow">
-            <div className="landing__section-label">FAQ</div>
-            <h2 id="faq-title" className="landing__section-title">Frequently Asked Questions</h2>
-            <div className="landing__faq-list">
-              {FAQS.map((faq, i) => (
-                <details key={i} className={`landing__faq-item animate-fade-in-up delay-${Math.min((i + 1) * 100, 500)}`}>
-                  <summary className="landing__faq-q">
-                    {faq.q}
-                    <span className="landing__faq-icon">+</span>
-                  </summary>
-                  <p className="landing__faq-a">{faq.a}</p>
-                </details>
-              ))}
+        {/* ===== FAQ ===== */}
+        <section className="landing__section landing__faq" aria-labelledby="faq-title">
+          <div className="landing__wrap landing__faq-layout">
+            <div className="landing__faq-aside" data-reveal>
+              <span className="landing__pill">Questions, answered</span>
+              <h2 id="faq-title" className="landing__title">Frequently Asked Questions</h2>
+              <p className="landing__lede">
+                Everything you need to know about privacy, PDF exports, supported locales, and large archives.
+              </p>
+            </div>
+            <div className="landing__faq-list" data-reveal style={rise(80)}>
+              {FAQS.map((faq, i) => {
+                const isOpen = openFaqs.has(i);
+                return (
+                  <div key={i} className={`landing__faq-item${isOpen ? ' is-open' : ''}`}>
+                    <h3 className="landing__faq-heading">
+                      <button
+                        type="button"
+                        id={`faq-trigger-${i}`}
+                        className="landing__faq-q"
+                        aria-expanded={isOpen}
+                        aria-controls={`faq-panel-${i}`}
+                        onClick={() => toggleFaq(i)}
+                      >
+                        <span>{faq.q}</span>
+                        <span className="landing__faq-icon" aria-hidden="true">+</span>
+                      </button>
+                    </h3>
+                    <div
+                      id={`faq-panel-${i}`}
+                      role="region"
+                      aria-labelledby={`faq-trigger-${i}`}
+                      className="landing__faq-collapse"
+                    >
+                      <div className="landing__faq-collapse-inner">
+                        <p className="landing__faq-a">{faq.a}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* ===== CTA ===== */}
         <section className="landing__cta-section" aria-labelledby="cta-title">
-          <div className="landing__cta-inner">
-            <h2 id="cta-title" className="landing__cta-title">Ready to view your exported chats?</h2>
-            <p className="landing__cta-sub">Upload your Android or iOS WhatsApp export and start browsing in seconds.</p>
-            <button className="landing__cta-btn landing__cta-btn--large" onClick={scrollToUpload} id="cta-upload-btn">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-              Upload Your Chat
-            </button>
+          <div className="landing__wrap">
+            <div className="landing__cta-panel" data-reveal>
+              <span className="landing__cta-orb" aria-hidden="true" />
+              <div className="landing__cta-copy">
+                <h2 id="cta-title" className="landing__cta-title">Ready to view your exported chats?</h2>
+                <p className="landing__cta-sub">
+                  Upload your Android or iOS WhatsApp export and start browsing or exporting to PDF in seconds.
+                </p>
+              </div>
+              <div className="landing__cta-actions">
+                <button className="landing__btn landing__btn--light" onClick={scrollToUpload} id="cta-upload-btn">
+                  Upload Your Chat
+                </button>
+                <button type="button" className="landing__btn landing__btn--outline-light" onClick={handleTryDemo} disabled={isGeneratingDemo}>
+                  {isGeneratingDemo ? 'Generating Demo…' : 'Try Sample Chat'}
+                </button>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* ===== FOOTER ===== */}
       <Footer />
-
     </div>
   );
 };

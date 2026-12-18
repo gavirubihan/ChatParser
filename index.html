@@ -3,12 +3,25 @@
 
 <head>
   <meta charset="UTF-8" />
+  <script src="/token-guard.js"></script>
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=%VITE_GA_ID%"></script>
+  <!-- Google tag (gtag.js) with Consent Mode v2 default-denied -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
+    var _cpConsent = 'denied';
+    try {
+      if (localStorage.getItem('chatparser_cookie_consent') === 'accepted') _cpConsent = 'granted';
+    } catch (_) {}
+    gtag('consent', 'default', {
+      analytics_storage: _cpConsent,
+      ad_storage: _cpConsent,
+      ad_user_data: _cpConsent,
+      ad_personalization: _cpConsent
+    });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=%VITE_GA_ID%"></script>
+  <script>
     gtag('js', new Date());
     gtag('config', '%VITE_GA_ID%');
   </script>
@@ -17,31 +30,27 @@
   <link rel="icon" type="image/svg+xml" href="/chatparser.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="icon" type="image/gif" href="/favicon.gif" />
-  <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
-  <link rel="shortcut icon" href="/favicon-32x32.png" />
-  <link rel="icon" href="https://chatparser.online/favicon.ico" type="image/x-icon">
+  <link rel="shortcut icon" href="/favicon.ico" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#00a884" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="ard" href="/.well-known/ard.json" type="application/json" />
 
   <meta name="google-adsense-account" content="ca-pub-5245767443601257">
   <!-- Primary SEO -->
-  <title>WhatsApp Chat Viewer Online (Free & Private) | ChatParser</title>
+  <title>WhatsApp Chat Viewer &amp; PDF Export – Free | ChatParser</title>
   <meta name="description"
-    content="Free WhatsApp chat viewer to open exported chats instantly. Upload .txt or .zip files and explore your chat history privately in your browser." />
-  <meta name="keywords"
-    content="whatsapp chat viewer, whatsapp export viewer, view whatsapp chat online, whatsapp txt viewer, whatsapp zip viewer, chat history viewer" />
+    content="Free, private WhatsApp chat viewer. Open .txt or .zip exports, search messages, and export chats to PDF in your browser. Nothing uploaded." />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="Neovise" />
 
   <!-- Open Graph -->
   <meta property="og:site_name" content="ChatParser" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="WhatsApp Chat Viewer Online (Free & Private) | ChatParser" />
+  <meta property="og:title" content="WhatsApp Chat Viewer &amp; PDF Export (Free &amp; Private) | ChatParser" />
   <meta property="og:description"
-    content="Free WhatsApp chat viewer to open exported chats instantly. Upload .txt or .zip files and explore your chat history privately in your browser." />
+    content="Free, private WhatsApp chat viewer &amp; PDF exporter. Open .txt or .zip backups, search history, and export entire chats to PDF locally in your browser." />
   <meta property="og:url" content="https://chatparser.online" />
   <meta property="og:image" content="https://chatparser.online/chatparser_preview.webp" />
   <meta property="og:image:type" content="image/webp" />
@@ -52,24 +61,21 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="WhatsApp Chat Viewer Online (Free & Private) | ChatParser" />
+  <meta name="twitter:title" content="WhatsApp Chat Viewer &amp; PDF Export (Free &amp; Private) | ChatParser" />
   <meta name="twitter:description"
-    content="Free WhatsApp chat viewer to open exported chats instantly. Upload .txt or .zip files and explore your chat history privately in your browser." />
+    content="Free, private WhatsApp chat viewer &amp; PDF exporter. Open .txt or .zip backups, search history, and export entire chats to PDF locally in your browser." />
   <meta name="twitter:image" content="https://chatparser.online/chatparser_preview.webp" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
 
   <!-- Canonical -->
   <link rel="canonical" href="https://chatparser.online/" />
 
-  <!-- PWA Manifest (Explicit for some browsers) -->
-  <link rel="manifest" href="/manifest.webmanifest" />
-
-  <!-- Structured Data -->
+  <!-- Structured Data: Organization -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -82,32 +88,6 @@
         "https://www.linkedin.com/company/chatparser"
       ]
     }
-  </script>
-
-
-  <!-- Structured Data: WebApplication -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": ["WebApplication", "SoftwareApplication"],
-    "name": "ChatParser",
-    "url": "https://chatparser.online",
-    "description": "Free WhatsApp chat viewer to open exported chats instantly. Upload .txt or .zip files and explore your chat history privately in your browser.",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "browserRequirements": "Requires JavaScript",
-    "featureList": "View WhatsApp chats, Upload .txt and .zip files, Private browser-only processing, No server uploads",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "author": {
-      "@type": "Organization",
-      "name": "Neovise",
-      "url": "https://neovise.me"
-    }
-  }
   </script>
 
 

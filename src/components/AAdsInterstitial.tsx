@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useLicense } from '../context/licenseContextValue';
 import './AAdsInterstitial.css';
 
 interface AAdsInterstitialProps {
@@ -57,6 +58,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
   autoClose = false,
   initialCountdown = 5,
 }) => {
+  const { isPro } = useLicense();
   const [isVisible, setIsVisible] = useState(false);
   const [isAdLoaded, setIsAdLoaded] = useState(false);
   const [countdown, setCountdown] = useState(initialCountdown);
@@ -73,17 +75,19 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
 
   const showAd = useCallback(
     (userInitiated = false): boolean => {
-      if (!canShow({ userInitiated })) return false;
+      if (isPro || !canShow({ userInitiated })) return false;
       try {
         sessionStorage.setItem(CAP_KEY, String(Date.now()));
-      } catch {}
+      } catch {
+        /* storage blocked */
+      }
       setIsAdLoaded(false);
       setCountdown(initialCountdown);
       setAdKey((k) => k + 1);
       setIsVisible(true);
       return true;
     },
-    [initialCountdown]
+    [initialCountdown, isPro]
   );
 
   const handleClose = useCallback(() => {
@@ -91,9 +95,11 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
     onCloseRef.current?.();
   }, []); // empty deps → stable → effects don't re-run on every parent render
 
+  const visible = !isPro && isVisible;
+
   // Scroll lock + focus: runs ONLY when the modal opens or closes
   useEffect(() => {
-    if (!isVisible) return;
+    if (!visible) return;
     const prevFocus = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -102,11 +108,11 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
       document.body.style.overflow = prevOverflow;
       prevFocus?.focus(); // only restore focus on real close, not every countdown tick
     };
-  }, [isVisible]);
+  }, [visible]);
 
   // Esc + Tab trap: rebinding on countdown change is harmless (no focus side effects)
   useEffect(() => {
-    if (!isVisible) return;
+    if (!visible) return;
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -141,22 +147,28 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isVisible, countdown, handleClose]);
+  }, [visible, countdown, handleClose]);
 
   // Value-driven trigger: fires showAd(true) when trigger flips to true
   useEffect(() => {
     if (!unitId || trigger === undefined) return;
+
+    if (isPro) {
+      if (trigger) onCloseRef.current?.();
+      prevTriggerRef.current = trigger;
+      return;
+    }
 
     if (trigger && !prevTriggerRef.current) {
       // if blocked (cooldown/bot), tell the parent we're done so trigger resets to false
       if (!showAd(true)) onCloseRef.current?.();
     }
     prevTriggerRef.current = trigger;
-  }, [unitId, trigger, showAd]);
+  }, [unitId, trigger, showAd, isPro]);
 
   // Tab switch listener (opt-in via enableTabSwitchAd with 30s threshold)
   useEffect(() => {
-    if (!unitId || !enableTabSwitchAd) return;
+    if (isPro || !unitId || !enableTabSwitchAd) return;
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -165,7 +177,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
         const timeAway = hiddenAtRef.current ? Date.now() - hiddenAtRef.current : 0;
         hiddenAtRef.current = null;
 
-        if (timeAway >= tabSwitchDelayMs && !isVisible) {
+        if (timeAway >= tabSwitchDelayMs && !visible) {
           showAd(false);
         }
       }
@@ -173,22 +185,22 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [unitId, enableTabSwitchAd, tabSwitchDelayMs, isVisible, showAd]);
+  }, [isPro, unitId, enableTabSwitchAd, tabSwitchDelayMs, visible, showAd]);
 
   // Fallback: If ad network hangs or is blocked, start countdown after 7s so user isn't stuck
   useEffect(() => {
-    if (!isVisible || isAdLoaded) return;
+    if (!visible || isAdLoaded) return;
 
     const fallbackTimer = setTimeout(() => {
       setIsAdLoaded(true);
     }, 7000);
 
     return () => clearTimeout(fallbackTimer);
-  }, [isVisible, isAdLoaded]);
+  }, [visible, isAdLoaded]);
 
   // Countdown timer using setTimeout chain instead of setInterval
   useEffect(() => {
-    if (!isVisible || !isAdLoaded) return;
+    if (!visible || !isAdLoaded) return;
 
     if (countdown <= 0) {
       if (autoClose) {
@@ -205,13 +217,17 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [isVisible, isAdLoaded, countdown, autoClose, handleClose]);
+  }, [visible, isAdLoaded, countdown, autoClose, handleClose]);
 
-  if (!isVisible || !unitId) {
+  if (!visible || !unitId) {
     return null;
   }
 
   const adSrc = `https://acceptable.a-ads.com/${unitId}/?size=Adaptive`;
+  const safeTotal = Math.max(1, initialCountdown);
+  const progressPct = !isAdLoaded
+    ? 0
+    : Math.min(100, Math.max(0, ((safeTotal - countdown) / safeTotal) * 100));
 
   return (
     <div
@@ -227,18 +243,27 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
         className="aads-interstitial__modal"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Top countdown hairline */}
+        <div className="aads-interstitial__progress" aria-hidden="true">
+          <div
+            className={`aads-interstitial__progress-bar${countdown === 0 && isAdLoaded ? ' is-complete' : ''}`}
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Quiet Editorial Header */}
         <div className="aads-interstitial__header">
-          <div className="aads-interstitial__badge-group">
-            <span className="aads-interstitial__badge">SPONSOR</span>
-            <span className="aads-interstitial__subtitle">Supports Free Hosting</span>
+          <div className="aads-interstitial__label-group">
+            <span className="aads-interstitial__label">Sponsored</span>
+            <span className="aads-interstitial__sep" aria-hidden="true">·</span>
+            <span className="aads-interstitial__subtitle">Supports free hosting</span>
           </div>
 
           <div className="aads-interstitial__header-actions">
             {!isAdLoaded ? (
               <span className="aads-interstitial__timer aads-interstitial__timer--loading">
-                <span className="aads-interstitial__spinner-dot" />
-                Loading...
+                <span className="aads-interstitial__mini-spinner" aria-hidden="true" />
+                Loading
               </span>
             ) : countdown > 0 ? (
               <span className="aads-interstitial__timer" aria-live="polite">
@@ -252,8 +277,9 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
                 aria-label="Close sponsor announcement"
                 title="Close (Esc)"
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
             )}
@@ -266,7 +292,7 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
             {!isAdLoaded && (
               <div className="aads-interstitial__loading-skeleton">
                 <div className="aads-interstitial__spinner" />
-                <span>Loading advertisement...</span>
+                <span>Loading sponsor…</span>
               </div>
             )}
             <iframe
@@ -281,7 +307,8 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
               }`}
               scrolling="no"
               title="Advertisement"
-              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-popups"
               loading="eager"
             />
           </div>
@@ -295,8 +322,8 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
               className="aads-interstitial__cta aads-interstitial__cta--loading"
               disabled
             >
-              <span className="aads-interstitial__btn-spinner" />
-              <span>Loading ad...</span>
+              <span className="aads-interstitial__btn-spinner" aria-hidden="true" />
+              <span>Loading sponsor…</span>
             </button>
           ) : countdown > 0 ? (
             <button
@@ -313,8 +340,8 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
               className="aads-interstitial__cta aads-interstitial__cta--close"
               onClick={handleClose}
             >
-              <span>Continue to Chat</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <span>Continue to chat</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12" />
                 <polyline points="12 5 19 12 12 19" />
               </svg>
@@ -322,7 +349,11 @@ export const AAdsInterstitial: React.FC<AAdsInterstitialProps> = ({
           )}
 
           <p className="aads-interstitial__trust">
-            Your chats never leave your device. Ads are loaded separately.
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Chats stay on your device · Ads load separately</span>
           </p>
         </div>
       </div>

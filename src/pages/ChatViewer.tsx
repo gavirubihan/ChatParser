@@ -9,6 +9,8 @@ import { UploadZone } from '../components/UploadZone';
 import { MessageContextMenu } from '../components/MessageContextMenu';
 import { MessageActionsPanel } from '../components/MessageActionsPanel';
 import { SelectionActionModal } from '../components/SelectionActionModal';
+import { ExportPdfModal } from '../components/export/ExportPdfModal';
+import { ChatInfoModal } from '../components/ChatInfoModal';
 import { AAdsInterstitial } from '../components/AAdsInterstitial';
 import { useMessages, useAllSessions } from '../hooks/useChat';
 import { useSearch } from '../hooks/useSearch';
@@ -17,6 +19,7 @@ import { processFile, type ProcessResult } from '../lib/zipHandler';
 import { UNIVERSAL_FLAT } from '../lib/localePatterns';
 import { getSenderColor } from '../lib/colorUtils';
 import { useSEO } from '../hooks/useSEO';
+import { useLicense } from '../context/licenseContextValue';
 import './ChatViewer.css';
 
 // =============================================
@@ -30,6 +33,12 @@ interface ContextMenuState {
 
 type SavedPanelTab = 'bookmarked' | 'noted';
 
+const EMPTY_BUBBLE_ACTIONS = Object.freeze({
+  isBookmarked: false,
+  isSelected: false,
+  hasNote: false,
+});
+
 export const ChatViewer: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
@@ -41,7 +50,7 @@ export const ChatViewer: React.FC = () => {
   const currentSession = sessions.find(s => s.id === sessionId);
 
   useSEO({
-    title: currentSession ? `${currentSession.name} - Chat Viewer | ChatParser` : 'WhatsApp Chat Viewer | ChatParser',
+    title: 'Chat Viewer | ChatParser',
     description: 'Securely view and search your WhatsApp chat exports. Private, local-first chat viewing with full media support.',
     canonical: '/chat'
   });
@@ -49,6 +58,29 @@ export const ChatViewer: React.FC = () => {
   // UI state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [moreMenuSessionId, setMoreMenuSessionId] = useState<string | null>(null);
+  const moreMenuOpen = Boolean(sessionId && moreMenuSessionId === sessionId);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setMoreMenuSessionId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreMenuSessionId(null);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [moreMenuOpen]);
   const [mediaViewer, setMediaViewer] = useState<{ mediaKey: string; type: string, url?: string | null } | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isProcessingShared, setIsProcessingShared] = useState(false);
@@ -56,6 +88,7 @@ export const ChatViewer: React.FC = () => {
   const isHandlingShareRef = useRef(false);
 
   // Ad trigger state: flips to true when a chat session with parsed messages is loaded
+  const { isPro } = useLicense();
   const [adTrigger, setAdTrigger] = useState(false);
   const lastAdSessionRef = useRef<string | null>(null);
 
@@ -82,6 +115,13 @@ export const ChatViewer: React.FC = () => {
   // Group action modal
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [groupModalAction, setGroupModalAction] = useState<'bookmark' | 'note' | 'delete' | undefined>(undefined);
+
+  // PDF Export modal
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportInitialSelected, setExportInitialSelected] = useState<Set<string> | undefined>(undefined);
+
+  // Chat Info modal
+  const [showChatInfo, setShowChatInfo] = useState(false);
 
   // Message actions hook
   const msgActions = useMessageActions(sessionId);
@@ -223,11 +263,14 @@ export const ChatViewer: React.FC = () => {
 
   // Search
   const {
-    search, setSearch, results, isFiltered,
-    isOpen: _searchIsOpen, setIsOpen: _setSearchIsOpen,
-    currentIndex, setCurrentIndex: _setCurrentIndex,
-    clearSearch, nextResult, prevResult,
-  } = useSearch(messages);
+    search, setSearch, results, isFiltered, hasActiveInput, activeQuery, isSearching,
+    currentIndex, clearSearch, flushSearch, nextResult, prevResult,
+  } = useSearch(messages, searchOpen);
+
+  const handleCloseSearch = useCallback(() => {
+    setSearchOpen(false);
+    clearSearch();
+  }, [clearSearch]);
 
   const displayMessages = isFiltered ? results : rawMessages;
   const highlightedMsg = isFiltered && results.length > 0 ? results[currentIndex] : undefined;
@@ -243,7 +286,7 @@ export const ChatViewer: React.FC = () => {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       // Modal owns the keyboard while open: suppress background search and actions
-      if (document.querySelector('.aads-interstitial__overlay')) return;
+      if (document.querySelector('.aads-interstitial__overlay, .chat-info__overlay, .paywall')) return;
 
       if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
         e.preventDefault();
@@ -306,11 +349,13 @@ export const ChatViewer: React.FC = () => {
   // =============================================
   // Per-message action getter (memoized by IDs)
   // =============================================
-  const getMessageActions = useCallback((messageId: string) => ({
-    isBookmarked: msgActions.isBookmarked(messageId),
-    isSelected: msgActions.isSelected(messageId),
-    hasNote: msgActions.hasNote(messageId),
-  }), [msgActions.isBookmarked, msgActions.isSelected, msgActions.hasNote]);
+  const getMessageActions = useCallback((messageId: string) => {
+    const isBookmarked = msgActions.isBookmarked(messageId);
+    const isSelected = msgActions.isSelected(messageId);
+    const hasNote = msgActions.hasNote(messageId);
+    if (!isBookmarked && !isSelected && !hasNote) return EMPTY_BUBBLE_ACTIONS;
+    return { isBookmarked, isSelected, hasNote };
+  }, [msgActions.isBookmarked, msgActions.isSelected, msgActions.hasNote]);
 
   // Total saved count for header badge
   const totalSaved = msgActions.bookmarkedCount + msgActions.notesCount;
@@ -336,7 +381,7 @@ export const ChatViewer: React.FC = () => {
   }
 
   return (
-    <div className="chat-viewer">
+    <div className="chat-viewer" data-clarity-mask="true">
       {/* Sidebar */}
       <Sidebar
         sessions={sessions}
@@ -365,6 +410,7 @@ export const ChatViewer: React.FC = () => {
               </p>
               <div className="chat-viewer__welcome-actions">
                 <button
+                  type="button"
                   className="chat-viewer__welcome-open-sidebar"
                   onClick={() => setSidebarOpen(true)}
                   aria-label="Open sidebar"
@@ -376,6 +422,7 @@ export const ChatViewer: React.FC = () => {
                   Open Sidebar
                 </button>
                 <button
+                  type="button"
                   className="chat-viewer__welcome-upload"
                   onClick={() => setShowUploadModal(true)}
                 >
@@ -407,8 +454,15 @@ export const ChatViewer: React.FC = () => {
                 </svg>
               </button>
 
-              {/* Chat info */}
-              <div className="chat-viewer__header-info" data-clarity-mask="true">
+              {/* Chat info (clickable header) */}
+              <button
+                type="button"
+                className="chat-viewer__header-info"
+                onClick={() => setShowChatInfo(true)}
+                aria-label={`View info for ${currentSession.name}`}
+                title="View chat info"
+                data-clarity-mask="true"
+              >
                 <div
                   className="chat-viewer__header-avatar"
                   style={{
@@ -426,20 +480,20 @@ export const ChatViewer: React.FC = () => {
                   )}
                 </div>
                 <div className="chat-viewer__header-text">
-                  <h1 className="chat-viewer__header-name">{currentSession.name}</h1>
-                  <p className="chat-viewer__header-meta">
+                  <span className="chat-viewer__header-name">{currentSession.name}</span>
+                  <span className="chat-viewer__header-meta">
                     {currentSession.messageCount.toLocaleString()} messages
                     {currentSession.isGroup && ` · ${currentSession.participants.length} members`}
                     {isFiltered && ` · ${results.length} results`}
-                  </p>
+                  </span>
                 </div>
-              </div>
+              </button>
 
               {/* Header actions */}
               <div className="chat-viewer__header-actions">
                 {/* Bookmarks / Saved messages button with badge */}
                 <button
-                  className={`chat-viewer__action-btn chat-viewer__action-btn--saved${savedPanelOpen ? ' chat-viewer__action-btn--active' : ''}`}
+                  className={`chat-viewer__action-btn chat-viewer__action-btn--desktop-only chat-viewer__action-btn--saved${savedPanelOpen ? ' chat-viewer__action-btn--active' : ''}`}
                   onClick={() => savedPanelOpen ? setSavedPanelOpen(false) : openSavedPanel('bookmarked')}
                   aria-label="Bookmarks"
                   title="Bookmarks"
@@ -454,7 +508,7 @@ export const ChatViewer: React.FC = () => {
                 </button>
 
                 <button
-                  className={`chat-viewer__action-btn ${searchOpen ? 'chat-viewer__action-btn--active' : ''}`}
+                  className={`chat-viewer__action-btn chat-viewer__action-btn--desktop-only ${searchOpen ? 'chat-viewer__action-btn--active' : ''}`}
                   onClick={() => setSearchOpen(o => !o)}
                   aria-label="Search messages (Ctrl+F)"
                   title="Search (Ctrl+F)"
@@ -464,8 +518,27 @@ export const ChatViewer: React.FC = () => {
                     <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
                   </svg>
                 </button>
+
+                {/* Export to PDF button */}
                 <button
-                  className="chat-viewer__action-btn"
+                  className="chat-viewer__action-btn chat-viewer__action-btn--desktop-only"
+                  onClick={() => {
+                    setExportInitialSelected(undefined);
+                    setShowExportModal(true);
+                  }}
+                  aria-label="Export chat as PDF"
+                  title="Export chat as PDF"
+                  id="export-pdf-toggle-btn"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                </button>
+
+                <button
+                  className="chat-viewer__action-btn chat-viewer__action-btn--desktop-only"
                   onClick={() => window.dispatchEvent(new CustomEvent('chatparser:open-feedback'))}
                   aria-label="Give feedback"
                   title="Give feedback"
@@ -491,6 +564,124 @@ export const ChatViewer: React.FC = () => {
                     />
                   </svg>
                 </button>
+
+                {/* Mobile overflow menu */}
+                <div className="chat-viewer__more-wrap" ref={moreMenuRef}>
+                  <button
+                    type="button"
+                    id="chat-more-menu-btn"
+                    className={`chat-viewer__action-btn chat-viewer__more-btn${moreMenuOpen ? ' chat-viewer__action-btn--active' : ''}`}
+                    onClick={() => setMoreMenuSessionId(prev => (prev === sessionId ? null : (sessionId ?? null)))}
+                    aria-label="More options"
+                    title="More options"
+                    aria-haspopup="menu"
+                    aria-expanded={moreMenuOpen}
+                    aria-controls="chat-header-more-menu"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <circle cx="12" cy="5" r="1.75" />
+                      <circle cx="12" cy="12" r="1.75" />
+                      <circle cx="12" cy="19" r="1.75" />
+                    </svg>
+                    {(searchOpen || savedPanelOpen || totalSaved > 0) && (
+                      <span className="chat-viewer__more-indicator" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {moreMenuOpen && (
+                    <div
+                      id="chat-header-more-menu"
+                      className="chat-viewer__more-menu"
+                      role="menu"
+                      aria-label="Chat options"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-search-menu-item"
+                        className={`chat-viewer__more-item${searchOpen ? ' chat-viewer__more-item--active' : ''}`}
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          setSearchOpen(o => !o);
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Search messages</span>
+                        {searchOpen && <span className="chat-viewer__more-dot" aria-hidden="true" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-bookmarks-menu-item"
+                        className={`chat-viewer__more-item${savedPanelOpen ? ' chat-viewer__more-item--active' : ''}`}
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          if (savedPanelOpen) {
+                            setSavedPanelOpen(false);
+                          } else {
+                            openSavedPanel('bookmarked');
+                          }
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill={savedPanelOpen ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Bookmarks</span>
+                        {totalSaved > 0 && (
+                          <span className="chat-viewer__more-badge">{totalSaved > 99 ? '99+' : totalSaved}</span>
+                        )}
+                      </button>
+
+                      <div className="chat-viewer__more-divider" role="separator" />
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-export-pdf-menu-item"
+                        className="chat-viewer__more-item"
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          setExportInitialSelected(undefined);
+                          setShowExportModal(true);
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polyline points="6 9 6 2 18 2 18 9" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Export as PDF</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-feedback-menu-item"
+                        className="chat-viewer__more-item"
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          window.dispatchEvent(new CustomEvent('chatparser:open-feedback'));
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Give feedback</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </header>
 
@@ -502,10 +693,14 @@ export const ChatViewer: React.FC = () => {
                 resultCount={results.length}
                 currentIndex={currentIndex}
                 isFiltered={isFiltered}
+                isSearching={isSearching}
+                isLoading={messagesLoading}
+                hasActiveInput={hasActiveInput}
+                onFlush={flushSearch}
                 onNext={nextResult}
                 onPrev={prevResult}
                 onClear={clearSearch}
-                onClose={() => { setSearchOpen(false); clearSearch(); }}
+                onClose={handleCloseSearch}
               />
             )}
 
@@ -529,7 +724,7 @@ export const ChatViewer: React.FC = () => {
                   messages={displayMessages}
                   participants={currentSession.participants}
                   isGroup={currentSession.isGroup}
-                  searchQuery={isFiltered ? search.query : undefined}
+                  searchQuery={isFiltered ? activeQuery : undefined}
                   highlightedMessageId={highlightedMsg?.id}
                   onMediaClick={handleMediaClick}
                   getMessageActions={getMessageActions}
@@ -560,24 +755,30 @@ export const ChatViewer: React.FC = () => {
               <div className="selection-bar" role="status" aria-live="polite">
                 <div className="selection-bar__left">
                   <button
+                    type="button"
                     className="selection-bar__close"
                     onClick={msgActions.clearSelection}
                     aria-label="Cancel selection"
                     title="Cancel selection (Esc)"
                   >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
                   </button>
 
                   <span className="selection-bar__count">
-                    <strong>{msgActions.selectedCount}</strong> selected
+                    <span className="selection-bar__count-num">{msgActions.selectedCount}</span>
+                    <span className="selection-bar__count-label">selected</span>
                   </span>
                 </div>
+
+                <div className="selection-bar__divider selection-bar__divider--lead" aria-hidden="true" />
 
                 <div className="selection-bar__actions">
                   {/* Bookmark group action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--bookmark"
                     onClick={() => {
                       setGroupModalAction('bookmark');
@@ -586,7 +787,7 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Bookmark selected as group"
                     title="Bookmark selected messages as a group"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                     </svg>
                     <span className="selection-bar__btn-label">Bookmark</span>
@@ -594,6 +795,7 @@ export const ChatViewer: React.FC = () => {
 
                   {/* Note group action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--note"
                     onClick={() => {
                       setGroupModalAction('note');
@@ -602,11 +804,30 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Add group note"
                     title="Add a note to selected messages"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                     </svg>
                     <span className="selection-bar__btn-label">Note</span>
+                  </button>
+
+                  {/* Export PDF group action */}
+                  <button
+                    type="button"
+                    className="selection-bar__btn selection-bar__btn--export"
+                    onClick={() => {
+                      setExportInitialSelected(new Set(msgActions.selected));
+                      setShowExportModal(true);
+                    }}
+                    aria-label="Export selected messages to PDF"
+                    title="Export selected messages as WhatsApp PDF"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="6 9 6 2 18 2 18 9" />
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                      <rect x="6" y="14" width="12" height="8" />
+                    </svg>
+                    <span className="selection-bar__btn-label">Export PDF</span>
                   </button>
 
                   {/* Vertical divider */}
@@ -614,6 +835,7 @@ export const ChatViewer: React.FC = () => {
 
                   {/* Delete action */}
                   <button
+                    type="button"
                     className="selection-bar__btn selection-bar__btn--delete"
                     onClick={() => {
                       setGroupModalAction('delete');
@@ -622,7 +844,7 @@ export const ChatViewer: React.FC = () => {
                     aria-label="Delete selected messages"
                     title="Delete / clear selected messages"
                   >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <polyline points="3 6 5 6 21 6" />
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                     </svg>
@@ -635,6 +857,18 @@ export const ChatViewer: React.FC = () => {
         )}
 
       </main>
+
+      {/* Chat Info Modal */}
+      {showChatInfo && currentSession && (
+        <ChatInfoModal
+          key={currentSession.id}
+          session={currentSession}
+          messages={messages}
+          onClose={() => setShowChatInfo(false)}
+          onMediaClick={handleMediaClick}
+          onScrollToMessage={scrollToMessage}
+        />
+      )}
 
       {/* Media Viewer Modal */}
       {mediaViewer && (
@@ -738,6 +972,20 @@ export const ChatViewer: React.FC = () => {
         />
       )}
 
+      {/* PDF Export Modal */}
+      {showExportModal && currentSession && (
+        <ExportPdfModal
+          session={currentSession}
+          allMessages={messages}
+          notes={msgActions.notes}
+          initialSelectedIds={exportInitialSelected}
+          onClose={() => {
+            setShowExportModal(false);
+            setExportInitialSelected(undefined);
+          }}
+        />
+      )}
+
       {/* Delete Undo Toast */}
       {deleteToast && (
         <div className="chat-viewer__toast" role="status" aria-live="polite">
@@ -758,11 +1006,13 @@ export const ChatViewer: React.FC = () => {
         </div>
       )}
 
-      {/* A-ADS Interstitial: Trigger on value after chat parse finishes */}
-      <AAdsInterstitial
-        trigger={adTrigger}
-        onClose={() => setAdTrigger(false)}
-      />
+      {/* A-ADS Interstitial: Trigger on value after chat parse finishes (hidden for Pro) */}
+      {!isPro && (
+        <AAdsInterstitial
+          trigger={adTrigger}
+          onClose={() => setAdTrigger(false)}
+        />
+      )}
     </div>
   );
 };

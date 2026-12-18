@@ -8,11 +8,14 @@ import { getSenderColor } from '../lib/colorUtils';
 import { ContactViewer } from './ContactViewer';
 
 function highlightText(text: string, query: string): React.ReactNode {
-  if (!query.trim()) return text;
-  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  const trimmed = query.trim();
+  if (!trimmed) return text;
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${escaped})`, 'gi');
   const parts = text.split(regex);
+  if (parts.length === 1) return text;
   return parts.map((part, i) =>
-    regex.test(part) ? (
+    i % 2 === 1 ? (
       <mark key={i} className="chat-bubble__highlight">{part}</mark>
     ) : part
   );
@@ -72,21 +75,26 @@ const MediaContent: React.FC<{
 }> = React.memo(({ message, onMediaClick }) => {
   const cachedUrl = message.mediaKey ? getCachedMediaUrl(message.mediaKey) : null;
   const [url, setUrl] = useState<string | null>(cachedUrl);
-  const [loading, setLoading] = useState(!cachedUrl);
+  const [loading, setLoading] = useState(() => Boolean(message.mediaKey) && !cachedUrl);
 
   useEffect(() => {
-    // Skip async fetch entirely if we synchronously hit the cache
-    if (cachedUrl) return;
+    // Skip async fetch entirely if we synchronously hit the cache or have no mediaKey
+    if (cachedUrl || !message.mediaKey) return;
 
+    const controller = new AbortController();
     let active = true;
-    if (message.mediaKey) {
-      getMediaUrl(message.mediaKey).then(u => {
-        if (active) { setUrl(u); setLoading(false); }
-      });
-    } else {
-      setLoading(false);
-    }
-    return () => { active = false; };
+
+    getMediaUrl(message.mediaKey, controller.signal).then(u => {
+      if (active) {
+        setUrl(u);
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [message.mediaKey, cachedUrl]);
 
   const handleClick = () => {
@@ -262,8 +270,8 @@ interface ChatBubbleInnerProps {
   onSelect?: (messageId: string) => void;
 }
 
-// Long-press threshold (ms)
-const LONG_PRESS_DELAY = 500;
+// Long-press threshold (ms) — triggers slightly ahead of native OS selection (~500ms)
+const LONG_PRESS_DELAY = 420;
 
 export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
   message,
@@ -283,16 +291,29 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
   const isDeleted = message.type === 'deleted';
   const isOmitted = message.type === 'omitted';
   const isMedia = ['image', 'video', 'sticker', 'gif', 'document', 'contact', 'location'].includes(message.type);
+  const isVisualMedia = ['image', 'video', 'sticker', 'gif'].includes(message.type);
   const isAudio = message.type === 'audio';
   const hasText = message.type === 'text' || isDeleted || isOmitted;
 
   // Long-press support for touch devices
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartPos = useRef<{ x: number; y: number } | null>(null);
+  const longPressTriggeredRef = useRef(false);
+  const lastLongPressAtRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimer.current) {
+        clearTimeout(longPressTimer.current);
+        longPressTimer.current = null;
+      }
+    };
+  }, []);
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     if (!onContextMenu || isSystem || selectionMode) return;
     e.preventDefault();
+    if (Date.now() - lastLongPressAtRef.current < 800) return;
     onContextMenu(message.id, e.clientX, e.clientY);
   }, [onContextMenu, message.id, isSystem, selectionMode]);
 
@@ -302,33 +323,80 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
   }, [selectionMode, onSelect, message.id]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    if (selectionMode) return; // handled by onClick in selectionMode
-    if (!onContextMenu || isSystem) return;
-    const touch = e.touches[0];
-    touchStartPos.current = { x: touch.clientX, y: touch.clientY };
-    longPressTimer.current = setTimeout(() => {
-      if (touchStartPos.current) {
-        onContextMenu(message.id, touchStartPos.current.x, touchStartPos.current.y);
+    if (selectionMode || !onContextMenu || isSystem) return;
+    if (e.touches.length > 1) {
+      if (longPressTimer.current) {
+        clearTimeout(longPressTimer.current);
+        longPressTimer.current = null;
       }
+      touchStartPos.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    longPressTriggeredRef.current = false;
+    touchStartPos.current = { x: touch.clientX, y: touch.clientY };
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+    }
+    longPressTimer.current = setTimeout(() => {
+      longPressTimer.current = null;
+      const start = touchStartPos.current;
+      if (!start) return;
+      longPressTriggeredRef.current = true;
+      lastLongPressAtRef.current = Date.now();
+      window.getSelection()?.removeAllRanges();
+      try {
+        navigator.vibrate?.(10);
+      } catch {
+        // Ignore on browsers without Vibration API support
+      }
+      onContextMenu(message.id, start.x, start.y);
     }, LONG_PRESS_DELAY);
   }, [onContextMenu, message.id, isSystem, selectionMode]);
 
-  const handleTouchEnd = useCallback(() => {
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
     if (longPressTimer.current) {
       clearTimeout(longPressTimer.current);
       longPressTimer.current = null;
     }
     touchStartPos.current = null;
+    if (longPressTriggeredRef.current) {
+      e.preventDefault();
+    }
+  }, []);
+
+  const handleTouchCancel = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    touchStartPos.current = null;
+    longPressTriggeredRef.current = false;
   }, []);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (!touchStartPos.current || !longPressTimer.current) return;
+    if (e.touches.length > 1) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+      touchStartPos.current = null;
+      return;
+    }
     const touch = e.touches[0];
     const dx = Math.abs(touch.clientX - touchStartPos.current.x);
     const dy = Math.abs(touch.clientY - touchStartPos.current.y);
     if (dx > 10 || dy > 10) {
       clearTimeout(longPressTimer.current);
       longPressTimer.current = null;
+      touchStartPos.current = null;
+    }
+  }, []);
+
+  const handleClickCapture = useCallback((e: React.MouseEvent) => {
+    if (longPressTriggeredRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      longPressTriggeredRef.current = false;
     }
   }, []);
 
@@ -342,7 +410,7 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
   if (isSystem) {
     return (
       <div className="chat-bubble__system-wrapper">
-        <div className="chat-bubble__system" data-clarity-mask="True">{message.content}</div>
+        <div className="chat-bubble__system" data-clarity-mask="true">{message.content}</div>
       </div>
     );
   }
@@ -361,7 +429,9 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
       onContextMenu={handleContextMenu}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
       onTouchMove={handleTouchMove}
+      onClickCapture={handleClickCapture}
       onClick={selectionMode ? handleRowClick : undefined}
     >
       {/* ── WhatsApp-style selection checkbox ────────────────── */}
@@ -401,9 +471,9 @@ export const ChatBubble: React.FC<ChatBubbleInnerProps> = React.memo(({
           'chat-bubble',
           isOwn ? 'chat-bubble--own' : 'chat-bubble--other',
           isDeleted ? 'chat-bubble--deleted' : '',
-          isMedia && !hasText && !caption ? 'chat-bubble--media-only' : '',
+          isVisualMedia && !hasText && !caption ? 'chat-bubble--media-only' : '',
         ].filter(Boolean).join(' ')}
-        data-clarity-mask="True"
+        data-clarity-mask="true"
       >
         {/* Sender name in group */}
         {showSender && (

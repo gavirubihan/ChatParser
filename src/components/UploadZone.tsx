@@ -32,7 +32,7 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onSuccess, compact = fal
     }
   }, [onSuccess]);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
@@ -40,13 +40,15 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onSuccess, compact = fal
     if (file) handleFile(file);
   }, [handleFile]);
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(true);
   }, []);
 
-  const handleDragLeave = useCallback(() => {
-    setIsDragging(false);
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+      setIsDragging(false);
+    }
   }, []);
 
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,7 +69,12 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onSuccess, compact = fal
         role="button"
         tabIndex={0}
         aria-label="Upload WhatsApp chat export file"
-        onKeyDown={e => e.key === 'Enter' && !isProcessing && inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !isProcessing) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
       >
         <input
           ref={inputRef}
@@ -82,13 +89,13 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onSuccess, compact = fal
         {isProcessing ? (
           <div className="upload-zone__processing">
             <div className="upload-zone__spinner-ring">
-              <svg viewBox="0 0 60 60" className="upload-zone__spinner-svg">
-                <circle cx="30" cy="30" r="26" fill="none" stroke="var(--border-default)" strokeWidth="4" />
+              <svg viewBox="0 0 52 52" className="upload-zone__spinner-svg">
+                <circle cx="26" cy="26" r="22" fill="none" stroke="var(--border-default)" strokeWidth="3.5" />
                 <circle
-                  cx="30" cy="30" r="26" fill="none"
-                  stroke="var(--brand-primary)" strokeWidth="4"
-                  strokeDasharray="163.36"
-                  strokeDashoffset={163.36 - (progress / 100) * 163.36}
+                  cx="26" cy="26" r="22" fill="none"
+                  stroke="var(--brand-primary)" strokeWidth="3.5"
+                  strokeDasharray="138.23"
+                  strokeDashoffset={138.23 - (progress / 100) * 138.23}
                   strokeLinecap="round"
                   style={{ transition: 'stroke-dashoffset 0.3s ease' }}
                 />
@@ -96,79 +103,102 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onSuccess, compact = fal
               <span className="upload-zone__progress-pct">{progress}%</span>
             </div>
             <p className="upload-zone__processing-label">
-              {progress < 30 ? 'Reading file…' : progress < 70 ? 'Extracting media…' : 'Saving to storage…'}
+              {progress < 30 ? 'Reading file…' : progress < 70 ? 'Extracting media…' : 'Saving locally…'}
             </p>
             {fileName && (
               <p className="upload-zone__file-name">{fileName}</p>
             )}
+            <div className="upload-zone__progress-bar" aria-hidden="true">
+              <div className="upload-zone__progress-fill" style={{ width: `${progress}%` }} />
+            </div>
           </div>
         ) : (
           <div className="upload-zone__idle">
-            <div className={`upload-zone__icon ${isDragging ? 'upload-zone__icon--active' : ''}`}>
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
+            <div className={`upload-zone__glyph ${isDragging ? 'upload-zone__glyph--active' : ''}`} aria-hidden="true">
+              <span className="upload-zone__doc upload-zone__doc--txt">
+                <span className="upload-zone__doc-tag">TXT</span>
+                <span className="upload-zone__doc-lines">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+              <span className="upload-zone__doc upload-zone__doc--zip">
+                <span className="upload-zone__doc-tag">ZIP</span>
+                <span className="upload-zone__doc-lines">
+                  <i />
+                  <i />
+                </span>
+              </span>
             </div>
+
             {!compact && (
               <>
-                <h3 className="upload-zone__title">
-                  {isDragging ? 'Drop your chat file here' : 'Upload WhatsApp Export'}
-                </h3>
-                <p className="upload-zone__subtitle">
-                  Drag & drop your <strong>.txt</strong> or <strong>.zip</strong> file, or click to browse
-                </p>
-                <div className="upload-zone__badges">
-                  <span className="upload-zone__badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>
-                    .txt
-                  </span>
-                  <span className="upload-zone__badge">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="21 8 21 21 3 21 3 8" /><rect x="1" y="3" width="22" height="5" /><line x1="10" y1="12" x2="14" y2="12" /></svg>
-                    .zip
-                  </span>
-                  <span className="upload-zone__badge upload-zone__badge--secure">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-                    100% Private
-                  </span>
+                <div className="upload-zone__copy">
+                  <h3 className="upload-zone__title">
+                    {isDragging ? 'Drop file to open' : 'Drop your WhatsApp export'}
+                  </h3>
+                  <p className="upload-zone__subtitle">
+                    Drag a <strong>.zip</strong> or <strong>.txt</strong> backup here, or choose one from your device.
+                  </p>
                 </div>
 
-                <div className="upload-zone__notice">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-                  </svg>
-                  <span>
-                    Supports exports from devices in <strong>English, Spanish, Arabic, Urdu, and Portuguese (Brazil)</strong> system languages (messages can be in any language). 
-                    To request another system language, please submit a sample chat export (.zip or .txt) via{' '}
-                    <button 
-                      className="upload-zone__feedback-link"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        window.dispatchEvent(new CustomEvent('chatparser:open-feedback'));
-                      }}
-                    >
-                      feedback
-                    </button> or email.
+                <div className="upload-zone__actions">
+                  <span className="upload-zone__browse-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    Choose file
                   </span>
+                  <span className="upload-zone__meta">.zip or .txt · Local only</span>
                 </div>
               </>
             )}
+
             {compact && (
-              <p className="upload-zone__compact-label">Drop .txt or .zip file</p>
+              <p className="upload-zone__compact-label">
+                {isDragging ? 'Drop file to open' : 'Drop .txt or .zip file, or click to browse'}
+              </p>
             )}
           </div>
         )}
       </div>
 
+      {!compact && (
+        <div className="upload-zone__footer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <p className="upload-zone__footer-text">
+            Supports <strong>English, Spanish, Arabic, Urdu, and Portuguese (Brazil)</strong> device exports — messages work in any language.{' '}
+            <button
+              type="button"
+              className="upload-zone__feedback-link"
+              onClick={() => window.dispatchEvent(new CustomEvent('chatparser:open-feedback'))}
+            >
+              Request a language
+            </button>
+          </p>
+        </div>
+      )}
+
       {/* Error */}
       {error && (
         <div className="upload-zone__error" role="alert">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
           </svg>
           {error}
-          <button className="upload-zone__error-dismiss" onClick={() => setError(null)} aria-label="Dismiss error">×</button>
+          <button
+            type="button"
+            className="upload-zone__error-dismiss"
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+          >
+            ×
+          </button>
         </div>
       )}
     </div>

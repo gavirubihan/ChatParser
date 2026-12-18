@@ -18,6 +18,11 @@
   padding: var(--space-2) 0;
 }
 
+.chat-list__bottom-spacer {
+  height: calc(24px + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
+}
+
 /* =============================================
    Empty State
    ============================================= */

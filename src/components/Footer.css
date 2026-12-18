@@ -1,0 +1,366 @@
+/* ============================================================
+   Footer — Soft green pastel SaaS system
+   Pastel top wash, rounded pill controls, hairline borders.
+   Matches NavBar.css and Landing.css tokens.
+   ============================================================ */
+
+.site-footer {
+  --ft-bg: #ffffff;
+  --ft-paper: #f4faf6;
+  --ft-surface: #e9f5ee;
+  --ft-ink: #0e2219;
+  --ft-ink-2: #4b6157;
+  --ft-ink-3: #66796f;
+  --ft-line: #dbe9e0;
+  --ft-line-2: #c4d8cc;
+  --ft-accent: #00a884;
+  --ft-accent-text: #00755d;
+  --ft-accent-soft: #e1f5ec;
+  --ft-accent-line: #b3e2cf;
+  --ft-tint-0: #dcf4e8;
+  --ft-tint-0-ink: #00805f;
+  --ft-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: linear-gradient(180deg, var(--ft-bg) 0%, var(--ft-paper) 100%);
+  border-top: 1px solid var(--ft-line);
+  padding: 48px 24px 26px;
+  color: var(--ft-ink);
+  font-family: var(--font-family, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+}
+
+[data-theme="dark"] .site-footer {
+  --ft-bg: #0b1a15;
+  --ft-paper: #07130f;
+  --ft-surface: #0f1f19;
+  --ft-ink: #e8f1ed;
+  --ft-ink-2: #9bb2a8;
+  --ft-ink-3: #7b9288;
+  --ft-line: rgba(232, 241, 237, 0.09);
+  --ft-line-2: rgba(232, 241, 237, 0.18);
+  --ft-accent-text: #3ddba8;
+  --ft-accent-soft: rgba(0, 168, 132, 0.14);
+  --ft-accent-line: rgba(0, 168, 132, 0.32);
+  --ft-tint-0: rgba(0, 168, 132, 0.18);
+  --ft-tint-0-ink: #3ddba8;
+}
+
+.site-footer *,
+.site-footer *::before,
+.site-footer *::after {
+  box-sizing: border-box;
+}
+
+.site-footer__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(250px, 1.7fr) repeat(2, minmax(0, 1fr)) minmax(190px, 1.05fr);
+  gap: 32px 28px;
+  text-align: left;
+}
+
+/* ── Brand column ── */
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  text-decoration: none;
+  font-family: var(--font-display, 'Schibsted Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 1.16rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ft-ink);
+  transition: opacity 160ms var(--ft-ease);
+}
+
+.site-footer__logo:hover {
+  opacity: 0.82;
+}
+
+.site-footer__logo-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.site-footer__logo-accent {
+  color: var(--ft-accent-text);
+}
+
+.site-footer__tagline {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--ft-ink-2);
+  max-width: 30ch;
+}
+
+.site-footer__pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  width: fit-content;
+  margin: 4px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ft-accent-text);
+}
+
+.site-footer__pill::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ft-accent);
+  flex-shrink: 0;
+}
+
+.site-footer__pill-sep {
+  color: var(--ft-ink-3);
+  font-weight: 400;
+}
+
+/* ── Columns & links ── */
+.site-footer__col-title {
+  margin: 0 0 14px;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ft-ink-3);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--ft-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms var(--ft-ease);
+}
+
+.site-footer__link svg {
+  color: var(--ft-ink-3);
+  flex-shrink: 0;
+  transition: color 160ms var(--ft-ease);
+}
+
+.site-footer__link:hover {
+  color: var(--ft-accent-text);
+}
+
+.site-footer__link:hover svg {
+  color: var(--ft-accent-text);
+}
+
+/* ── Action pills ── */
+.site-footer__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-footer__action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 196px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ft-line-2);
+  background: var(--ft-bg);
+  color: var(--ft-ink-2);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms var(--ft-ease), border-color 180ms var(--ft-ease), color 180ms var(--ft-ease);
+}
+
+[data-theme="dark"] .site-footer__action-btn {
+  background: var(--ft-surface);
+}
+
+.site-footer__action-btn svg {
+  color: var(--ft-ink-3);
+  flex-shrink: 0;
+  transition: color 180ms var(--ft-ease);
+}
+
+.site-footer__action-btn:hover {
+  background: var(--ft-tint-0);
+  border-color: var(--ft-accent-line);
+  color: var(--ft-tint-0-ink);
+}
+
+.site-footer__action-btn:hover svg {
+  color: var(--ft-tint-0-ink);
+}
+
+.site-footer__link:focus-visible,
+.site-footer__logo:focus-visible,
+.site-footer__action-btn:focus-visible,
+.site-footer__credit-link:focus-visible {
+  outline: 2px solid var(--ft-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ── Bottom bar ── */
+.site-footer__bottom {
+  max-width: 1160px;
+  margin: 34px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--ft-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-footer__bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.site-footer__disclaimer {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--ft-ink-3);
+}
+
+.site-footer__disclaimer strong {
+  font-weight: 600;
+  color: var(--ft-ink-2);
+}
+
+.site-footer__copy {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ft-ink-3);
+  line-height: 1.5;
+}
+
+.site-footer__credit-link {
+  color: var(--ft-ink-2);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--ft-line-2);
+  transition: color 160ms var(--ft-ease), border-color 160ms var(--ft-ease);
+}
+
+.site-footer__credit-link:hover {
+  color: var(--ft-accent-text);
+  border-color: var(--ft-accent-line);
+}
+
+.site-footer__meta {
+  margin: 0;
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.71rem;
+  color: var(--ft-ink-3);
+  letter-spacing: 0.01em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .site-footer__inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    padding: 44px 18px 24px;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+
+  .site-footer__col--prefs {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__action-btn {
+    width: auto;
+    max-width: none;
+  }
+
+  .site-footer__bottom {
+    margin-top: 30px;
+    gap: 10px;
+  }
+
+  .site-footer__bottom-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-footer__actions {
+    flex-direction: column;
+  }
+
+  .site-footer__action-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer *,
+  .site-footer *::before,
+  .site-footer *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

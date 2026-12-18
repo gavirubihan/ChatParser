@@ -3,66 +3,97 @@ import { Link, useLocation } from 'react-router-dom';
 import { ThemeToggle } from './ThemeToggle';
 import './NavBar.css';
 
+const NAV_LINKS = [
+  { to: '/', label: 'Home', isActive: (p: string) => p === '/' },
+  { to: '/pricing', label: 'Pricing', isActive: (p: string) => p === '/pricing' },
+  { to: '/privacy', label: 'Privacy', isActive: (p: string) => p === '/privacy' },
+  { to: '/about', label: 'About', isActive: (p: string) => p === '/about' },
+  { to: '/contact', label: 'Contact', isActive: (p: string) => p === '/contact' },
+];
+
 export const NavBar: React.FC = () => {
-  const [isHidden, setIsHidden] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(
+    () => typeof window !== 'undefined' && window.scrollY > 12
+  );
+  const [openMenuPath, setOpenMenuPath] = useState<string | null>(null);
   const location = useLocation();
+  const isMenuOpen = openMenuPath === location.pathname;
 
+  // Track page scroll for frosted bar backdrop
   useEffect(() => {
-    let lastScrollY = window.scrollY;
-
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      
-      // Hide on scroll down, show on scroll up
-      if (currentScrollY > lastScrollY && currentScrollY > 80) {
-        setIsHidden(true);
-        setIsMenuOpen(false); // Close menu when scrolling away
-      } else {
-        setIsHidden(false);
-      }
-
-      lastScrollY = currentScrollY;
+      setIsScrolled(window.scrollY > 12);
     };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close the mobile menu on Escape
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenuPath(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
+
   return (
-    <nav className={`navbar ${isHidden ? 'navbar--hidden' : ''}`} aria-label="Main navigation">
+    <nav
+      className={`navbar ${isScrolled || isMenuOpen ? 'navbar--scrolled' : ''}`}
+      aria-label="Main navigation"
+    >
       <div className="navbar__inner">
-        <Link to="/" className="navbar__logo" aria-label="ChatParser home" onClick={() => setIsMenuOpen(false)}>
-          <div className="navbar__logo-icon">
-            <img src="/chatparser.svg" alt="ChatParser Logo" width="32" height="32" style={{ borderRadius: '8px' }} />
-          </div>
+        <Link to="/" className="navbar__logo" aria-label="ChatParser home" onClick={() => setOpenMenuPath(null)}>
+          <img className="navbar__logo-icon" src="/chatparser.svg" alt="ChatParser Logo" width="34" height="34" />
           <span className="navbar__logo-text">Chat<span className="logo-gradient">Parser</span></span>
         </Link>
 
-        {/* Mobile menu button */}
-        <button 
-          className={`navbar__burger ${isMenuOpen ? 'navbar__burger--open' : ''}`}
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label="Toggle menu"
-          aria-expanded={isMenuOpen}
-        >
-          <span /><span /><span />
-        </button>
-
-        <div className={`navbar__menu ${isMenuOpen ? 'navbar__menu--open' : ''}`}>
+        <div id="navbar-menu" className={`navbar__menu ${isMenuOpen ? 'navbar__menu--open' : ''}`}>
           <div className="navbar__links">
-            <Link to="/" className={`navbar__link ${location.pathname === '/' ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Home</Link>
-            <Link to="/chat" className={`navbar__link ${location.pathname.startsWith('/chat') ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Chats</Link>
-            <Link to="/privacy" className={`navbar__link ${location.pathname === '/privacy' ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Privacy</Link>
-            <Link to="/about" className={`navbar__link ${location.pathname === '/about' ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>About</Link>
-            <Link to="/contact" className={`navbar__link ${location.pathname === '/contact' ? 'active' : ''}`} onClick={() => setIsMenuOpen(false)}>Contact</Link>
+            {NAV_LINKS.map((l) => {
+              const active = l.isActive(location.pathname);
+              return (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  className={`navbar__link ${active ? 'active' : ''}`}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setOpenMenuPath(null)}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="navbar__divider" aria-hidden="true" />
-
-          <div className="navbar__actions">
+          <div className="navbar__drawer-footer">
+            <span className="navbar__drawer-label">Appearance</span>
             <ThemeToggle />
           </div>
+        </div>
+
+        <div className="navbar__right">
+          <div className="navbar__desktop-theme">
+            <ThemeToggle />
+          </div>
+          <Link to="/chat" className="navbar__cta" onClick={() => setOpenMenuPath(null)}>
+            <span>Open Viewer</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </Link>
+          <button
+            type="button"
+            className={`navbar__burger ${isMenuOpen ? 'navbar__burger--open' : ''}`}
+            onClick={() => setOpenMenuPath((prev) => (prev === location.pathname ? null : location.pathname))}
+            aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            aria-controls="navbar-menu"
+          >
+            <span /><span /><span />
+          </button>
         </div>
       </div>
     </nav>
