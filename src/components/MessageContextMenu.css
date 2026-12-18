@@ -339,6 +339,12 @@
   outline-offset: 2px;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .context-menu__item {
+    height: 40px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .context-menu {
     animation: none;

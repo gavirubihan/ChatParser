@@ -58,6 +58,29 @@ export const ChatViewer: React.FC = () => {
   // UI state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [moreMenuSessionId, setMoreMenuSessionId] = useState<string | null>(null);
+  const moreMenuOpen = Boolean(sessionId && moreMenuSessionId === sessionId);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setMoreMenuSessionId(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreMenuSessionId(null);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [moreMenuOpen]);
   const [mediaViewer, setMediaViewer] = useState<{ mediaKey: string; type: string, url?: string | null } | null>(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isProcessingShared, setIsProcessingShared] = useState(false);
@@ -468,7 +491,7 @@ export const ChatViewer: React.FC = () => {
               <div className="chat-viewer__header-actions">
                 {/* Bookmarks / Saved messages button with badge */}
                 <button
-                  className={`chat-viewer__action-btn chat-viewer__action-btn--saved${savedPanelOpen ? ' chat-viewer__action-btn--active' : ''}`}
+                  className={`chat-viewer__action-btn chat-viewer__action-btn--desktop-only chat-viewer__action-btn--saved${savedPanelOpen ? ' chat-viewer__action-btn--active' : ''}`}
                   onClick={() => savedPanelOpen ? setSavedPanelOpen(false) : openSavedPanel('bookmarked')}
                   aria-label="Bookmarks"
                   title="Bookmarks"
@@ -483,7 +506,7 @@ export const ChatViewer: React.FC = () => {
                 </button>
 
                 <button
-                  className={`chat-viewer__action-btn ${searchOpen ? 'chat-viewer__action-btn--active' : ''}`}
+                  className={`chat-viewer__action-btn chat-viewer__action-btn--desktop-only ${searchOpen ? 'chat-viewer__action-btn--active' : ''}`}
                   onClick={() => setSearchOpen(o => !o)}
                   aria-label="Search messages (Ctrl+F)"
                   title="Search (Ctrl+F)"
@@ -496,7 +519,7 @@ export const ChatViewer: React.FC = () => {
 
                 {/* Export to PDF button */}
                 <button
-                  className="chat-viewer__action-btn"
+                  className="chat-viewer__action-btn chat-viewer__action-btn--desktop-only"
                   onClick={() => {
                     setExportInitialSelected(undefined);
                     setShowExportModal(true);
@@ -513,7 +536,7 @@ export const ChatViewer: React.FC = () => {
                 </button>
 
                 <button
-                  className="chat-viewer__action-btn"
+                  className="chat-viewer__action-btn chat-viewer__action-btn--desktop-only"
                   onClick={() => window.dispatchEvent(new CustomEvent('chatparser:open-feedback'))}
                   aria-label="Give feedback"
                   title="Give feedback"
@@ -539,6 +562,124 @@ export const ChatViewer: React.FC = () => {
                     />
                   </svg>
                 </button>
+
+                {/* Mobile overflow menu */}
+                <div className="chat-viewer__more-wrap" ref={moreMenuRef}>
+                  <button
+                    type="button"
+                    id="chat-more-menu-btn"
+                    className={`chat-viewer__action-btn chat-viewer__more-btn${moreMenuOpen ? ' chat-viewer__action-btn--active' : ''}`}
+                    onClick={() => setMoreMenuSessionId(prev => (prev === sessionId ? null : (sessionId ?? null)))}
+                    aria-label="More options"
+                    title="More options"
+                    aria-haspopup="menu"
+                    aria-expanded={moreMenuOpen}
+                    aria-controls="chat-header-more-menu"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <circle cx="12" cy="5" r="1.75" />
+                      <circle cx="12" cy="12" r="1.75" />
+                      <circle cx="12" cy="19" r="1.75" />
+                    </svg>
+                    {(searchOpen || savedPanelOpen || totalSaved > 0) && (
+                      <span className="chat-viewer__more-indicator" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {moreMenuOpen && (
+                    <div
+                      id="chat-header-more-menu"
+                      className="chat-viewer__more-menu"
+                      role="menu"
+                      aria-label="Chat options"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-search-menu-item"
+                        className={`chat-viewer__more-item${searchOpen ? ' chat-viewer__more-item--active' : ''}`}
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          setSearchOpen(o => !o);
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Search messages</span>
+                        {searchOpen && <span className="chat-viewer__more-dot" aria-hidden="true" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-bookmarks-menu-item"
+                        className={`chat-viewer__more-item${savedPanelOpen ? ' chat-viewer__more-item--active' : ''}`}
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          if (savedPanelOpen) {
+                            setSavedPanelOpen(false);
+                          } else {
+                            openSavedPanel('bookmarked');
+                          }
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill={savedPanelOpen ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Bookmarks</span>
+                        {totalSaved > 0 && (
+                          <span className="chat-viewer__more-badge">{totalSaved > 99 ? '99+' : totalSaved}</span>
+                        )}
+                      </button>
+
+                      <div className="chat-viewer__more-divider" role="separator" />
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-export-pdf-menu-item"
+                        className="chat-viewer__more-item"
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          setExportInitialSelected(undefined);
+                          setShowExportModal(true);
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polyline points="6 9 6 2 18 2 18 9" />
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <rect x="6" y="14" width="12" height="8" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Export as PDF</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="mobile-feedback-menu-item"
+                        className="chat-viewer__more-item"
+                        onClick={() => {
+                          setMoreMenuSessionId(null);
+                          window.dispatchEvent(new CustomEvent('chatparser:open-feedback'));
+                        }}
+                      >
+                        <span className="chat-viewer__more-icon">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                          </svg>
+                        </span>
+                        <span className="chat-viewer__more-label">Give feedback</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </header>
 

@@ -94,9 +94,9 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
     menuRef.current.style.top = `${tNum}px`;
   }, [position, showNoteInput]);
 
-  // Close on outside click / Escape
+  // Close on outside click / Escape (pointerdown avoids synthetic mousedown right after long-press touchend)
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         onClose();
       }
@@ -104,10 +104,10 @@ export const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKey);
     return () => {
-      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKey);
     };
   }, [onClose]);
