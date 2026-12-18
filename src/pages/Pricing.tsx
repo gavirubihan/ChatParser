@@ -128,9 +128,9 @@ export const Pricing: React.FC = () => {
     : null;
 
   useSEO({
-    title: 'Pricing — Free vs Pro ($1.49/mo or $14.99/yr Pass) | ChatParser',
+    title: 'Pricing: Free vs Pro Pass (from $1.49) | ChatParser',
     description:
-      'Compare ChatParser Free vs Pro. View, search, and export up to 1,000 messages to PDF free, or unlock unlimited PDF exports, the media gallery, and ad-free viewing with a 1-month ($1.49) or 1-year ($14.99) one-time Pro pass.',
+      'Free vs Pro: export chats up to 1,000 messages to PDF free, or unlock larger exports with a Pro pass from $1.49. One-time payment, no subscription.',
     canonical: '/pricing',
     breadcrumbs: [
       { name: 'Home', item: 'https://chatparser.online/' },
