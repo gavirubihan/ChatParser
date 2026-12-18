@@ -4,15 +4,15 @@
   "rewrites": [
     {
       "source": "/chat/:path*",
-      "destination": "/app-shell.html"
+      "destination": "/app-shell"
     },
     {
       "source": "/chat",
-      "destination": "/app-shell.html"
+      "destination": "/app-shell"
     },
     {
       "source": "/thanks",
-      "destination": "/app-shell.html"
+      "destination": "/app-shell"
     }
   ],
   "headers": [
