@@ -29,13 +29,18 @@ export function useSEO({ title, description, canonical, noindex, schema, breadcr
     }
 
     // 3. Update Canonical URL & OG URL
-    const canonicalTag = document.querySelector('link[rel="canonical"]');
-    if (canonicalTag && canonical !== undefined) {
+    let canonicalTag = document.querySelector('link[rel="canonical"]');
+    if (canonical !== undefined) {
       if (canonical === '') {
-        // Empty string means "no canonical" — remove the href so bots ignore it
-        canonicalTag.removeAttribute('href');
+        // Empty string means "no canonical" — remove the href/element so bots ignore it
+        if (canonicalTag) canonicalTag.removeAttribute('href');
       } else {
         const fullUrl = `https://chatparser.online${canonical}`;
+        if (!canonicalTag) {
+          canonicalTag = document.createElement('link');
+          canonicalTag.setAttribute('rel', 'canonical');
+          document.head.appendChild(canonicalTag);
+        }
         canonicalTag.setAttribute('href', fullUrl);
         document.querySelector('meta[property="og:url"]')?.setAttribute('content', fullUrl);
       }

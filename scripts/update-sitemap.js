@@ -10,6 +10,7 @@ const sitemapPath = path.resolve(repoRoot, 'public/sitemap.xml');
 
 const ROUTE_FILES = {
   'https://chatparser.online/': 'src/pages/Landing.tsx',
+  'https://chatparser.online/chat': 'src/pages/ChatViewer.tsx',
   'https://chatparser.online/pricing': 'src/pages/Pricing.tsx',
   'https://chatparser.online/about': 'src/pages/About.tsx',
   'https://chatparser.online/privacy': 'src/pages/Privacy.tsx',

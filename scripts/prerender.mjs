@@ -89,12 +89,12 @@ function sanitizeTemplate(html) {
     .replace(/<script\s[^>]*type="application\/ld\+json"[\s\S]*?<\/script>\s*/gi, '');
 }
 
-/** App shell drops homepage SEO tags and sets unique noindex metadata for /chat & /thanks. */
+/** App shell drops homepage SEO tags and sets unique metadata for /chat (X-Robots-Tag handles /chat/* & /thanks). */
 function buildAppShell(html) {
   const appShellHead = [
     '  <title>Chat Viewer | ChatParser</title>',
     '  <meta name="description" content="Open and browse your WhatsApp .txt or .zip chat exports locally in your browser. 100% private, zero uploads." />',
-    '  <meta name="robots" content="noindex, nofollow" />',
+    '  <meta name="robots" content="index, follow" />',
   ].join('\n');
   return sanitizeTemplate(html).replace('</head>', () => `${appShellHead}\n</head>`);
 }

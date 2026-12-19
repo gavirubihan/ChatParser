@@ -47,15 +47,11 @@
         {
           "key": "Referrer-Policy",
           "value": "no-referrer"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
         }
       ]
     },
     {
-      "source": "/chat/:path*",
+      "source": "/chat/:path+",
       "headers": [
         {
           "key": "Referrer-Policy",
