@@ -96,7 +96,7 @@ pnpm build
 
 ## Pro / Payments
 
-ChatParser Pro unlocks PDF exports above 1,000 messages via a one-time license key pass managed by [Polar](https://polar.sh). Validation runs strictly client-side against Polar's public Customer Portal license validation endpoint — no backend server is used and no chat content ever leaves the user's device.
+Viewing and searching chats of any size is always free. ChatParser Pro unlocks PDF exports above 1,000 messages via a one-time license key pass managed by [Polar](https://polar.sh). Validation runs strictly client-side against Polar's public Customer Portal license validation endpoint — no backend server is used and no chat content ever leaves the user's device.
 
 ### Environment Variables
 

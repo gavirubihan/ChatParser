@@ -31,23 +31,29 @@ export const Footer: React.FC = () => {
           </p>
         </div>
 
-        <div className="site-footer__col">
-          <h3 className="site-footer__col-title">Navigation</h3>
-          <div className="site-footer__links">
-            <Link to="/" className="site-footer__link">Home</Link>
-            <Link to="/chat" className="site-footer__link">Chats</Link>
-            <Link to="/pricing" className="site-footer__link">Pricing</Link>
-            <Link to="/export-whatsapp-chat-to-pdf" className="site-footer__link">PDF Export Guide</Link>
-            <Link to="/how-to-export-whatsapp-chat" className="site-footer__link">Export Chat Guide</Link>
-            <Link to="/about" className="site-footer__link">About</Link>
-            <Link to="/privacy" className="site-footer__link">Privacy Policy</Link>
-            <Link to="/terms" className="site-footer__link">Terms</Link>
-            <Link to="/refunds" className="site-footer__link">Refunds</Link>
-            <Link to="/contact" className="site-footer__link">Contact Us</Link>
-          </div>
-        </div>
+        <nav className="site-footer__col" aria-label="Product">
+          <h3 className="site-footer__col-title">Product</h3>
+          <ul className="site-footer__links">
+            <li><Link to="/" className="site-footer__link">Home</Link></li>
+            <li><Link to="/chat" className="site-footer__link">Chat Viewer</Link></li>
+            <li><Link to="/pricing" className="site-footer__link">Pricing</Link></li>
+            <li><Link to="/export-whatsapp-chat-to-pdf" className="site-footer__link">PDF Export Guide</Link></li>
+            <li><Link to="/how-to-export-whatsapp-chat" className="site-footer__link">Export Chat Guide</Link></li>
+          </ul>
+        </nav>
 
-        <div className="site-footer__col">
+        <nav className="site-footer__col" aria-label="Company and legal">
+          <h3 className="site-footer__col-title">Company &amp; Legal</h3>
+          <ul className="site-footer__links">
+            <li><Link to="/about" className="site-footer__link">About</Link></li>
+            <li><Link to="/contact" className="site-footer__link">Contact Us</Link></li>
+            <li><Link to="/privacy" className="site-footer__link">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="site-footer__link">Terms of Service</Link></li>
+            <li><Link to="/refunds" className="site-footer__link">Refund Policy</Link></li>
+          </ul>
+        </nav>
+
+        <div className="site-footer__col site-footer__col--connect">
           <h3 className="site-footer__col-title">Connect</h3>
           <div className="site-footer__links">
             <a href="mailto:contact@chatparser.online" className="site-footer__link">

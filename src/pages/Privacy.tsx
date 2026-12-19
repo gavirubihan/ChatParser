@@ -160,7 +160,7 @@ export const Privacy: React.FC = () => {
                 <h2 className="privacy-page__section-title">4. ChatParser Pro &amp; License Validation</h2>
                 <div className="privacy-page__card">
                   <p className="privacy-page__text">
-                    If you choose to upgrade to <strong>ChatParser Pro</strong> to export chats with more than 1,000 messages:
+                    Viewing and searching chats of any size is always free. If you choose to upgrade to <strong>ChatParser Pro</strong> to save chats with more than 1,000 messages as PDF (or unlock the media gallery and ad-free viewing):
                   </p>
                   <ul className="privacy-page__list">
                     <li className="privacy-page__list-item">Your license key is stored locally in your browser&apos;s <code>localStorage</code> so Pro remains available offline.</li>

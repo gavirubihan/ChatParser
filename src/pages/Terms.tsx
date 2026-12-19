@@ -76,7 +76,7 @@ export const Terms: React.FC = () => {
                 <h2 className="privacy-page__section-title">1. Service Overview &amp; Pro Features</h2>
                 <div className="privacy-page__card privacy-page__card--featured">
                   <p className="privacy-page__text">
-                    By accessing or using ChatParser, you agree to these Terms of Service. Viewing WhatsApp backups, searching messages, bookmarks, notes, live Page 1 PDF previews, and exporting PDFs up to <strong>1,000 messages</strong> (or the <strong>last 1,000 messages</strong> of a larger chat) are free.
+                    By accessing or using ChatParser, you agree to these Terms of Service. Viewing and searching WhatsApp backups of <strong>any message count</strong>, playing media, bookmarks, notes, and live Page 1 PDF previews are always free, along with saving PDFs of up to <strong>1,000 messages</strong> (or the <strong>last 1,000 messages</strong> of a larger chat).
                   </p>
                   <p className="privacy-page__text">
                     <strong>ChatParser Pro</strong> provides a license key that unlocks unlimited full-chat PDF exports, the Chat Info media gallery, and ad-free viewing. Compare plans on our{' '}

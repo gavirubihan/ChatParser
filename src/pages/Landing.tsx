@@ -81,11 +81,11 @@ const HOW_IT_WORKS = [
 const FAQS = [
   {
     q: "Can I convert or export a WhatsApp chat to PDF?",
-    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. Chats up to 1,000 messages export free. Larger chats need a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year). You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
+    a: "Yes! ChatParser includes a built-in, 100% private WhatsApp to PDF converter. Viewing and searching chats of any size is always free, and saving up to 1,000 messages (or the last 1,000 messages / a filtered date range) to PDF is free too. Saving a PDF with more than 1,000 messages needs a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year). You can export an entire chat into a single A4 PDF at once — without splitting into parts — or filter by date range, participant, or selected messages. Choose from Classic, Dark, or Eco-Print themes, include photos, stickers, and personal notes, and preview page 1 live before exporting."
   },
   {
     q: "Can it export very large WhatsApp chats to PDF without crashing?",
-    a: "Yes. ChatParser uses a streaming, page-by-page PDF engine designed for low RAM usage. Instead of loading every message and image into memory at once, it renders one page at a time, releases decoded images immediately, and streams pages directly to disk on supported desktop browsers (or via memory-efficient Blob storage on mobile) with live progress and cancel support. Exports above 1,000 messages require a ChatParser Pro pass."
+    a: "Yes. ChatParser uses a streaming, page-by-page PDF engine designed for low RAM usage. Instead of loading every message and image into memory at once, it renders one page at a time, releases decoded images immediately, and streams pages directly to disk on supported desktop browsers (or via memory-efficient Blob storage on mobile) with live progress and cancel support. Viewing any chat size is always free; saving PDFs with more than 1,000 messages requires a ChatParser Pro pass."
   },
   {
     q: "Is my WhatsApp chat data safe?",
@@ -105,7 +105,7 @@ const FAQS = [
   },
   {
     q: "Is this tool free and open source?",
-    a: "Viewing, searching, and PDF export of chats up to 1,000 messages are free. Exporting larger chats to PDF requires a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year, processed by Polar with no auto-renewal). The source code is on GitHub under its repository license."
+    a: "Viewing, searching, and reading WhatsApp chats of any message count is 100% free, and saving up to 1,000 messages to PDF is free too. Saving a PDF with more than 1,000 messages requires a ChatParser Pro one-time pass ($1.49 for 1 month or $14.99 for 1 year, processed by Polar with no auto-renewal). The source code is on GitHub under its repository license."
   },
   {
     q: "Can I bookmark messages or add notes?",
@@ -121,7 +121,7 @@ const FAQS = [
   },
   {
     q: "Is there a limit on the message count?",
-    a: "No, ChatParser is built with high-performance virtualization. Whether your chat has 100 messages or 100,000, it will load smoothly and quickly without slowing down your browser."
+    a: "No — there is no message limit for viewing, searching, or browsing chats. ChatParser uses high-performance virtualization so whether your chat has 100 messages or 100,000+, it loads smoothly for free. Only saving a PDF with more than 1,000 messages requires a ChatParser Pro pass (and you can still save up to 1,000 messages or the last 1,000 messages to PDF for free)."
   },
   {
     q: "Why was ChatParser created?",
@@ -187,19 +187,19 @@ export const Landing: React.FC = () => {
           name: 'ChatParser',
           url: 'https://chatparser.online/',
           description:
-            'Free, private WhatsApp chat viewer and PDF exporter. Open .txt or .zip backups, search history, and export up to 1,000 messages to PDF free locally in your browser.',
+            'Free, private WhatsApp chat viewer and PDF exporter. Open and search .txt or .zip backups of any size free, and save up to 1,000 messages to PDF free locally in your browser.',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Any',
           browserRequirements: 'Requires JavaScript',
           featureList:
-            'View WhatsApp chats, Upload .txt and .zip files, Free PDF export up to 1,000 messages, Streaming low-RAM PDF generation, Classic/Dark/Eco-Print PDF themes, Filter by date range or participant, Private browser-only processing, No server uploads',
+            'View unlimited WhatsApp chat messages free, Upload .txt and .zip files, Free PDF export up to 1,000 messages, Pro full-chat PDF export over 1,000 messages, Streaming low-RAM PDF generation, Classic/Dark/Eco-Print PDF themes, Filter by date range or participant, Private browser-only processing, No server uploads',
           offers: [
             {
               '@type': 'Offer',
               name: 'ChatParser Free',
               price: '0',
               priceCurrency: 'USD',
-              description: 'Unlimited chat viewing and PDF export up to 1,000 messages.',
+              description: 'Free unlimited chat viewing (any message count) and PDF export up to 1,000 messages.',
             },
             {
               '@type': 'Offer',

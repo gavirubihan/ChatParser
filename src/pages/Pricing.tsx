@@ -94,8 +94,8 @@ const PRICING_FAQS: PricingFaqItem[] = [
     a: 'Both plans ($1.49 for 1 month or $14.99 for 1 year) are single one-time purchases handled securely by Polar (Merchant of Record) — never recurring subscriptions and never auto-renewed. Your exact expiration date is shown at checkout before you pay.',
   },
   {
-    q: 'My chat has more than 1,000 messages — can I still export for free?',
-    a: `Yes! In the PDF export dialog, pick the "Last ${FREE_MESSAGE_LIMIT.toLocaleString()}" option (or use date-range, participant, or message-selection filters) to export up to ${FREE_MESSAGE_LIMIT.toLocaleString()} messages at a time completely free.`,
+    q: 'My chat has more than 1,000 messages — can I still view and export it for free?',
+    a: `Yes! Viewing, searching, and reading chats of any size (even 100,000+ messages) is always 100% free. Only saving more than ${FREE_MESSAGE_LIMIT.toLocaleString()} messages into a PDF requires Pro — and even on huge chats, you can pick "Last ${FREE_MESSAGE_LIMIT.toLocaleString()}" (or use date-range, participant, or message-selection filters) to save up to ${FREE_MESSAGE_LIMIT.toLocaleString()} messages to PDF completely free.`,
   },
   {
     q: 'Does ChatParser Pro remove ads?',
@@ -141,7 +141,7 @@ export const Pricing: React.FC = () => {
   useSEO({
     title: 'Pricing: Free vs Pro Pass (from $1.49) | ChatParser',
     description:
-      'Free vs Pro: export chats up to 1,000 messages to PDF free, or unlock larger exports with a Pro pass from $1.49. One-time payment, no subscription.',
+      'View & search unlimited WhatsApp messages free. Save up to 1,000 messages to PDF free, or unlock full-chat PDF exports over 1,000 messages with Pro ($1.49).',
     canonical: '/pricing',
     breadcrumbs: [
       { name: 'Home', item: 'https://chatparser.online/' },
@@ -167,7 +167,7 @@ export const Pricing: React.FC = () => {
                 name: 'ChatParser Free',
                 price: '0',
                 priceCurrency: 'USD',
-                description: 'Unlimited chat viewing and PDF export up to 1,000 messages.',
+                description: 'Free unlimited chat viewing (any message count) and PDF export up to 1,000 messages.',
               },
               {
                 '@type': 'Offer',
@@ -219,8 +219,7 @@ export const Pricing: React.FC = () => {
                 Simple, <span className="pricing__accent">honest</span> pricing.
               </h1>
               <p className="pricing__hero-subtitle pricing__rise" style={rise(140)}>
-                View, search, and export up to {FREE_MESSAGE_LIMIT.toLocaleString()} messages free forever.
-                Unlock unlimited full-chat PDFs, the media gallery, and an ad-free viewer with a 1-month ($1.49) or 1-year ($14.99) one-time Pro pass.
+                View and search WhatsApp chats of any size free forever — no message limit. Save up to {FREE_MESSAGE_LIMIT.toLocaleString()} messages to PDF free, or unlock full-chat PDFs over {FREE_MESSAGE_LIMIT.toLocaleString()} messages, the media gallery, and an ad-free viewer with a 1-month ($1.49) or 1-year ($14.99) one-time Pro pass.
               </p>
 
               {isPro && (
@@ -261,14 +260,14 @@ export const Pricing: React.FC = () => {
                     <span className="pricing__cadence">/ forever</span>
                   </div>
                   <p className="pricing__plan-desc">
-                    Everything you need to read, search, and export shorter chats privately.
+                    Read, search, and browse chats of any size privately — plus save up to {FREE_MESSAGE_LIMIT.toLocaleString()} messages to PDF free.
                   </p>
                 </div>
 
                 <ul className="pricing__features">
                   <li>
                     <span className="pricing__check"><CheckIcon /></span>
-                    <span>Unlimited <code>.txt</code> &amp; <code>.zip</code> chat viewing with media playback</span>
+                    <span><strong>Unlimited</strong> <code>.txt</code> &amp; <code>.zip</code> chat viewing (any message count) with media playback</span>
                   </li>
                   <li>
                     <span className="pricing__check"><CheckIcon /></span>
@@ -507,7 +506,7 @@ export const Pricing: React.FC = () => {
                   Pricing FAQ
                 </h2>
                 <p className="pricing__sub">
-                  Quick answers on the free 1,000-message limit, Polar license keys, and refunds.
+                  Quick answers on unlimited free viewing, the 1,000-message PDF export limit, Polar license keys, and refunds.
                 </p>
               </div>
 

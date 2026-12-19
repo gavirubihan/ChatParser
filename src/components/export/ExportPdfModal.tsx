@@ -382,7 +382,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
                   {needsPro && (
                     <div className="xp-limit-bar">
                       <span className="xp-limit-bar__text">
-                        This selection has {filtered.length.toLocaleString()} messages. Free exports include up to {freeLimit.toLocaleString()}.
+                        This PDF selection has {filtered.length.toLocaleString()} messages. Free PDF exports include up to {freeLimit.toLocaleString()}.
                       </span>
                       <button
                         type="button"
@@ -519,7 +519,7 @@ export const ExportPdfModal: React.FC<ExportPdfModalProps> = ({
               <div className="xp-footer__actions">
                 {needsPro ? (
                   <p className="xp-note xp-note--pro">
-                    Over {freeLimit.toLocaleString()} messages: Pro required ·{' '}
+                    PDF over {freeLimit.toLocaleString()} messages: Pro required ·{' '}
                     <button
                       type="button"
                       className="xp-linkbtn"

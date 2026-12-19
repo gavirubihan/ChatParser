@@ -163,13 +163,13 @@ export const GuidePdfExport: React.FC = () => {
               </section>
 
               <section id="free-vs-pro" className="privacy-page__section" data-reveal>
-                <h2 className="privacy-page__section-title">5. Free 1,000-Message Export vs. Pro</h2>
+                <h2 className="privacy-page__section-title">5. Unlimited Viewing vs. 1,000-Message Free PDF Limit</h2>
                 <ul className="privacy-page__list">
                   <li className="privacy-page__list-item">
-                    <strong>Free forever:</strong> Exports containing up to <strong>{FREE_MESSAGE_LIMIT.toLocaleString()} messages</strong> export free with no watermark. On bigger chats, you can export the <strong>Last {FREE_MESSAGE_LIMIT.toLocaleString()} messages</strong> or filter down to a specific date range for free.
+                    <strong>Free forever:</strong> Viewing, searching, and reading chats of <strong>any message count</strong> is always free. Saving PDFs up to <strong>{FREE_MESSAGE_LIMIT.toLocaleString()} messages</strong> is also free with no watermark — and on larger chats, you can save the <strong>Last {FREE_MESSAGE_LIMIT.toLocaleString()} messages</strong> or filter down to a specific date range for free.
                   </li>
                   <li className="privacy-page__list-item">
-                    <strong>ChatParser Pro ($1.49 for 1 month or $14.99 for 1 year, one-time):</strong> Unlocks unlimited full-chat PDF exports (tens of thousands of messages in one file), the Chat Info media gallery, and ad-free viewing. Compare plans on <Link to="/pricing">Pricing</Link>.
+                    <strong>ChatParser Pro ($1.49 for 1 month or $14.99 for 1 year, one-time):</strong> Required only to save PDFs containing more than <strong>{FREE_MESSAGE_LIMIT.toLocaleString()} messages</strong> (tens of thousands of messages in one file), plus the Chat Info media gallery and ad-free viewing. Compare plans on <Link to="/pricing">Pricing</Link>.
                   </li>
                 </ul>
               </section>

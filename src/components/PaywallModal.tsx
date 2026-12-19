@@ -91,7 +91,7 @@ const PaywallDialog: React.FC = () => {
           </h2>
           <p className="paywall__lead">
             {paywallCount
-              ? `This export has ${paywallCount.toLocaleString()} messages. Exports up to ${freeLimit.toLocaleString()} messages are free; larger ones need a Pro pass (1-month or 1-year one-time).`
+              ? `This PDF export has ${paywallCount.toLocaleString()} messages. Viewing chats of any size is always free, and PDFs up to ${freeLimit.toLocaleString()} messages are free — saving more than ${freeLimit.toLocaleString()} messages to PDF requires a Pro pass (1-month or 1-year one-time).`
               : 'Unlock unlimited full-chat A4 PDF exports, the Chat Info media gallery, and ad-free viewing with a 1-month or 1-year one-time Pro pass.'}{' '}
             Still 100% private. Nothing leaves your device.
           </p>

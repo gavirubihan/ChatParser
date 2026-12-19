@@ -1,6 +1,6 @@
 # ChatParser
 
-> A 100% private, browser-based WhatsApp chat viewer and PDF exporter (.txt or .zip) — free for chats up to 1,000 messages, with optional ChatParser Pro one-time passes for larger exports.
+> A 100% private, browser-based WhatsApp chat viewer and PDF exporter (.txt or .zip) — view and search chats of any size (100,000+ messages) completely free, save up to 1,000 messages to PDF free, or upgrade to ChatParser Pro (one-time pass) to export PDFs over 1,000 messages.
 
 ChatParser transforms raw WhatsApp export files into a familiar, searchable chat interface and converts conversations into A4 PDFs directly in your browser. No servers. No chat uploads. No account required.
 
@@ -10,8 +10,8 @@ ChatParser uses a Zero-Server Architecture for chat data: all parsing, media ren
 
 ## Pricing & Plans
 
-- **Free ($0 forever):** Unlimited chat viewing, full media playback, keyword/date/type search, bookmarks, private notes, live Page 1 PDF preview, and PDF exports of up to **1,000 messages** (or the **last 1,000 messages** / filtered selection of larger chats).
-- **ChatParser Pro ($1.49 for 1-month pass, or $14.99 for 1-year pass — one-time payments via Polar, no auto-renewal):** Unlocks unlimited full-chat PDF exports (any message count), the Chat Info media gallery (filter photos, videos, links, stickers, documents, and audio), and ad-free viewing. Works offline for up to 30 days after activation until the pass expires.
+- **Free ($0 forever):** Unlimited chat viewing for any message count (100,000+ messages), full media playback, keyword/date/type search, bookmarks, private notes, live Page 1 PDF preview, and saving PDFs of up to **1,000 messages** (or the **last 1,000 messages** / filtered selection of larger chats).
+- **ChatParser Pro ($1.49 for 1-month pass, or $14.99 for 1-year pass — one-time payments via Polar, no auto-renewal):** Unlocks saving full-chat PDFs with **more than 1,000 messages** (any message count), the Chat Info media gallery (filter photos, videos, links, stickers, documents, and audio), and ad-free viewing. Works offline for up to 30 days after activation until the pass expires.
 
 ## Features
 

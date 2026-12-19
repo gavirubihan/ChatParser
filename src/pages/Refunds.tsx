@@ -70,7 +70,7 @@ export const Refunds: React.FC = () => {
                 <h2 className="privacy-page__section-title">1. Try Free Before You Buy</h2>
                 <div className="privacy-page__card privacy-page__card--featured">
                   <p className="privacy-page__text">
-                    We strongly advise checking that every free feature works properly with your WhatsApp chat export before purchasing a Pro pass. You can parse chats, search history, play media, preview Page 1, and export up to <strong>1,000 messages</strong> (or the <strong>last 1,000 messages</strong> of larger chats) to PDF completely free.
+                    We strongly advise checking that every free feature works properly with your WhatsApp chat export before purchasing a Pro pass. You can view chats of any message count, search history, play media, preview Page 1, and save up to <strong>1,000 messages</strong> (or the <strong>last 1,000 messages</strong> of larger chats) to PDF completely free.
                   </p>
                   <p className="privacy-page__text">
                     See our <Link to="/pricing">Pricing page</Link> for a full comparison and our <Link to="/terms">Terms of Service</Link> for license rules.
