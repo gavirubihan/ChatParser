@@ -89,11 +89,14 @@ function sanitizeTemplate(html) {
     .replace(/<script\s[^>]*type="application\/ld\+json"[\s\S]*?<\/script>\s*/gi, '');
 }
 
-/** App shell keeps generic tags, but drops homepage-specific canonical + structured data. */
+/** App shell drops homepage SEO tags and sets unique noindex metadata for /chat & /thanks. */
 function buildAppShell(html) {
-  return html
-    .replace(/<link\s[^>]*rel="canonical"[^>]*>\s*/gi, '')
-    .replace(/<script\s[^>]*type="application\/ld\+json"[\s\S]*?<\/script>\s*/gi, '');
+  const appShellHead = [
+    '  <title>Chat Viewer | ChatParser</title>',
+    '  <meta name="description" content="Open and browse your WhatsApp .txt or .zip chat exports locally in your browser. 100% private, zero uploads." />',
+    '  <meta name="robots" content="noindex, nofollow" />',
+  ].join('\n');
+  return sanitizeTemplate(html).replace('</head>', () => `${appShellHead}\n</head>`);
 }
 
 // ─── Shutdown (shared by success path and error path) ───────────────────────

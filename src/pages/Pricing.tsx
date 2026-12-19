@@ -156,35 +156,6 @@ export const Pricing: React.FC = () => {
           url: 'https://chatparser.online/pricing',
           description:
             'Compare ChatParser Free vs Pro plans for viewing WhatsApp exports and converting full conversations to PDF.',
-          mainEntity: {
-            '@type': 'SoftwareApplication',
-            name: 'ChatParser',
-            applicationCategory: 'UtilitiesApplication',
-            operatingSystem: 'Any',
-            offers: [
-              {
-                '@type': 'Offer',
-                name: 'ChatParser Free',
-                price: '0',
-                priceCurrency: 'USD',
-                description: 'Free unlimited chat viewing (any message count) and PDF export up to 1,000 messages.',
-              },
-              {
-                '@type': 'Offer',
-                name: 'ChatParser Pro (1-Month Pass)',
-                price: '1.49',
-                priceCurrency: 'USD',
-                description: '1-month one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing (no auto-renewal).',
-              },
-              {
-                '@type': 'Offer',
-                name: 'ChatParser Pro (1-Year Pass)',
-                price: '14.99',
-                priceCurrency: 'USD',
-                description: '1-year one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing (no auto-renewal).',
-              },
-            ],
-          },
         },
         {
           '@type': 'FAQPage',

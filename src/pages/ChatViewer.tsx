@@ -51,8 +51,9 @@ export const ChatViewer: React.FC = () => {
 
   useSEO({
     title: 'Chat Viewer | ChatParser',
-    description: 'Securely view and search your WhatsApp chat exports. Private, local-first chat viewing with full media support.',
-    canonical: '/chat'
+    description: 'Open and browse your WhatsApp .txt or .zip chat exports locally in your browser. 100% private, zero uploads.',
+    canonical: '',
+    noindex: true,
   });
 
   // UI state

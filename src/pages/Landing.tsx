@@ -183,40 +183,12 @@ export const Landing: React.FC = () => {
       '@context': 'https://schema.org',
       '@graph': [
         {
-          '@type': ['WebApplication', 'SoftwareApplication'],
+          '@type': 'WebSite',
           name: 'ChatParser',
           url: 'https://chatparser.online/',
           description:
             'Free, private WhatsApp chat viewer and PDF exporter. Open and search .txt or .zip backups of any size free, and save up to 1,000 messages to PDF free locally in your browser.',
-          applicationCategory: 'UtilitiesApplication',
-          operatingSystem: 'Any',
-          browserRequirements: 'Requires JavaScript',
-          featureList:
-            'View unlimited WhatsApp chat messages free, Upload .txt and .zip files, Free PDF export up to 1,000 messages, Pro full-chat PDF export over 1,000 messages, Streaming low-RAM PDF generation, Classic/Dark/Eco-Print PDF themes, Filter by date range or participant, Private browser-only processing, No server uploads',
-          offers: [
-            {
-              '@type': 'Offer',
-              name: 'ChatParser Free',
-              price: '0',
-              priceCurrency: 'USD',
-              description: 'Free unlimited chat viewing (any message count) and PDF export up to 1,000 messages.',
-            },
-            {
-              '@type': 'Offer',
-              name: 'ChatParser Pro (1-Month Pass)',
-              price: '1.49',
-              priceCurrency: 'USD',
-              description: '1-month one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing.',
-            },
-            {
-              '@type': 'Offer',
-              name: 'ChatParser Pro (1-Year Pass)',
-              price: '14.99',
-              priceCurrency: 'USD',
-              description: '1-year one-time pass unlocking unlimited PDF exports, media gallery, and ad-free viewing.',
-            },
-          ],
-          author: {
+          publisher: {
             '@type': 'Organization',
             name: 'Neovise',
             url: 'https://neovise.me',
