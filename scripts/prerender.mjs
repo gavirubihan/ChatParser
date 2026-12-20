@@ -26,9 +26,10 @@ const HOST = '127.0.0.1'; // why: 'localhost' can resolve to IPv6 (::1) on Windo
 const PREVIEW_PORT = 4173;
 const MIN_ROOT_LENGTH = 2000; // characters; anything shorter means a failed render
 
-/** Routes to prerender. /chat and /thanks are served by app-shell.html. */
+/** Routes to prerender. /chat/:path+ and /thanks are served by app-shell.html. */
 const ROUTES = [
   '/',
+  '/chat',
   '/pricing',
   '/about',
   '/privacy',
@@ -83,18 +84,18 @@ async function resolveBrowser() {
 function sanitizeTemplate(html) {
   return html
     .replace(/<title[\s\S]*?<\/title>\s*/gi, '')
-    .replace(/<meta\s[^>]*(?:name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*/gi, '')
+    .replace(/<meta\s[^>]*(?:name="description"|property="og:[^"]*"|property="article:[^"]*"|name="twitter:[^"]*")[^>]*>\s*/gi, '')
     .replace(/<meta\s[^>]*name="robots"[^>]*>\s*/gi, '')
     .replace(/<link\s[^>]*rel="canonical"[^>]*>\s*/gi, '')
     .replace(/<script\s[^>]*type="application\/ld\+json"[\s\S]*?<\/script>\s*/gi, '');
 }
 
-/** App shell drops homepage SEO tags and sets unique metadata for /chat (X-Robots-Tag handles /chat/* & /thanks). */
+/** App shell drops homepage SEO tags and sets noindex metadata for /chat/:path+ & /thanks. */
 function buildAppShell(html) {
   const appShellHead = [
     '  <title>Chat Viewer | ChatParser</title>',
     '  <meta name="description" content="Open and browse your WhatsApp .txt or .zip chat exports locally in your browser. 100% private, zero uploads." />',
-    '  <meta name="robots" content="index, follow" />',
+    '  <meta name="robots" content="noindex, nofollow" />',
   ].join('\n');
   return sanitizeTemplate(html).replace('</head>', () => `${appShellHead}\n</head>`);
 }
@@ -182,6 +183,7 @@ async function main() {
           'title',
           'meta[name="description"]',
           'meta[property^="og:"]',
+          'meta[property^="article:"]',
           'meta[name^="twitter:"]',
           'meta[name="robots"]',
           'link[rel="canonical"]',

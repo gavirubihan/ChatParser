@@ -112,7 +112,7 @@ export const Privacy: React.FC = () => {
                       behavioral metrics, heatmaps, and session recordings. Session recordings mask on-screen
                       chat content, so your messages are not captured. Clarity may still collect technical data
                       such as your device type, browser, and interaction patterns. Learn more in{' '}
-                      <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">
+                      <a href="https://www.microsoft.com/en-us/privacy/privacystatement" target="_blank" rel="noopener noreferrer">
                         Microsoft's Privacy Statement
                       </a>.
                     </p>
@@ -138,9 +138,9 @@ export const Privacy: React.FC = () => {
                     </li>
                     <li className="privacy-page__list-item">
                       You can opt out of personalized advertising at{' '}
-                      <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>, or opt out of
+                      <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>, or opt out of
                       some third-party vendors' personalized ads at{' '}
-                      <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">aboutads.info</a>.
+                      <a href="https://youradchoices.com/" target="_blank" rel="noopener noreferrer">aboutads.info</a>.
                     </li>
                     <li className="privacy-page__list-item">
                       Learn how Google uses data from sites that use its services:{' '}

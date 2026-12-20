@@ -144,9 +144,45 @@
 }
 
 .chat-viewer__welcome-open-sidebar:focus-visible,
-.chat-viewer__welcome-upload:focus-visible {
+.chat-viewer__welcome-upload:focus-visible,
+.chat-viewer__welcome-link:focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+.chat-viewer__welcome-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-default, #dbe9e0);
+  opacity: 0;
+  animation: chat-welcome-fade-in-up 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+}
+
+.chat-viewer__welcome-link {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary, #4b6157);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chat-viewer__welcome-link:hover {
+  color: var(--brand-primary-text, var(--brand-primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-viewer__welcome-links {
+    opacity: 1;
+    animation: none;
+  }
 }
 
 @media (max-width: 768px) {

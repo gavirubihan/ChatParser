@@ -27,6 +27,10 @@ export const GuidePdfExport: React.FC = () => {
     description:
       'Step-by-step guide to convert WhatsApp .txt or .zip chat exports into a clean A4 PDF locally in your browser. Zero uploads, themes, media, and filters.',
     canonical: '/export-whatsapp-chat-to-pdf',
+    article: {
+      publishedTime: '2026-12-18T00:00:00Z',
+      modifiedTime: '2026-12-20T00:00:00Z',
+    },
     breadcrumbs: [
       { name: 'Home', item: 'https://chatparser.online/' },
       {
@@ -36,28 +40,60 @@ export const GuidePdfExport: React.FC = () => {
     ],
     schema: {
       '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: 'How to Export a WhatsApp Chat to PDF',
-      description:
-        'Convert an exported WhatsApp .txt or .zip chat archive into a print-ready A4 PDF directly in your browser without uploading files.',
-      step: [
+      '@graph': [
         {
-          '@type': 'HowToStep',
-          position: 1,
-          name: 'Export your chat from WhatsApp',
-          text: 'Open the conversation in WhatsApp on Android or iPhone, choose Export Chat, and select Include Media (.zip) or Without Media (.txt).',
+          '@type': 'Article',
+          headline: 'How to Export a WhatsApp Chat to PDF (Free & Private)',
+          description:
+            'Step-by-step guide to convert WhatsApp .txt or .zip chat exports into a clean A4 PDF locally in your browser. Zero uploads, themes, media, and filters.',
+          image: 'https://chatparser.online/chatparser_preview.webp',
+          datePublished: '2026-12-18T00:00:00Z',
+          dateModified: '2026-12-20T00:00:00Z',
+          inLanguage: 'en',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': 'https://chatparser.online/export-whatsapp-chat-to-pdf',
+          },
+          author: {
+            '@type': 'Organization',
+            name: 'ChatParser',
+            url: 'https://chatparser.online/',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Neovise',
+            url: 'https://neovise.me',
+            logo: {
+              '@type': 'ImageObject',
+              url: 'https://chatparser.online/chatparser.svg',
+            },
+          },
         },
         {
-          '@type': 'HowToStep',
-          position: 2,
-          name: 'Open the backup in ChatParser',
-          text: 'Drop your .zip or .txt export into ChatParser. Messages and attachments parse locally inside browser memory with zero server uploads.',
-        },
-        {
-          '@type': 'HowToStep',
-          position: 3,
-          name: 'Customize filters, theme, and export A4 PDF',
-          text: 'Click the Export PDF button, pick Classic, Dark, or Eco-Print layout, optionally filter by date range or participant, preview page 1 live, and save your PDF.',
+          '@type': 'HowTo',
+          name: 'How to Export a WhatsApp Chat to PDF',
+          description:
+            'Convert an exported WhatsApp .txt or .zip chat archive into a print-ready A4 PDF directly in your browser without uploading files.',
+          step: [
+            {
+              '@type': 'HowToStep',
+              position: 1,
+              name: 'Export your chat from WhatsApp',
+              text: 'Open the conversation in WhatsApp on Android or iPhone, choose Export Chat, and select Include Media (.zip) or Without Media (.txt).',
+            },
+            {
+              '@type': 'HowToStep',
+              position: 2,
+              name: 'Open the backup in ChatParser',
+              text: 'Drop your .zip or .txt export into ChatParser. Messages and attachments parse locally inside browser memory with zero server uploads.',
+            },
+            {
+              '@type': 'HowToStep',
+              position: 3,
+              name: 'Customize filters, theme, and export A4 PDF',
+              text: 'Click the Export PDF button, pick Classic, Dark, or Eco-Print layout, optionally filter by date range or participant, preview page 1 live, and save your PDF.',
+            },
+          ],
         },
       ],
     },
@@ -68,11 +104,14 @@ export const GuidePdfExport: React.FC = () => {
       <NavBar />
 
       <main className="privacy-page__main">
+        <article>
         <header className="privacy-page__hero">
           <div className="privacy-page__wrap">
             <div className="privacy-page__hero-inner">
               <span className="privacy-page__last-updated privacy-page__rise" style={rise(0)}>
-                Step-by-Step Guide · Client-Side PDF
+                Step-by-Step Guide · Published{' '}
+                <time dateTime="2026-12-18">Dec 18, 2026</time> · Updated{' '}
+                <time dateTime="2026-12-20">Dec 20, 2026</time>
               </span>
               <h1 className="privacy-page__title privacy-page__rise" style={rise(60)}>
                 How to Export a WhatsApp Chat to PDF
@@ -186,6 +225,7 @@ export const GuidePdfExport: React.FC = () => {
             </div>
           </div>
         </div>
+        </article>
       </main>
 
       <Footer />

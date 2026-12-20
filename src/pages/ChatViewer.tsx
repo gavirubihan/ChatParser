@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { MemoizedChatList } from '../components/ChatList';
 import type { ChatListHandle } from '../components/ChatList';
 import { Sidebar } from '../components/Sidebar';
@@ -437,6 +437,13 @@ export const ChatViewer: React.FC = () => {
                   Upload Chat
                 </button>
               </div>
+              <nav className="chat-viewer__welcome-links" aria-label="Helpful guides and pages">
+                <Link to="/" className="chat-viewer__welcome-link">Home</Link>
+                <Link to="/how-to-export-whatsapp-chat" className="chat-viewer__welcome-link">Export Chat Guide</Link>
+                <Link to="/export-whatsapp-chat-to-pdf" className="chat-viewer__welcome-link">PDF Guide</Link>
+                <Link to="/pricing" className="chat-viewer__welcome-link">Pricing</Link>
+                <Link to="/privacy" className="chat-viewer__welcome-link">Privacy</Link>
+              </nav>
             </div>
           </div>
         ) : (

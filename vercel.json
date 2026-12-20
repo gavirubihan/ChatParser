@@ -3,11 +3,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/chat/:path*",
-      "destination": "/app-shell"
-    },
-    {
-      "source": "/chat",
+      "source": "/chat/:path+",
       "destination": "/app-shell"
     },
     {

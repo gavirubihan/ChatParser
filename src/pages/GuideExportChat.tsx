@@ -25,6 +25,10 @@ export const GuideExportChat: React.FC = () => {
     description:
       'Learn how to export any WhatsApp chat with or without media on Android and iPhone, understand .txt vs .zip files, and open your backup privately.',
     canonical: '/how-to-export-whatsapp-chat',
+    article: {
+      publishedTime: '2026-12-18T00:00:00Z',
+      modifiedTime: '2026-12-20T00:00:00Z',
+    },
     breadcrumbs: [
       { name: 'Home', item: 'https://chatparser.online/' },
       {
@@ -34,28 +38,60 @@ export const GuideExportChat: React.FC = () => {
     ],
     schema: {
       '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: 'How to Export WhatsApp Chat History on Android and iOS',
-      description:
-        'Step-by-step instructions to export a WhatsApp conversation as a .zip or .txt file from Android or iPhone and read it locally in ChatParser.',
-      step: [
+      '@graph': [
         {
-          '@type': 'HowToStep',
-          position: 1,
-          name: 'Open the WhatsApp chat you want to save',
-          text: 'Launch WhatsApp and navigate to the individual or group conversation.',
+          '@type': 'Article',
+          headline: 'How to Export WhatsApp Chat History (Android & iOS)',
+          description:
+            'Learn how to export any WhatsApp chat with or without media on Android and iPhone, understand .txt vs .zip files, and open your backup privately.',
+          image: 'https://chatparser.online/chatparser_preview.webp',
+          datePublished: '2026-12-18T00:00:00Z',
+          dateModified: '2026-12-20T00:00:00Z',
+          inLanguage: 'en',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': 'https://chatparser.online/how-to-export-whatsapp-chat',
+          },
+          author: {
+            '@type': 'Organization',
+            name: 'ChatParser',
+            url: 'https://chatparser.online/',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Neovise',
+            url: 'https://neovise.me',
+            logo: {
+              '@type': 'ImageObject',
+              url: 'https://chatparser.online/chatparser.svg',
+            },
+          },
         },
         {
-          '@type': 'HowToStep',
-          position: 2,
-          name: 'Choose Export Chat (Include Media or Without Media)',
-          text: 'On Android tap Menu > More > Export chat. On iPhone tap the chat name at the top > Export Chat.',
-        },
-        {
-          '@type': 'HowToStep',
-          position: 3,
-          name: 'Open the exported .zip or .txt file in ChatParser',
-          text: 'Save the export locally or share it directly to ChatParser to browse history, search messages, and export PDF.',
+          '@type': 'HowTo',
+          name: 'How to Export WhatsApp Chat History on Android and iOS',
+          description:
+            'Step-by-step instructions to export a WhatsApp conversation as a .zip or .txt file from Android or iPhone and read it locally in ChatParser.',
+          step: [
+            {
+              '@type': 'HowToStep',
+              position: 1,
+              name: 'Open the WhatsApp chat you want to save',
+              text: 'Launch WhatsApp and navigate to the individual or group conversation.',
+            },
+            {
+              '@type': 'HowToStep',
+              position: 2,
+              name: 'Choose Export Chat (Include Media or Without Media)',
+              text: 'On Android tap Menu > More > Export chat. On iPhone tap the chat name at the top > Export Chat.',
+            },
+            {
+              '@type': 'HowToStep',
+              position: 3,
+              name: 'Open the exported .zip or .txt file in ChatParser',
+              text: 'Save the export locally or share it directly to ChatParser to browse history, search messages, and export PDF.',
+            },
+          ],
         },
       ],
     },
@@ -66,11 +102,14 @@ export const GuideExportChat: React.FC = () => {
       <NavBar />
 
       <main className="privacy-page__main">
+        <article>
         <header className="privacy-page__hero">
           <div className="privacy-page__wrap">
             <div className="privacy-page__hero-inner">
               <span className="privacy-page__last-updated privacy-page__rise" style={rise(0)}>
-                Android &amp; iOS Walkthrough
+                Android &amp; iOS Walkthrough · Published{' '}
+                <time dateTime="2026-12-18">Dec 18, 2026</time> · Updated{' '}
+                <time dateTime="2026-12-20">Dec 20, 2026</time>
               </span>
               <h1 className="privacy-page__title privacy-page__rise" style={rise(60)}>
                 How to Export WhatsApp Chat History
@@ -156,6 +195,7 @@ export const GuideExportChat: React.FC = () => {
             </div>
           </div>
         </div>
+        </article>
       </main>
 
       <Footer />

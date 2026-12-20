@@ -5,16 +5,22 @@ interface BreadcrumbItem {
   item?: string;
 }
 
+interface ArticleMeta {
+  publishedTime: string;
+  modifiedTime: string;
+}
+
 interface SEOProps {
   title: string;
   description?: string;
   canonical?: string;
   noindex?: boolean;
+  article?: ArticleMeta;
   schema?: Record<string, unknown>;
   breadcrumbs?: BreadcrumbItem[];
 }
 
-export function useSEO({ title, description, canonical, noindex, schema, breadcrumbs }: SEOProps) {
+export function useSEO({ title, description, canonical, noindex, article, schema, breadcrumbs }: SEOProps) {
   useEffect(() => {
     // 1. Update Title
     document.title = title;
@@ -68,6 +74,34 @@ export function useSEO({ title, description, canonical, noindex, schema, breadcr
       }
     }
 
+    // 4b. Update Open Graph article type & machine-readable dates
+    const ogTypeTag = document.querySelector('meta[property="og:type"]');
+    const articleTags: HTMLMetaElement[] = [];
+    const PUB_ID = 'seo-article-published';
+    const MOD_ID = 'seo-article-modified';
+    document.getElementById(PUB_ID)?.remove();
+    document.getElementById(MOD_ID)?.remove();
+
+    if (article) {
+      ogTypeTag?.setAttribute('content', 'article');
+
+      const pubMeta = document.createElement('meta');
+      pubMeta.setAttribute('property', 'article:published_time');
+      pubMeta.setAttribute('content', article.publishedTime);
+      pubMeta.id = PUB_ID;
+      document.head.appendChild(pubMeta);
+      articleTags.push(pubMeta);
+
+      const modMeta = document.createElement('meta');
+      modMeta.setAttribute('property', 'article:modified_time');
+      modMeta.setAttribute('content', article.modifiedTime);
+      modMeta.id = MOD_ID;
+      document.head.appendChild(modMeta);
+      articleTags.push(modMeta);
+    } else {
+      ogTypeTag?.setAttribute('content', 'website');
+    }
+
     // 5. Inject Structured Data (page-level schema)
     // Use a data attribute to avoid stacking duplicate scripts on re-renders
     const PAGE_SCHEMA_ID = 'seo-page-schema';
@@ -110,9 +144,13 @@ export function useSEO({ title, description, canonical, noindex, schema, breadcr
 
     return () => {
       scripts.forEach(s => s.remove());
+      articleTags.forEach(t => t.remove());
+      if (article) {
+        ogTypeTag?.setAttribute('content', 'website');
+      }
       // Also clean up breadcrumb if no schema was provided but breadcrumb was
       const bc = document.getElementById(BREADCRUMB_SCHEMA_ID);
       if (bc) bc.remove();
     };
-  }, [title, description, canonical, noindex, schema, breadcrumbs]);
+  }, [title, description, canonical, noindex, article, schema, breadcrumbs]);
 }
