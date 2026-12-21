@@ -177,7 +177,7 @@ export const Landing: React.FC = () => {
 
   useSEO({
     title: 'WhatsApp Chat Viewer & PDF Export – Free | ChatParser',
-    description: 'Free, private WhatsApp chat viewer. Open .txt or .zip exports, search messages, and export chats to PDF in your browser. Nothing uploaded.',
+    description: 'Free, private WhatsApp chat viewer online. Open .txt or .zip exports, search messages and export your WhatsApp chat to PDF. Nothing is uploaded.',
     canonical: '/',
     schema: {
       '@context': 'https://schema.org',
