@@ -187,7 +187,7 @@ export const Landing: React.FC = () => {
           name: 'ChatParser',
           url: 'https://chatparser.online/',
           description:
-            'Free, private WhatsApp chat viewer and PDF exporter. Open and search .txt or .zip backups of any size free, and save up to 1,000 messages to PDF free locally in your browser.',
+            'Free, private WhatsApp chat viewer online. Open .txt or .zip exports, search messages and export your WhatsApp chat to PDF. Nothing is uploaded.',
           publisher: {
             '@type': 'Organization',
             name: 'Neovise',
@@ -532,7 +532,7 @@ export const Landing: React.FC = () => {
         </section>
 
         {/* ===== FEATURES ===== */}
-        <section className="landing__section landing__features" aria-labelledby="features-title">
+        <section className="landing__section landing__features" aria-labelledby="features-title" data-nosnippet>
           <div className="landing__wrap">
             <div className="landing__split">
               <div className="landing__split-copy" data-reveal>
