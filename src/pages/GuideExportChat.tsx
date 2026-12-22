@@ -188,10 +188,26 @@ export const GuideExportChat: React.FC = () => {
               <section id="open-viewer" className="privacy-page__section" data-reveal>
                 <h2 className="privacy-page__section-title">5. Browse, Search &amp; Export to PDF Privately</h2>
                 <p className="privacy-page__text">
-                  Once you have your <code>.txt</code> or <code>.zip</code> file, open the <Link to="/chat">ChatParser Viewer</Link> or drop it on our <Link to="/">homepage</Link>. Everything parses locally on your device — 0 KB is uploaded. Want a formatted document? Follow our{' '}
-                  <Link to="/export-whatsapp-chat-to-pdf">WhatsApp to PDF Export Guide</Link> or review <Link to="/pricing">Free vs. Pro features</Link>.
+                  Once you have your <code>.txt</code> or <code>.zip</code> file, open the <Link to="/chat">ChatParser Viewer</Link> or drop it on our <Link to="/">homepage</Link>. Everything parses locally on your device — 0 KB is uploaded. Now save your exported chat as a clean A4 PDF with our{' '}
+                  <Link to="/export-whatsapp-chat-to-pdf">step-by-step guide on how to export a WhatsApp chat to PDF</Link>, or review <Link to="/pricing">Free vs. Pro features</Link>.
                 </p>
               </section>
+
+              <aside className="guide-cta" aria-label="Open ChatParser Viewer" data-reveal>
+                <p className="guide-cta__eyebrow">Ready to browse your backup?</p>
+                <h2 className="guide-cta__title">Open your WhatsApp export in ChatParser</h2>
+                <p className="guide-cta__desc">
+                  Drop your <code>.txt</code> or <code>.zip</code> file directly in your browser to search messages, play media, and save A4 PDFs — 100% private with zero uploads.
+                </p>
+                <div className="guide-cta__actions">
+                  <Link to="/chat" className="guide-cta__btn">
+                    Open WhatsApp Chat Viewer <span aria-hidden="true">→</span>
+                  </Link>
+                  <Link to="/export-whatsapp-chat-to-pdf" className="guide-cta__secondary">
+                    Next: How to export a WhatsApp chat to PDF <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </aside>
             </div>
           </div>
         </div>

@@ -355,7 +355,7 @@
 }
 
 /* Inline Links */
-.privacy-page__main a:not(.privacy-page__toc-link):not(.privacy-page__email-link) {
+.privacy-page__main a:not(.privacy-page__toc-link):not(.privacy-page__email-link):not(.privacy-page__cookie-btn):not(.guide-cta__btn):not(.guide-cta__secondary) {
   color: var(--accent-text);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -365,12 +365,112 @@
   transition: color 160ms var(--ease);
 }
 
-.privacy-page__main a:not(.privacy-page__toc-link):not(.privacy-page__email-link):hover {
+.privacy-page__main a:not(.privacy-page__toc-link):not(.privacy-page__email-link):not(.privacy-page__cookie-btn):not(.guide-cta__btn):not(.guide-cta__secondary):hover {
   color: var(--accent-deep);
 }
 
-[data-theme="dark"] .privacy-page__main a:not(.privacy-page__toc-link):not(.privacy-page__email-link):hover {
+[data-theme="dark"] .privacy-page__main a:not(.privacy-page__toc-link):not(.privacy-page__email-link):not(.privacy-page__cookie-btn):not(.guide-cta__btn):not(.guide-cta__secondary):hover {
   color: #6ee7b7;
+}
+
+/* Guide Product CTA Card */
+.guide-cta {
+  margin-top: 32px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  border: 1px solid var(--accent-line);
+  background: linear-gradient(155deg, var(--tint-0) 0%, var(--card) 88%);
+  box-shadow: var(--sh-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-cta__eyebrow {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.guide-cta__title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(1.22rem, 2vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.028em;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.guide-cta__desc {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 0.91rem;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.guide-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 6px;
+}
+
+.guide-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-family: var(--f-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 14px 26px -16px rgba(15, 42, 34, 0.65);
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+
+[data-theme="dark"] .guide-cta__btn {
+  box-shadow: 0 14px 26px -16px rgba(0, 168, 132, 0.55);
+}
+
+.guide-cta__btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.guide-cta__secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1.5px solid transparent;
+  padding-bottom: 1px;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.guide-cta__secondary:hover {
+  border-bottom-color: currentColor;
+}
+
+.guide-cta__btn:focus-visible,
+.guide-cta__secondary:focus-visible,
+.privacy-page__cookie-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Email Pill Link */
@@ -464,9 +564,15 @@
     border-radius: 18px;
   }
 
-  .privacy-page__email-link {
+  .privacy-page__email-link,
+  .guide-cta__btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .guide-cta {
+    padding: 20px 18px;
+    border-radius: 18px;
   }
 }
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { UploadZone } from '../components/UploadZone';
 import { NavBar } from '../components/NavBar';
 import type { ProcessResult } from '../lib/zipHandler';
@@ -590,6 +590,9 @@ export const Landing: React.FC = () => {
                   <p className="landing__cell-desc">
                     Convert your complete WhatsApp chat into a single A4 PDF in one go — no splitting into parts. Powered by a streaming, low-RAM engine with Classic, Dark, and Eco-Print themes, custom date/participant filters, media, notes, and live preview.
                   </p>
+                  <Link to="/export-whatsapp-chat-to-pdf" className="landing__cell-link">
+                    Read the WhatsApp chat to PDF export guide <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
                 <div className="landing__sheets" aria-hidden="true">
                   <div className="landing__sheet landing__sheet--classic"><i /><i /><i /><em>Classic A4</em></div>
@@ -682,6 +685,12 @@ export const Landing: React.FC = () => {
                 </li>
               ))}
             </ol>
+            <p className="landing__how-note" data-reveal style={rise(180)}>
+              New to exporting? Read our step-by-step guide on{' '}
+              <Link to="/how-to-export-whatsapp-chat">how to export a WhatsApp chat</Link>
+              , or follow the{' '}
+              <Link to="/export-whatsapp-chat-to-pdf">WhatsApp chat to PDF export guide</Link>.
+            </p>
           </div>
         </section>
 

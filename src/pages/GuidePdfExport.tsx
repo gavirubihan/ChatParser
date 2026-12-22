@@ -163,8 +163,8 @@ export const GuidePdfExport: React.FC = () => {
                   </li>
                 </ul>
                 <p className="privacy-page__text">
-                  Need screenshots or platform-specific tips? Read our detailed{' '}
-                  <Link to="/how-to-export-whatsapp-chat">How to Export WhatsApp Chat History</Link> guide.
+                  Need screenshots or platform-specific tips? Read our detailed guide on{' '}
+                  <Link to="/how-to-export-whatsapp-chat">how to export a WhatsApp chat on Android and iPhone</Link>.
                 </p>
               </section>
 
@@ -222,6 +222,22 @@ export const GuidePdfExport: React.FC = () => {
                   Read our <Link to="/privacy">Privacy Policy</Link> or <Link to="/chat">open a chat export now</Link>.
                 </p>
               </section>
+
+              <aside className="guide-cta" aria-label="Open ChatParser Viewer" data-reveal>
+                <p className="guide-cta__eyebrow">Free unlimited viewing · PDFs up to 1,000 messages free</p>
+                <h2 className="guide-cta__title">Convert your WhatsApp chat to PDF now</h2>
+                <p className="guide-cta__desc">
+                  Preview Page 1 live, pick Classic, Dark, or Eco-Print themes, and generate your PDF locally on your device — 0 KB uploaded.
+                </p>
+                <div className="guide-cta__actions">
+                  <Link to="/chat" className="guide-cta__btn">
+                    Open WhatsApp Chat Viewer <span aria-hidden="true">→</span>
+                  </Link>
+                  <Link to="/how-to-export-whatsapp-chat" className="guide-cta__secondary">
+                    Need the export first? How to export a WhatsApp chat <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </aside>
             </div>
           </div>
         </div>
