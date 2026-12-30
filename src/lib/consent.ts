@@ -3,7 +3,7 @@ import clarity from '@microsoft/clarity';
 export const COOKIE_CONSENT_KEY = 'chatparser_cookie_consent';
 export type ConsentChoice = 'accepted' | 'declined';
 
-const CLARITY_PROJECT_ID = 'waz4ejr21b';
+const CLARITY_PROJECT_ID = import.meta.env.VITE_CLARITY_PROJECT_ID?.trim();
 let clarityInitialized = false;
 
 interface GtagWindow extends Window {
@@ -45,12 +45,12 @@ export function syncAnalyticsForRoute(pathname: string): void {
     updateGtagConsent(consent);
   }
 
-  const allowClarity = consent === 'accepted' && !isSensitiveRoute(pathname);
+  const allowClarity = Boolean(CLARITY_PROJECT_ID) && consent === 'accepted' && !isSensitiveRoute(pathname);
   if (allowClarity) {
     if (!clarityInitialized) {
       clarityInitialized = true;
       try {
-        clarity.init(CLARITY_PROJECT_ID);
+        clarity.init(CLARITY_PROJECT_ID!);
       } catch {
         clarityInitialized = false;
       }

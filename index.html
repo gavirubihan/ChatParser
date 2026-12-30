@@ -5,19 +5,29 @@
   <meta charset="UTF-8" />
   <script src="/token-guard.js"></script>
 
-  <!-- Google tag (gtag.js) with Consent Mode v2 default-denied -->
+  <!-- Google tag (gtag.js) with region-aware Consent Mode v2 defaults -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
-    var _cpConsent = 'denied';
-    try {
-      if (localStorage.getItem('chatparser_cookie_consent') === 'accepted') _cpConsent = 'granted';
-    } catch (_) {}
+    var saved = null;
+    try { saved = localStorage.getItem('chatparser_cookie_consent'); } catch (_) {}
+    var ads = saved === 'accepted' ? 'granted' : 'denied';
+
+    // EEA + UK + CH: all signals denied until user accepts
     gtag('consent', 'default', {
-      analytics_storage: _cpConsent,
-      ad_storage: _cpConsent,
-      ad_user_data: _cpConsent,
-      ad_personalization: _cpConsent
+      analytics_storage: ads,
+      ad_storage: ads,
+      ad_user_data: ads,
+      ad_personalization: ads,
+      region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']
+    });
+
+    // Rest of world: analytics on by default (off if declined), ads denied until accepted
+    gtag('consent', 'default', {
+      analytics_storage: saved === 'declined' ? 'denied' : 'granted',
+      ad_storage: ads,
+      ad_user_data: ads,
+      ad_personalization: ads
     });
   </script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=%VITE_GA_ID%"></script>
