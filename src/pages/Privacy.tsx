@@ -185,6 +185,10 @@ export const Privacy: React.FC = () => {
                   non-essential cookies where required by law. You can also block or delete cookies in your
                   browser settings, though some features may be affected.
                 </p>
+                <p className="privacy-page__text">
+                  Outside the EEA, the UK and Switzerland, Google Analytics cookies are enabled by default.
+                  You can turn them off at any time via Manage Cookie Settings.
+                </p>
               </section>
 
               <section id="rights" className="privacy-page__section" data-reveal>
